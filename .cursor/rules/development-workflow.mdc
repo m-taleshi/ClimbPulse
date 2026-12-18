@@ -1,5 +1,5 @@
 ---
-description: Issue-driven ClimbPulse development workflow for every session
+description: ClimbPulse workflow for every session
 alwaysApply: true
 ---
 
@@ -7,22 +7,17 @@ alwaysApply: true
 
 Follow `AGENTS.md`. This rule applies to every session.
 
-- Inspect `git status` before editing.
-- Read the existing docs before changing behavior.
-- Search GitHub issues. Create one before a feature, fix, algorithm change, refactor, infrastructure change, or substantial documentation change.
-- Branch from `dev` with the issue number in the branch name.
-- Do not implement substantial work directly on `main` or `dev`.
-- Preserve unrelated working-tree changes.
+- Read `AGENTS.md` before editing. It is the map of the app.
+- Inspect `git status` before editing. Preserve unrelated working-tree changes.
 - Keep the SwiftUI layout under `ClimbPulse/` and avoid new dependencies.
-- Add or update tests for the behavior you change.
-- Run the applicable local tests. Never report a test as passed unless it ran.
+- Do not change the PPG algorithm to make a test pass.
+- Add or update tests for the behavior you change, and run them. Never report a test as passed unless it ran.
 - Distinguish simulator results from physical iPhone results.
 - Do not claim clinical or scientific accuracy without evidence in the repository.
 - Do not put private measurements or credentials in the repo, issues, or logs.
+- One branch from `dev`, one pull request back to `dev`. Reuse an open issue. Open a new issue only for the estimator, signing, storage format, or a release.
 - Do not change signing, the bundle id `jyu.ClimbPulse`, or the iOS minimum without owner approval.
-- Open pull requests against `dev` and wait for GitHub Actions.
-- Do not bypass a failed check.
-- Update the issue after merge. Close it only when its acceptance criteria are satisfied.
+- Wait for GitHub Actions. Do not bypass a failed check.
 - Do not merge into `main`, publish a release, or upload to TestFlight or the App Store without explicit owner approval.
 - Do not force-push or rewrite shared history.
 - Continue routine work. Stop only for a missing credential, a permission blocker, or an action that needs the owner.

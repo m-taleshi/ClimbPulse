@@ -1,13 +1,12 @@
 # Contributing to ClimbPulse
 
-Work is issue-driven. `main` is the stable branch. `dev` is the integration branch.
+`dev` is where changes integrate. `main` changes only with the owner's approval. Coding agents should read `AGENTS.md` before editing.
 
-## Start from an issue
+## Start
 
-1. Search open issues.
-2. Use an existing issue or open one with the repository form.
-3. Add labels and a milestone when they apply.
-4. Branch from the latest `dev`:
+1. Search open issues and reuse one when it already covers the change.
+2. Open a new issue only for the estimator, signing, the storage format, or a release. A small fix does not need its own issue.
+3. Branch from the latest `dev`:
 
 ```bash
 git checkout dev

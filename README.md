@@ -4,31 +4,28 @@
   <img src="logo.png" width="120" alt="ClimbPulse logo"/>
 </p>
 
-Camera PPG heart-rate app for iPhone. The rear camera and flashlight record a fingertip signal on device. The app estimates BPM, shows a waveform, and stores the measurement locally.
+ClimbPulse is a research app for measuring heart rate from a fingertip with an iPhone camera. The rear camera and flashlight stay on the phone, the green channel is averaged into a pulse signal, and the app estimates beats per minute. It is meant to be read, repeated, and modified by researchers and by coding agents.
 
 [![CI](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml)
 [![Security scan](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml)
 
-## What it does
+This is not a medical device. The repository does not claim clinical accuracy or a validated error rate on people. A synthetic test is not a study.
 
-- Captures frames from the rear camera at a requested 30 fps with the torch on.
-- Averages the green channel and estimates BPM from the resulting series.
-- Classifies the signal as Good or Noisy.
-- Shows the waveform while recording.
-- Saves measurements in the app's documents directory.
-- Shares a text summary from the results screen.
+Agents: read [AGENTS.md](AGENTS.md) first. It is the map of this repository.
 
-The API client is a placeholder. It builds a JSON request for `https://api.climbpulse.example.com` and returns success without sending it. There is no operational backend.
+## What you can do with it
 
-This repository does not claim clinical accuracy, medical-device certification, or a validated error rate on people.
+- Record a 30 second fingertip measurement on an iPhone.
+- Watch the waveform and a Good or Noisy quality label while recording.
+- Keep each measurement on the phone and share a text summary.
+- Inspect the capture and the estimator. Both are short Swift files, with no package dependencies.
+- Replay known pulse rates in unit tests. The fixtures live in `ClimbPulseTests/Fixtures/`.
 
-## Requirements
+Camera frames are reduced to the pulse series on device. Nothing in the current app sends a measurement to a server. The API client builds a request and then returns success without transmitting it.
 
-- iOS 18.5 or later. The app target sets this. The Xcode project setting is still 26.1 and is tracked in [issue 2](https://github.com/m-taleshi/ClimbPulse/issues/2).
-- iPhone with a rear camera and flashlight.
-- Xcode 26.1 or later for development.
+## Run it
 
-## Develop
+iOS 18.5 or later, and an iPhone with a rear camera and flashlight. Development uses Xcode 26.1 or later.
 
 ```bash
 git clone https://github.com/m-taleshi/ClimbPulse.git
@@ -37,7 +34,7 @@ git checkout dev
 open ClimbPulse.xcodeproj
 ```
 
-Select the shared `ClimbPulse` scheme and an iPhone simulator or a device. Simulator builds used by CI disable signing. A physical device still uses the existing automatic signing setting.
+Select the shared `ClimbPulse` scheme. A simulator can build and can run the tests. It cannot stand in for a fingertip recording. On a physical iPhone the existing automatic signing setting is unchanged.
 
 ```bash
 xcodebuild \
@@ -50,27 +47,24 @@ xcodebuild \
   test
 ```
 
-Use a simulator name that exists on your machine. CI picks the first available iPhone.
+Use a simulator name that exists on your machine.
 
-## Workflow
+## Where the code is
 
-Stable code stays on `main`. Integration happens on `dev`. Each change starts from a GitHub issue and a branch such as `feature/12-short-name`, then returns to `dev` through a pull request. Merging into `main` needs the repository owner's approval.
+| Path | What it is |
+| --- | --- |
+| `ClimbPulse/Capture/CameraManager.swift` | Rear camera, torch, green-channel samples |
+| `ClimbPulse/Capture/PPGProcessor.swift` | Filter, peak picking, BPM, quality label |
+| `ClimbPulse/Storage/MeasurementStore.swift` | Local JSON in the app documents directory |
+| `ClimbPulse/API/APIClient.swift` | Placeholder. It does not send data |
+| `ClimbPulse/Views/` | Record, recording, results, history, profile |
+| `ClimbPulseTests/` | Estimator, storage, and request tests |
+| `docs/PPG_VALIDATION.md` | What the estimator does and what it does not claim |
+| `docs/DEVICE_TESTING.md` | Checklist for a physical iPhone |
 
-Details are in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Current work is tracked with GitHub Issues, not a second roadmap.
+## Contributing
 
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Development](docs/DEVELOPMENT.md)
-- [Testing](docs/TESTING.md)
-- [Physical iPhone testing](docs/DEVICE_TESTING.md)
-- [PPG processing](docs/PPG_VALIDATION.md)
-- [Releases](docs/RELEASE.md)
-- [Where status lives](docs/ROADMAP.md)
-
-## Privacy
-
-Camera frames are used to compute the PPG series. Processing and storage stay on the phone. The placeholder API does not transmit a measurement. Do not commit recordings or participant data.
+Work lands on `dev` through a pull request. `main` changes only with the owner's approval. Keep participant recordings and identifiers out of the repository. Details for people changing the code are in [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
