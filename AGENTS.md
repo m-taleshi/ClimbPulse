@@ -44,14 +44,11 @@ Use a simulator name that exists locally. Report the command and whether it pass
 
 ## Changing the repository
 
-Keep changes small and on one branch from `dev`, then one pull request back to `dev`.
+Anyone can contribute. Branch from `main` and open a pull request to `main`. An issue is optional. In the same pull request, add the contributor's row to `AUTHORS.md`.
 
-- Look for an open issue before starting. Reuse it.
-- Open a new issue only when the change needs a public record: the estimator, signing, storage format, or a release. Do not open an issue per screen, per file, or per chore.
-- Do not stack long-lived branches.
 - Wait for the `build-and-test` and security checks. Do not bypass a failure.
-- Merging into `dev` does not close an issue. Close an issue when its outcome is done.
+- Do not stack long-lived branches.
 
-Stop and ask the owner before merging into `main`, tagging a release, changing `MARKETING_VERSION`, uploading to TestFlight or App Store Connect, force-pushing, rewriting history, or changing repository visibility.
+Stop and ask the owner before tagging a release, changing `MARKETING_VERSION`, uploading to TestFlight or App Store Connect, force-pushing, rewriting history, or changing repository visibility.
 
 Routine work on the current branch does not need another question.
