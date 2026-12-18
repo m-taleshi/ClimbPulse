@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build-and-test:
+    name: build-and-test
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.1
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_26.1.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.1.1.app
+          elif [ -d /Applications/Xcode_26.1.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.1.app
+          else
+            echo "This workflow requires Xcode 26.1 or 26.1.1."
+            ls /Applications | grep -i Xcode || true
+            exit 1
+          fi
+          xcodebuild -version
+          xcrun swift --version
+
+      - name: Inspect schemes and simulators
+        run: |
+          set -euo pipefail
+          xcodebuild -list -project ClimbPulse.xcodeproj
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+
+      - name: Build and test on the iOS Simulator
+        run: |
+          set -euo pipefail
+          UDID=$(python3 - <<'PY'
+          import json, subprocess, sys
+          raw = subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"],
+              text=True,
+          )
+          data = json.loads(raw)
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
+                      print(device["udid"])
+                      sys.exit(0)
+          sys.exit("No available iPhone simulator")
+          PY
+          )
+          echo "Using simulator ${UDID}"
+          xcrun simctl boot "${UDID}" || true
+          xcrun simctl bootstatus "${UDID}" -b
+          xcodebuild \
+            -project ClimbPulse.xcodeproj \
+            -scheme ClimbPulse \
+            -destination "platform=iOS Simulator,id=${UDID}" \
+            -resultBundlePath "${RUNNER_TEMP}/ClimbPulse.xcresult" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY= \
+            test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: climbpulse-xcresult
+          path: ${{ runner.temp }}/ClimbPulse.xcresult
+          retention-days: 14
+          if-no-files-found: warn

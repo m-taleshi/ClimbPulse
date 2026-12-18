@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a defect in ClimbPulse.
+title: "[Bug]: "
+labels: ["bug", "needs-testing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not attach identifiable recordings or private measurement files. Describe the result instead.
+  - type: input
+    id: iphone
+    attributes:
+      label: iPhone model
+      placeholder: iPhone 16
+    validations:
+      required: true
+  - type: input
+    id: ios
+    attributes:
+      label: iOS version
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: ClimbPulse version and build number
+      placeholder: 1.0 (1)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: camera
+    attributes:
+      label: Camera and flashlight conditions
+      description: Finger placement, pressure, ambient light, and whether the flash turned on. Leave blank if the bug is not related to capture.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Remove names, account identifiers, and raw PPG series before posting.
+    validations:
+      required: false

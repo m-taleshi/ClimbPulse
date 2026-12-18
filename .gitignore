@@ -78,9 +78,21 @@ Icon?
 .Spotlight-V100
 .Trashes
 
-## VSCode / Cursor
+## VSCode / Cursor local state
+# Keep the shared development rule. Ignore other Cursor workspace files.
 .vscode/
-.cursor/
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+
+## Signing material and private recordings
+*.mobileprovision
+*.p12
+*.cer
+*.pem
+Recordings/
+*.ppg
+participant-data/
 
 ## JetBrains IDEs (AppCode, etc.)
 .idea/
