@@ -23,18 +23,33 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode 26.1
+      - name: Select Xcode
         run: |
           set -euo pipefail
-          if [ -d /Applications/Xcode_26.1.1.app ]; then
-            sudo xcode-select -s /Applications/Xcode_26.1.1.app
-          elif [ -d /Applications/Xcode_26.1.app ]; then
-            sudo xcode-select -s /Applications/Xcode_26.1.app
-          else
-            echo "This workflow requires Xcode 26.1 or 26.1.1."
+          # The project requires Xcode 26.1 or later. The macos-26 runner does not
+          # install the iOS 26.1 simulator runtime, so use the newest installed
+          # Xcode 26 that has a matching iPhone simulator.
+          selected=""
+          for candidate in \
+            /Applications/Xcode_26.5.app \
+            /Applications/Xcode_26.4.1.app \
+            /Applications/Xcode_26.4.app \
+            /Applications/Xcode_26.2.app \
+            /Applications/Xcode_26.1.1.app \
+            /Applications/Xcode_26.1.app
+          do
+            if [ -d "$candidate" ]; then
+              sudo xcode-select -s "$candidate"
+              selected="$candidate"
+              break
+            fi
+          done
+          if [ -z "$selected" ]; then
+            echo "No Xcode 26.1 or later was found."
             ls /Applications | grep -i Xcode || true
             exit 1
           fi
+          echo "Selected $selected"
           xcodebuild -version
           xcrun swift --version
 
@@ -48,23 +63,12 @@ jobs:
       - name: Build and test on the iOS Simulator
         run: |
           set -euo pipefail
-          UDID=$(python3 - <<'PY'
-          import json, subprocess, sys
-          raw = subprocess.check_output(
-              ["xcrun", "simctl", "list", "devices", "available", "-j"],
-              text=True,
-          )
-          data = json.loads(raw)
-          for runtime, devices in data.get("devices", {}).items():
-              if "iOS" not in runtime:
-                  continue
-              for device in devices:
-                  if device.get("isAvailable") and device.get("name", "").startswith("iPhone"):
-                      print(device["udid"])
-                      sys.exit(0)
-          sys.exit("No available iPhone simulator")
-          PY
-          )
+          UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone / && $0 !~ /unavailable/ { print $2; exit }')
+          if [ -z "${UDID}" ]; then
+            echo "No available iPhone simulator."
+            xcrun simctl list devices available
+            exit 1
+          fi
           echo "Using simulator ${UDID}"
           xcrun simctl boot "${UDID}" || true
           xcrun simctl bootstatus "${UDID}" -b
