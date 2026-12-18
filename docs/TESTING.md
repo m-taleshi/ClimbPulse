@@ -30,6 +30,8 @@ Two behaviors are limitations, not hidden failures:
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 
+Unit tests run inside the app process. The record screen does not request camera permission in that process, so a fresh simulator does not sit on the system permission dialog. UI tests still request it.
+
 API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, which sleeps and returns `true` without a network call.
 
 ## UI tests
