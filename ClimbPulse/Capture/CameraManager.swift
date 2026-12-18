@@ -42,6 +42,9 @@ final class RecordingState: @unchecked Sendable {
             lock.unlock()
         }
     }
+
+    // See MeasurementStore. An isolated deinit aborts on the iOS 26.1 and 26.2 simulators.
+    nonisolated deinit {}
 }
 
 /// Manages camera capture and PPG signal extraction from video frames.
@@ -377,6 +380,9 @@ class CameraManager: NSObject, ObservableObject {
         self.timeRemaining = recordingDuration
         self.startTimer()
     }
+
+    // See MeasurementStore. An isolated deinit aborts on the iOS 26.1 and 26.2 simulators.
+    nonisolated deinit {}
 }
 
 // MARK: - AVCaptureVideoDataOutputSampleBufferDelegate

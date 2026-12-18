@@ -65,6 +65,9 @@ class APIClient {
         
         return successCount
     }
+
+    // See MeasurementStore. An isolated deinit aborts on the iOS 26.1 and 26.2 simulators.
+    nonisolated deinit {}
 }
 
 // MARK: - API Errors
