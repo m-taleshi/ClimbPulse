@@ -22,6 +22,7 @@ class MeasurementStore: ObservableObject {
     /// Creates a store. Pass `directory` from tests so they never touch the app's real measurement file.
     /// UI-test launch arguments also select a temporary directory. Normal launches keep using Documents.
     init(directory: URL? = nil) {
+        #if DEBUG
         if let directory {
             storageDirectory = directory
         } else if let isolated = Self.launchIsolatedDirectory() {
@@ -29,21 +30,30 @@ class MeasurementStore: ObservableObject {
         } else {
             storageDirectory = nil
         }
+        #else
+        storageDirectory = directory
+        #endif
         loadMeasurements()
     }
-    
+
+    #if DEBUG
     /// Temporary directory used only when a UI test passes an isolation launch argument.
     static func launchIsolatedDirectory() -> URL? {
         let arguments = ProcessInfo.processInfo.arguments
         let wantsIsolation = arguments.contains("-ClimbPulseUITestIsolatedStorage")
             || arguments.contains("-ClimbPulseShowFixtureResults")
         guard wantsIsolation else { return nil }
-        
+
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("ClimbPulseUITests", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
+    #endif
+
+    // An isolated deinit calls swift_task_deinitOnExecutor. On the iOS 26.1 and 26.2
+    // simulators that function aborts in TaskLocal::StopLookupScope while freeing a pointer.
+    nonisolated deinit {}
     
     // MARK: - Public Methods
     

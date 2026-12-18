@@ -155,11 +155,7 @@ struct HomeView: View {
                 }
             }
             .task {
-                // Unit tests host the app and must not block on the system camera prompt.
-                // UI tests and normal launches still request access.
-                if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
-                    await cameraManager.requestAuthorization()
-                }
+                await cameraManager.requestAuthorization()
             }
             .alert("Camera Access Required", isPresented: .constant(cameraManager.errorMessage != nil)) {
                 Button("OK") {
