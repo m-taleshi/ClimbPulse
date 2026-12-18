@@ -35,7 +35,7 @@ xcodebuild \
   test
 ```
 
-CI uses the `macos-26` runner and selects Xcode 26.1.1 when that app is present, otherwise Xcode 26.1. It then boots the first available iPhone simulator. `macos-latest` is not used, because its default Xcode is not necessarily 26.1.
+CI uses the `macos-26` runner. It selects the newest installed Xcode from 26.5 down through 26.1, because the hosted image has iPhone simulators for iOS 26.2 and later and does not install the iOS 26.1 simulator runtime. It then boots the first available iPhone. `macos-latest` is not used, because its default Xcode is not necessarily 26.1 or later.
 
 ## Signing
 
