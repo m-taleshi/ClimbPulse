@@ -30,7 +30,7 @@ Two behaviors are limitations, not hidden failures:
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 
-Unit tests run inside the app process. The record screen does not request camera permission in that process, so a fresh simulator does not sit on the system permission dialog. UI tests still request it.
+Unit tests run inside the app process, so the record screen requests camera permission the same way a normal launch does. On the iOS 26.1 simulator, `APIClientTests` still finished after camera permission for `jyu.ClimbPulse` was reset. UI tests dismiss or deny the system prompt themselves.
 
 API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, which sleeps and returns `true` without a network call.
 
@@ -48,6 +48,21 @@ UI tests pass `-ClimbPulseUITestIsolatedStorage`, so they do not read or write a
 
 The dark-appearance test checks that the record screen is still there. It does not sample pixel colors.
 
+## Deinit on older simulator runtimes
+
+The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION` to `MainActor`. That makes a class deinit call `swift_task_deinitOnExecutor`. On the iOS 26.1 simulator, with Xcode 27.2, releasing `MeasurementStore`, `PPGProcessor`, `RecordingState`, or `CameraManager` aborted:
+
+```text
+pointer being freed was not allocated
+swift::TaskLocal::StopLookupScope::~StopLookupScope()
+swift_task_deinitOnExecutorImpl
+<Class>.__deallocating_deinit
+```
+
+The same releases passed on the iOS 26.5 simulator, still with Xcode 27.2, before any deinit change. GitHub Actions run [50247118645](https://github.com/m-taleshi/ClimbPulse/actions/runs/50247118645) used Xcode 26.5 and the iOS 26.2 simulator, and every `MeasurementStoreTests` case aborted the same way. iOS 18.5 through 26.0, iOS 26.3, and iOS 26.4 were not run. The app minimum remains iOS 18.5.
+
+`MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` declare `nonisolated deinit`, so their own deinit does not call that runtime function. After that change, the `MeasurementStore` tests and a direct `RecordingState` release passed on iOS 26.1. `PPGProcessor` still aborts there, and releasing a `CameraManager` aborts while it releases its `PPGProcessor`. That remainder is [issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
+
 ## Commands
 
 ```bash
@@ -58,6 +73,6 @@ xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
   test
 ```
 
-Replace the destination with a simulator that exists locally. GitHub Actions runs both test targets and uploads the `.xcresult`.
+Replace the destination with a simulator that exists locally. GitHub Actions runs both test targets on the iPhone 17 simulator for the newest installed iOS runtime that is not newer than the selected Xcode's simulator SDK. It starts that simulator booting, runs `build-for-testing`, then `test-without-building` with an explicit derived-data path. Signing stays off and tests stay serial. Each test allowance is 180 seconds, with a maximum of 300 seconds. The `.xcresult` is uploaded.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
