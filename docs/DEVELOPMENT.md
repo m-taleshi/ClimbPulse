@@ -35,7 +35,7 @@ xcodebuild \
   test
 ```
 
-CI uses the `macos-26` runner. It selects the newest installed Xcode from 26.5 down through 26.1, because the hosted image has iPhone simulators for iOS 26.2 and later and does not install the iOS 26.1 simulator runtime. It then boots the first available iPhone. `macos-latest` is not used, because its default Xcode is not necessarily 26.1 or later.
+CI uses the `macos-26` runner. It selects the newest installed Xcode from 26.5 down through 26.1, then the iPhone 17 simulator on the newest installed iOS runtime that is not newer than that Xcode's iPhone Simulator SDK. It starts booting that simulator and compiles with `build-for-testing` while the boot finishes, then runs `test-without-building`. The hosted image used for the failing run before this split had iOS 26.2, 26.4, and 26.5 simulators and did not have iOS 26.1. `macos-latest` is not used, because its default Xcode is not necessarily 26.1 or later.
 
 ## Signing
 
