@@ -15,9 +15,9 @@ Follow `AGENTS.md`. This rule applies to every session.
 - Distinguish simulator results from physical iPhone results.
 - Do not claim clinical or scientific accuracy without evidence in the repository.
 - Do not put private measurements or credentials in the repo, issues, or logs.
-- One branch from `dev`, one pull request back to `dev`. Reuse an open issue. Open a new issue only for the estimator, signing, storage format, or a release.
+- Branch from `main` and open the pull request against `main`. Add the contributor's row to `AUTHORS.md`.
 - Do not change signing, the bundle id `jyu.ClimbPulse`, or the iOS minimum without owner approval.
 - Wait for GitHub Actions. Do not bypass a failed check.
-- Do not merge into `main`, publish a release, or upload to TestFlight or the App Store without explicit owner approval.
+- Do not publish a release or upload to TestFlight or the App Store without explicit owner approval.
 - Do not force-push or rewrite shared history.
 - Continue routine work. Stop only for a missing credential, a permission blocker, or an action that needs the owner.

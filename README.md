@@ -30,7 +30,6 @@ iOS 18.5 or later, and an iPhone with a rear camera and flashlight. Development 
 ```bash
 git clone https://github.com/m-taleshi/ClimbPulse.git
 cd ClimbPulse
-git checkout dev
 open ClimbPulse.xcodeproj
 ```
 
@@ -62,9 +61,11 @@ Use a simulator name that exists on your machine.
 | `docs/PPG_VALIDATION.md` | What the estimator does and what it does not claim |
 | `docs/DEVICE_TESTING.md` | Checklist for a physical iPhone |
 
-## Contributing
+## Contribute
 
-Work lands on `dev` through a pull request. `main` changes only with the owner's approval. Keep participant recordings and identifiers out of the repository. Details for people changing the code are in [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+Fork the repository, make the change, and open a pull request to `main`. You do not need to ask first. A merged pull request is listed under your name in [AUTHORS.md](AUTHORS.md).
+
+Good first targets are the estimator, the camera capture, the screens, the synthetic tests, and the docs. See [CONTRIBUTING.md](CONTRIBUTING.md). Keep participant recordings and identifiers out of the repository.
 
 ## License
 

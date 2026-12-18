@@ -4,9 +4,9 @@
 
 | Branch | Role |
 | --- | --- |
-| `main` | Stable. Merge only with the owner's approval. |
-| `dev` | Integration. Pull requests land here. |
-| `feature/<issue>-<name>` and the other prefixes in CONTRIBUTING.md | One issue at a time. |
+| `main` | Default branch. Pull requests land here. |
+| `dev` | Kept in step with `main`. |
+| `your-handle/short-description` | One contribution. |
 
 `main` stays the GitHub default branch.
 
@@ -14,7 +14,7 @@
 
 1. Install Xcode 26.1 or later.
 2. Clone `https://github.com/m-taleshi/ClimbPulse.git`.
-3. Check out `dev`.
+3. Stay on `main`.
 4. Open `ClimbPulse.xcodeproj`.
 5. For a device build, select your own team if the checked-in team id is not available to you. Do not change the bundle id `jyu.ClimbPulse` in a pull request unless the owner asks.
 
