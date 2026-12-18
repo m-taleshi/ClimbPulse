@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Physical device results
+    url: https://github.com/m-taleshi/ClimbPulse/issues/4
+    about: Record physical iPhone results privately and summarize them on an issue. Do not attach raw recordings.

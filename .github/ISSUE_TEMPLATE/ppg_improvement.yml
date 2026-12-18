@@ -1,0 +1,57 @@
+name: PPG and signal processing improvement
+description: Propose a change to capture, filtering, BPM estimation, or signal quality.
+title: "[PPG]: "
+labels: ["ppg", "signal-processing", "scientific-validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not upload private research recordings or identifiable participant data.
+  - type: textarea
+    id: current
+    attributes:
+      label: Existing algorithm behavior
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed modification
+    validations:
+      required: true
+  - type: textarea
+    id: justification
+    attributes:
+      label: Scientific or technical justification
+    validations:
+      required: true
+  - type: textarea
+    id: bpm
+    attributes:
+      label: Expected effect on BPM estimation
+    validations:
+      required: true
+  - type: textarea
+    id: quality
+    attributes:
+      label: Expected effect on signal quality
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference signals or validation method
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: Regression testing requirements
+    validations:
+      required: true
+  - type: textarea
+    id: device
+    attributes:
+      label: Physical device validation requirements
+    validations:
+      required: true
