@@ -8,6 +8,7 @@
 
 import Foundation
 
+#if DEBUG
 enum UITestFixtures {
     static let sampleBPM = 72
 
@@ -23,3 +24,4 @@ enum UITestFixtures {
         )
     }
 }
+#endif

@@ -33,4 +33,7 @@ final class PreviewView: UIView {
         // swiftlint:disable:next force_cast
         return layer as! AVCaptureVideoPreviewLayer
     }
+
+    // See MeasurementStore. An isolated deinit aborts on the iOS 26.1 and 26.2 simulators.
+    nonisolated deinit {}
 }
