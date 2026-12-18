@@ -21,42 +21,33 @@ class APIClient {
     /// Upload a measurement to the backend.
     /// - Parameter measurement: The measurement to upload
     /// - Returns: True if upload successful, false otherwise
-    func uploadMeasurement(_ measurement: Measurement) async throws -> Bool {
-        // Prepare the endpoint
+    /// Builds the upload request. This does not send it.
+    /// The host is a placeholder and is not an operational backend.
+    func makeUploadRequest(for measurement: Measurement) throws -> URLRequest {
         guard let url = URL(string: "\(baseURL)/v1/measurements") else {
             throw APIError.invalidURL
         }
         
-        // Create request
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         
-        // Encode measurement to JSON
         guard let jsonData = measurement.toJSON() else {
             throw APIError.encodingFailed
         }
         request.httpBody = jsonData
+        return request
+    }
+    
+    func uploadMeasurement(_ measurement: Measurement) async throws -> Bool {
+        let request = try makeUploadRequest(for: measurement)
+        let jsonSize = request.httpBody?.count ?? 0
         
-        // TODO: Uncomment when backend is ready
-        /*
-        let (data, response) = try await URLSession.shared.data(for: request)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw APIError.invalidResponse
-        }
-        
-        guard httpResponse.statusCode == 200 || httpResponse.statusCode == 201 else {
-            throw APIError.serverError(statusCode: httpResponse.statusCode)
-        }
-        
-        return true
-        */
-        
-        // Stub: Simulate successful upload after delay
-        print("📤 [API Stub] Would upload measurement: \(measurement.id)")
+        // The URLSession call stays disabled until a real backend exists.
+        // Returning true here is a stub result, not evidence that a server accepted the measurement.
+        print("[API Stub] Would upload measurement: \(measurement.id)")
         print("   BPM: \(measurement.bpm), Quality: \(measurement.quality.rawValue)")
-        print("   JSON size: \(jsonData.count) bytes")
+        print("   JSON size: \(jsonSize) bytes")
         
         try await Task.sleep(nanoseconds: 500_000_000)  // 0.5s simulated delay
         return true

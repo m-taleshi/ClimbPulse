@@ -16,9 +16,33 @@ class MeasurementStore: ObservableObject {
     @Published var measurements: [Measurement] = []
     
     private let fileName = "measurements.json"
+    /// When set, measurements are read and written in this directory instead of the app documents directory.
+    private let storageDirectory: URL?
     
-    init() {
+    /// Creates a store. Pass `directory` from tests so they never touch the app's real measurement file.
+    /// UI-test launch arguments also select a temporary directory. Normal launches keep using Documents.
+    init(directory: URL? = nil) {
+        if let directory {
+            storageDirectory = directory
+        } else if let isolated = Self.launchIsolatedDirectory() {
+            storageDirectory = isolated
+        } else {
+            storageDirectory = nil
+        }
         loadMeasurements()
+    }
+    
+    /// Temporary directory used only when a UI test passes an isolation launch argument.
+    static func launchIsolatedDirectory() -> URL? {
+        let arguments = ProcessInfo.processInfo.arguments
+        let wantsIsolation = arguments.contains("-ClimbPulseUITestIsolatedStorage")
+            || arguments.contains("-ClimbPulseShowFixtureResults")
+        guard wantsIsolation else { return nil }
+        
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClimbPulseUITests", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
     }
     
     // MARK: - Public Methods
@@ -51,8 +75,9 @@ class MeasurementStore: ObservableObject {
     
     /// Get URL for storage file.
     private func fileURL() -> URL {
-        let documentsDirectory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        return documentsDirectory.appendingPathComponent(fileName)
+        let base = storageDirectory
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        return base.appendingPathComponent(fileName)
     }
     
     /// Load measurements from disk.

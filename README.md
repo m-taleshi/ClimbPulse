@@ -1,163 +1,77 @@
-# ClimbPulse ❤️
+# ClimbPulse
 
 <p align="center">
-  <img src="logo.png" width="120" alt="ClimbPulse Logo"/>
+  <img src="logo.png" width="120" alt="ClimbPulse logo"/>
 </p>
 
-<p align="center">
-  <strong>Camera-based heart rate monitoring app for iOS</strong>
-</p>
+Camera PPG heart-rate app for iPhone. The rear camera and flashlight record a fingertip signal on device. The app estimates BPM, shows a waveform, and stores the measurement locally.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/iOS-18.5%2B-blue?style=flat-square&logo=apple" alt="iOS 18.5+"/>
-  <img src="https://img.shields.io/badge/Swift-5-orange?style=flat-square&logo=swift" alt="Swift 5"/>
-  <img src="https://img.shields.io/badge/SwiftUI-Built-purple?style=flat-square" alt="SwiftUI"/>
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License"/>
-</p>
+[![CI](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml)
+[![Security scan](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml)
 
----
+## What it does
 
-## 📱 About
+- Captures frames from the rear camera at a requested 30 fps with the torch on.
+- Averages the green channel and estimates BPM from the resulting series.
+- Classifies the signal as Good or Noisy.
+- Shows the waveform while recording.
+- Saves measurements in the app's documents directory.
+- Shares a text summary from the results screen.
 
-**ClimbPulse** is an iOS application that measures heart rate using photoplethysmography (PPG) through the iPhone's rear camera and flashlight. Simply place your finger over the camera lens, and the app detects blood volume changes to calculate your real-time BPM.
+The API client is a placeholder. It builds a JSON request for `https://api.climbpulse.example.com` and returns success without sending it. There is no operational backend.
 
-Built with SwiftUI and native iOS frameworks — no external dependencies required.
+This repository does not claim clinical accuracy, medical-device certification, or a validated error rate on people.
 
----
+## Requirements
 
-## ✨ Features
+- iOS 18.5 or later. The app target sets this. The Xcode project setting is still 26.1 and is tracked in [issue 2](https://github.com/m-taleshi/ClimbPulse/issues/2).
+- iPhone with a rear camera and flashlight.
+- Xcode 26.1 or later for development.
 
-- **📷 Camera-based PPG**: Uses the rear camera with flashlight to detect pulse through fingertip
-- **📊 Real-time Visualization**: Live PPG waveform display during measurement
-- **🎯 Signal Quality Assessment**: Automatic detection of good vs noisy signal
-- **💾 Local Storage**: Save and review your measurement history
-- **🌙 Dark Mode Support**: Beautiful UI with JYU-inspired color palette
-- **📤 Share Results**: Export measurements via iOS share sheet
-- **🔬 Advanced Signal Processing**: Band-pass filtering and peak detection for accurate BPM estimation
+## Develop
 
----
-
-## 🖼️ Screenshots
-
-| Home Screen | Recording | Results |
-|:-----------:|:---------:|:-------:|
-| Start measurement | Live PPG waveform | BPM result with quality |
-
----
-
-## 🛠️ Technical Details
-
-### Signal Processing Pipeline
-
-1. **PPG Capture**: Camera frames analyzed for red channel intensity changes
-2. **Preprocessing**: Linear detrending, median filtering, soft clipping
-3. **Band-pass Filter**: IIR filter isolating 0.6–4.0 Hz (heart rate band)
-4. **Peak Detection**: Adaptive threshold-based local maxima detection
-5. **BPM Calculation**: Median inter-peak interval for robustness
-
-### Architecture
-
-```
-ClimbPulse/
-├── API/                  # Backend integration (stub)
-│   └── APIClient.swift
-├── Capture/              # Camera & signal processing
-│   ├── CameraManager.swift
-│   └── PPGProcessor.swift
-├── Models/               # Data models
-│   ├── Measurement.swift
-│   └── PPGSample.swift
-├── Storage/              # Local persistence
-│   └── MeasurementStore.swift
-├── Views/                # SwiftUI views
-│   ├── HomeView.swift
-│   ├── RecordingView.swift
-│   ├── ResultsView.swift
-│   ├── HistoryView.swift
-│   ├── ProfileView.swift
-│   └── Components/
-│       ├── CameraPreviewView.swift
-│       ├── PPGWaveformView.swift
-│       └── StaticPPGPlotView.swift
-└── ClimbPulseApp.swift   # App entry point
+```bash
+git clone https://github.com/m-taleshi/ClimbPulse.git
+cd ClimbPulse
+git checkout dev
+open ClimbPulse.xcodeproj
 ```
 
----
+Select the shared `ClimbPulse` scheme and an iPhone simulator or a device. Simulator builds used by CI disable signing. A physical device still uses the existing automatic signing setting.
 
-## 📋 Requirements
+```bash
+xcodebuild \
+  -project ClimbPulse.xcodeproj \
+  -scheme ClimbPulse \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY= \
+  test
+```
 
-- **iOS 18.5** or later
-- **iPhone** with rear camera and flashlight
-- **Xcode 26.1** or later (for development)
+Use a simulator name that exists on your machine. CI picks the first available iPhone.
 
----
+## Workflow
 
-## 🚀 Getting Started
+Stable code stays on `main`. Integration happens on `dev`. Each change starts from a GitHub issue and a branch such as `feature/12-short-name`, then returns to `dev` through a pull request. Merging into `main` needs the repository owner's approval.
 
-### Installation
+Details are in [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Current work is tracked with GitHub Issues, not a second roadmap.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/ClimbPulse.git
-   cd ClimbPulse
-   ```
+## Documentation
 
-2. **Open in Xcode**
-   ```bash
-   open ClimbPulse.xcodeproj
-   ```
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development](docs/DEVELOPMENT.md)
+- [Testing](docs/TESTING.md)
+- [Physical iPhone testing](docs/DEVICE_TESTING.md)
+- [PPG processing](docs/PPG_VALIDATION.md)
+- [Releases](docs/RELEASE.md)
+- [Where status lives](docs/ROADMAP.md)
 
-3. **Configure signing**
-   - Select the project in the navigator
-   - Go to "Signing & Capabilities"
-   - Set your development team
+## Privacy
 
-4. **Build and run**
-   - Select your target device
-   - Press `Cmd + R` to build and run
+Camera frames are used to compute the PPG series. Processing and storage stay on the phone. The placeholder API does not transmit a measurement. Do not commit recordings or participant data.
 
-### Usage
+## License
 
-1. Launch the app and grant camera permission
-2. Tap **Start Measurement**
-3. Place your fingertip over the rear camera and flashlight
-4. Hold still for 30 seconds
-5. View your BPM result and signal quality
-
----
-
-## 🔒 Privacy
-
-ClimbPulse uses the camera **only** for heart rate measurement. All processing happens locally on-device. Measurement data is stored locally and never transmitted unless you explicitly choose to share.
-
-### Permissions Required
-- **Camera**: Required for PPG measurement
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
-
----
-
-## 🙏 Acknowledgments
-
-- Built with SwiftUI and AVFoundation
-- Signal processing algorithms based on established PPG research
-
----
-
+MIT. See [LICENSE](LICENSE).
