@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Select Xcode
         run: |
@@ -52,40 +52,102 @@ jobs:
           echo "Selected $selected"
           xcodebuild -version
           xcrun swift --version
+          xcrun --sdk iphonesimulator --show-sdk-version
 
-      - name: Inspect schemes and simulators
+      - name: Select simulator and start boot
+        id: simulator
         run: |
           set -euo pipefail
           xcodebuild -list -project ClimbPulse.xcodeproj
-          xcrun simctl list runtimes
+          xcrun simctl list runtimes available
           xcrun simctl list devices available
+          SDK_VERSION="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          UDID="$(
+            python3 - "$SDK_VERSION" <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
 
-      - name: Build and test on the iOS Simulator
+          sdk = tuple(int(part) for part in sys.argv[1].split("."))
+
+          def version_tuple(text):
+              return tuple(int(part) for part in text.split("."))
+
+          runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "available", "-j"]))
+          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          candidates = []
+          for runtime in runtimes["runtimes"]:
+              if runtime.get("platform") != "iOS" or not runtime.get("isAvailable", False):
+                  continue
+              version = version_tuple(runtime["version"])
+              if version <= sdk:
+                  candidates.append((version, runtime))
+          if not candidates:
+              sys.stderr.write("No available iOS simulator runtime at or below SDK %s.\n" % sys.argv[1])
+              sys.exit(1)
+          _, runtime = max(candidates, key=lambda item: item[0])
+          phones = []
+          for device in devices["devices"].get(runtime["identifier"], []):
+              name = device.get("name", "")
+              if device.get("isAvailable", False) and (name == "iPhone" or name.startswith("iPhone ")):
+                  phones.append(device)
+          if not phones:
+              sys.stderr.write("No available iPhone on %s.\n" % runtime["name"])
+              sys.exit(1)
+          chosen = next((device for device in phones if device["name"] == "iPhone 17"), None)
+          if chosen is None:
+              chosen = sorted(phones, key=lambda device: device["name"])[0]
+          print(
+              "Chosen simulator: %s (%s) on %s" % (chosen["name"], chosen["udid"], runtime["name"]),
+              file=sys.stderr,
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("udid=%s\n" % chosen["udid"])
+              handle.write("name=%s\n" % chosen["name"])
+              handle.write("runtime=%s\n" % runtime["name"])
+          print(chosen["udid"])
+          PY
+          )"
+          echo "Booting simulator ${UDID}"
+          xcrun simctl boot "${UDID}" || true
+
+      - name: Build for testing
         run: |
           set -euo pipefail
-          UDID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone / && $0 !~ /unavailable/ { print $2; exit }')
-          if [ -z "${UDID}" ]; then
-            echo "No available iPhone simulator."
-            xcrun simctl list devices available
-            exit 1
-          fi
-          echo "Using simulator ${UDID}"
-          xcrun simctl boot "${UDID}" || true
-          xcrun simctl bootstatus "${UDID}" -b
           xcodebuild \
+            build-for-testing \
             -project ClimbPulse.xcodeproj \
             -scheme ClimbPulse \
-            -destination "platform=iOS Simulator,id=${UDID}" \
-            -resultBundlePath "${RUNNER_TEMP}/ClimbPulse.xcresult" \
-            -parallel-testing-enabled NO \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY= \
-            test
+            CODE_SIGN_IDENTITY=
+
+      - name: Test without building
+        run: |
+          set -euo pipefail
+          echo "Testing ${{ steps.simulator.outputs.name }} (${{ steps.simulator.outputs.udid }}) on ${{ steps.simulator.outputs.runtime }}"
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
+          xcodebuild \
+            test-without-building \
+            -project ClimbPulse.xcodeproj \
+            -scheme ClimbPulse \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
+            -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
+            -resultBundlePath "${RUNNER_TEMP}/ClimbPulse.xcresult" \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 300 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: climbpulse-xcresult
           path: ${{ runner.temp }}/ClimbPulse.xcresult
