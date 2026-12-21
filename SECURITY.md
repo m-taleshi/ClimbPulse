@@ -4,7 +4,7 @@ ClimbPulse stores measurements on the device. The public repository must not con
 
 ## Report a vulnerability
 
-Open a private GitHub security advisory if you have access. Otherwise contact the repository owner directly. Do not file a public issue that includes a secret, a recording, or steps that expose someone else's data.
+Use [Report a vulnerability](https://github.com/m-taleshi/ClimbPulse/security/advisories/new) on the Security tab. The report stays private between you and the maintainer until it is resolved. Do not file a public issue that includes a secret, a recording, or steps that expose someone else's data.
 
 ## What not to send
 
@@ -15,6 +15,8 @@ Open a private GitHub security advisory if you have access. Otherwise contact th
 
 ## Repository checks
 
-The security workflow rejects tracked `xcuserdata`, `.env`, certificate, and recording paths, and it reports filenames that contain a private-key header. It does not print the matching line.
+The security workflow rejects tracked `xcuserdata`, `.env`, certificate, App Store Connect key, recording, and `measurements.json` paths, and it reports filenames that contain a private-key header. It does not print the matching line.
+
+GitHub secret scanning with push protection, Dependabot alerts, and Dependabot security updates are enabled for the repository.
 
 The placeholder API host is `api.climbpulse.example.com`. The network call is not enabled.
