@@ -18,7 +18,7 @@ ClimbPulse/
 
 ## Capture
 
-`CameraManager` opens the rear wide camera, locks exposure and white balance when the device allows it, and requests a frame duration of 1/30 second. The session preset is 640x480 and the pixel format is 32-bit BGRA.
+`CameraManager` opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on while recording. Exposure and white balance adapt until the first BPM is detected, then lock for the measured window.
 
 Each frame is subsampled with a stride of 2. The code sums the green and red channels and returns the average green value. The red average is calculated and discarded. A comment mentions a centered region of interest; the loop walks the full frame.
 

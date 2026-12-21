@@ -20,7 +20,11 @@ struct CameraPreviewView: UIViewRepresentable {
     }
     
     func updateUIView(_ uiView: PreviewView, context: Context) {
-        uiView.videoPreviewLayer.session = session
+        // SwiftUI calls this on every redraw, many times a second while recording.
+        // Assigning a session reconfigures it, so only assign a different one.
+        if uiView.videoPreviewLayer.session !== session {
+            uiView.videoPreviewLayer.session = session
+        }
     }
 }
 

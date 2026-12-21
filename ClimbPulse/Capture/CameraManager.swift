@@ -85,6 +85,10 @@ class CameraManager: NSObject, ObservableObject {
     // Start countdown only after BPM detected
     private var countdownStarted = false
     
+    // Keeps the torch on while recording; see keepTorchOn()
+    private var torchObservation: NSKeyValueObservation?
+    private var keepsTorchOn = false
+    
     // Completion handler for when recording finishes
     var onRecordingComplete: ((Measurement?) -> Void)?
     
@@ -107,7 +111,8 @@ class CameraManager: NSObject, ObservableObject {
         }
     }
     
-    /// Set up the capture session with back camera and torch.
+    /// Set up the capture session with the back camera.
+    /// Frame rate, exposure, and torch are configured once the session runs; see `configureCameraForPPG()`.
     nonisolated private func setupCaptureSession() throws -> (AVCaptureSession, AVCaptureVideoDataOutput) {
         let session = AVCaptureSession()
         session.sessionPreset = .vga640x480  // Small frame, good throughput
@@ -116,23 +121,6 @@ class CameraManager: NSObject, ObservableObject {
         guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
             throw CameraError.cameraUnavailable
         }
-        
-        // Configure camera for PPG capture
-        try camera.lockForConfiguration()
-        
-        // Lock exposure and white balance for consistent readings
-        if camera.isExposureModeSupported(.locked) {
-            camera.exposureMode = .locked
-        }
-        if camera.isWhiteBalanceModeSupported(.locked) {
-            camera.whiteBalanceMode = .locked
-        }
-        
-        // Set frame rate to 30 fps for good temporal resolution
-        camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
-        camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 30)
-        
-        camera.unlockForConfiguration()
         
         // Add camera input
         let input = try AVCaptureDeviceInput(device: camera)
@@ -186,16 +174,18 @@ class CameraManager: NSObject, ObservableObject {
             do {
                 let (session, output) = try self.setupCaptureSession()
                 
-                // Enable torch (flash) for illumination
-                self.setTorch(on: true)
-                
                 // Set recording start time before starting session
                 self.recordingState.startTime = Date()
                 
                 // Start capture session
                 session.startRunning()
                 
+                // Only now set the frame rate and torch. Adding the input to the session
+                // resets the frame durations, and starting the session can switch the torch off.
+                self.configureCameraForPPG()
+                
                 Task { @MainActor in
+                    self.keepTorchOn()
                     self.captureSession = session
                     self.videoOutput = output
                     self.isRecording = true
@@ -214,6 +204,9 @@ class CameraManager: NSObject, ObservableObject {
     func stopRecording() {
         timer?.invalidate()
         timer = nil
+        keepsTorchOn = false
+        torchObservation?.invalidate()
+        torchObservation = nil
         
         let session = captureSession
         
@@ -234,6 +227,69 @@ class CameraManager: NSObject, ObservableObject {
     }
     
     // MARK: - Private Methods
+    
+    /// Attaching the live preview to the running session reconfigures the camera, and that
+    /// switches the torch off. Switch it back on whenever that happens during a recording.
+    private func keepTorchOn() {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else { return }
+        keepsTorchOn = true
+        torchObservation = device.observe(\.isTorchActive, options: [.new]) { [weak self] _, change in
+            guard change.newValue == false, let self else { return }
+            Task { @MainActor in
+                guard self.keepsTorchOn else { return }
+                self.sessionQueue.async { self.setTorch(on: true) }
+            }
+        }
+    }
+    
+    /// Fix the frame rate at 30 fps, let exposure and white balance adapt to the lit
+    /// fingertip, and switch the torch on. Call after `startRunning()`.
+    nonisolated private func configureCameraForPPG() {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else { return }
+        
+        do {
+            try device.lockForConfiguration()
+            let supports30 = device.activeFormat.videoSupportedFrameRateRanges.contains {
+                $0.minFrameRate <= 30 && $0.maxFrameRate >= 30
+            }
+            if supports30 {
+                device.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 30)
+                device.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 30)
+            }
+            // A previous recording leaves these locked. They lock again when the pulse is found.
+            if device.isExposureModeSupported(.continuousAutoExposure) {
+                device.exposureMode = .continuousAutoExposure
+            }
+            if device.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) {
+                device.whiteBalanceMode = .continuousAutoWhiteBalance
+            }
+            device.unlockForConfiguration()
+        } catch {
+            print("Camera configuration error: \(error)")
+        }
+        
+        setTorch(on: true)
+    }
+    
+    /// Lock exposure and white balance for the measured window. Called when the pulse is
+    /// first detected: by then the torch is on and the fingertip is in place, so the lock
+    /// keeps a usable exposure instead of the camera's default.
+    nonisolated private func lockExposureAndWhiteBalance() {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else { return }
+        
+        do {
+            try device.lockForConfiguration()
+            if device.isExposureModeSupported(.locked) {
+                device.exposureMode = .locked
+            }
+            if device.isWhiteBalanceModeSupported(.locked) {
+                device.whiteBalanceMode = .locked
+            }
+            device.unlockForConfiguration()
+        } catch {
+            print("Exposure lock error: \(error)")
+        }
+    }
     
     /// Enable/disable camera torch.
     nonisolated private func setTorch(on: Bool) {
@@ -373,6 +429,10 @@ class CameraManager: NSObject, ObservableObject {
     /// and start the countdown from that moment.
     private func beginCountdownFromNow() {
         countdownStarted = true
+        
+        sessionQueue.async { [weak self] in
+            self?.lockExposureAndWhiteBalance()
+        }
         
         // Start countdown without clearing existing samples to avoid visible jumps
         self.recordingState.startTime = Date()
