@@ -167,7 +167,7 @@ struct RecordingView: View {
     
     private func cancelRecording() {
         // Stop and discard this attempt
-        cameraManager.stopRecording()
+        cameraManager.cancelRecording()
         dismiss()
         onComplete(nil)
     }

@@ -202,6 +202,15 @@ class CameraManager: NSObject, ObservableObject {
     
     /// Stop recording and process final results.
     func stopRecording() {
+        stopCapture(keepingResult: true)
+    }
+    
+    /// Stop recording and discard the samples. No measurement is produced.
+    func cancelRecording() {
+        stopCapture(keepingResult: false)
+    }
+    
+    private func stopCapture(keepingResult: Bool) {
         timer?.invalidate()
         timer = nil
         keepsTorchOn = false
@@ -221,7 +230,9 @@ class CameraManager: NSObject, ObservableObject {
             Task { @MainActor in
                 self.captureSession = nil
                 self.isRecording = false
-                self.processAndSaveMeasurement()
+                if keepingResult {
+                    self.processAndSaveMeasurement()
+                }
             }
         }
     }
