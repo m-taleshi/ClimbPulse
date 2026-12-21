@@ -17,6 +17,6 @@ Use [Report a vulnerability](https://github.com/m-taleshi/ClimbPulse/security/ad
 
 The security workflow rejects tracked `xcuserdata`, `.env`, certificate, App Store Connect key, recording, and `measurements.json` paths, and it reports filenames that contain a private-key header. It does not print the matching line.
 
-GitHub secret scanning with push protection, Dependabot alerts, and Dependabot security updates are enabled for the repository.
+GitHub secret scanning with push protection and Dependabot alerts are enabled for the repository. Dependabot opens no pull requests; a flagged action is updated by hand.
 
 The placeholder API host is `api.climbpulse.example.com`. The network call is not enabled.
