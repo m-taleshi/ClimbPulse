@@ -1,8 +1,8 @@
 # ClimbPulse
 
-You are in a native iOS research app. It estimates heart rate from a fingertip using the rear camera and flashlight. Processing and storage stay on the phone. There are no package dependencies.
+ClimbPulse is a native iOS research app. It estimates heart rate from a fingertip using the rear camera and flashlight. Processing and storage stay on the phone. There are no package dependencies.
 
-Read this file before editing. It is the source of truth for agents. The README is the human summary.
+This file is the working guide for anyone who changes the repository, by hand or with a coding tool. Read it before editing. [README.md](README.md) is the overview and [CONTRIBUTING.md](CONTRIBUTING.md) the process.
 
 ## Map
 
@@ -17,7 +17,7 @@ Read this file before editing. It is the source of truth for agents. The README 
 | `ClimbPulseTests/` | Unit tests. Storage tests use a temporary directory |
 | `ClimbPulseUITests/` | Navigation tests. They launch with isolated storage |
 | `docs/PPG_VALIDATION.md` | Estimator behaviour and its limits |
-| `docs/TESTING.md` | How to run the tests |
+| `docs/TESTING.md` | Tests and what CI runs |
 | `docs/DEVICE_TESTING.md` | Physical iPhone checklist |
 
 The app target is iOS 18.5, Swift 5, SwiftUI, bundle id `jyu.ClimbPulse`. The shared scheme is `ClimbPulse`.
@@ -31,6 +31,7 @@ The app target is iOS 18.5, Swift 5, SwiftUI, bundle id `jyu.ClimbPulse`. The sh
 - Do not add a package dependency.
 - Do not change the bundle id, the Apple team, signing, or the iOS minimum unless the owner asks.
 - Newer Apple APIs than iOS 18.5 need an availability check and a fallback.
+- The person who makes and approves a change is its author. Do not add co-author trailers or credits for tools or bots.
 
 ## Build and test
 
@@ -40,15 +41,15 @@ xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
 ```
 
-Use a simulator name that exists locally. Report the command and whether it passed. Do not report a test as passed unless it ran.
+Use a simulator name that exists locally. Add `-only-testing:ClimbPulseTests` to run only the unit tests. Report the command and whether it passed. Do not report a test as passed unless it ran.
 
 ## Changing the repository
 
-Anyone can contribute. Branch from `main` and open a pull request to `main`. An issue is optional. In the same pull request, add the contributor's row to `AUTHORS.md`.
+Branch from `main`, keep the branch to one topic, and open a pull request to `main`. An issue is optional. In the same pull request, add the contributor's row to `AUTHORS.md`.
 
-- Wait for the `build-and-test` and security checks. Do not bypass a failure.
-- Do not stack long-lived branches.
+- `ci-result` and `secret-and-private-data-scan` must pass. Do not bypass a failure. If `build-and-test` was cancelled because no macOS runner was available, re-run it.
+- Pull requests are squash-merged, and the branch is deleted after the merge.
 
-Stop and ask the owner before tagging a release, changing `MARKETING_VERSION`, uploading to TestFlight or App Store Connect, force-pushing, rewriting history, or changing repository visibility.
+Stop and ask the owner before tagging a release, changing `MARKETING_VERSION`, uploading to TestFlight or App Store Connect, force-pushing, rewriting history, or changing repository settings or visibility.
 
 Routine work on the current branch does not need another question.

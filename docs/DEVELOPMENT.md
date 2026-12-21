@@ -2,21 +2,15 @@
 
 ## Branches
 
-| Branch | Role |
-| --- | --- |
-| `main` | Default branch. Pull requests land here. |
-| `dev` | Kept in step with `main`. |
-| `your-handle/short-description` | One contribution. |
-
-`main` stays the GitHub default branch.
+`main` is the only long-lived branch and the GitHub default. Each change gets its own short-lived branch and reaches `main` through a pull request. Pull requests are squash-merged and their branches deleted, so `main` has one commit per change.
 
 ## Local setup
 
 1. Install Xcode 26.1 or later.
 2. Clone `https://github.com/m-taleshi/ClimbPulse.git`.
-3. Stay on `main`.
+3. Create a branch for your change.
 4. Open `ClimbPulse.xcodeproj`.
-5. For a device build, select your own team if the checked-in team id is not available to you. Do not change the bundle id `jyu.ClimbPulse` in a pull request unless the owner asks.
+5. To run on your own iPhone, select your own team under Signing & Capabilities. If Xcode reports that the bundle id is taken, use a local one such as `jyu.ClimbPulse.yourname`. Keep both changes out of your pull request.
 
 The app target's deployment target is iOS 18.5. The project-level setting is iOS 26.1. The app target wins, so the effective minimum is 18.5. Aligning the project setting is [issue 2](https://github.com/m-taleshi/ClimbPulse/issues/2). Do not raise the app minimum without approval.
 
