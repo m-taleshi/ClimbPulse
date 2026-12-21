@@ -2,34 +2,43 @@ name: Security
 
 on:
   pull_request:
+    branches: [main]
   push:
-    branches: [dev, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   secret-and-private-data-scan:
     name: secret-and-private-data-scan
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Reject tracked credentials and private recordings
         run: |
           set -euo pipefail
-          tracked=$(git ls-files | grep -E '(^|/)xcuserdata/|\.env$|\.p12$|\.mobileprovision$|\.cer$|\.pem$|(^|/)Recordings/|(^|/)participant-data/' || true)
+          # Signing material, App Store Connect keys, local Xcode state, and
+          # measurement data must never be committed.
+          tracked=$(git ls-files | grep -E '(^|/)xcuserdata/|\.env$|\.p8$|\.p12$|\.mobileprovision$|\.cer$|\.pem$|(^|/)Recordings/|(^|/)participant-data/|(^|/)measurements\.json$' || true)
           if [ -n "$tracked" ]; then
             echo "Tracked personal or credential files:"
             printf '%s\n' "$tracked"
             exit 1
           fi
-          if git grep -I -l -E 'BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|AKIA[0-9A-Z]{16}' -- . >/tmp/secret-files.txt; then
+          if git grep -I -l -E 'BEGIN (RSA |OPENSSH |EC |ENCRYPTED )?PRIVATE KEY|AKIA[0-9A-Z]{16}' -- . > "$RUNNER_TEMP/secret-files.txt"; then
             echo "Possible secret material in these files. Contents were not printed."
-            cat /tmp/secret-files.txt
+            cat "$RUNNER_TEMP/secret-files.txt"
             exit 1
           fi
           echo "No tracked credential files or private-key markers found."
