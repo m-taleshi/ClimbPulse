@@ -1,31 +1,51 @@
-# ClimbPulse
+# <img src="logo.png" width="40" alt="" align="center"> ClimbPulse
+
+ClimbPulse measures heart rate from a fingertip with the iPhone's rear camera and flashlight. It is an open research app: the measurement runs entirely on the phone, the method is documented step by step, and the code is small enough to read in an afternoon.
 
 <p align="center">
-  <img src="logo.png" width="120" alt="ClimbPulse logo"/>
+  <img src="docs/media/record.png" width="200" alt="Record screen with the Start Measurement button and the last result">
+  <img src="docs/media/recording.png" width="200" alt="Live measurement: camera preview ring at 57 bpm, 16 seconds remaining, and the pulse waveform">
+  <img src="docs/media/result.png" width="200" alt="Result screen: 57 BPM, signal quality Good, and the recorded waveform">
+  <img src="docs/media/history.png" width="200" alt="History list with two saved measurements">
 </p>
-
-ClimbPulse is a research app for measuring heart rate from a fingertip with an iPhone camera. The rear camera and flashlight stay on the phone, the green channel is averaged into a pulse signal, and the app estimates beats per minute. It is meant to be read, repeated, and modified by researchers and by coding agents.
+<p align="center"><sub>Screenshots from an iPhone 14 Pro: real fingertip measurements of the maintainer at rest. They show the app, not a validation result.</sub></p>
 
 [![CI](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml)
-[![Security scan](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml)
+[![Security](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml)
 
-This is not a medical device. The repository does not claim clinical accuracy or a validated error rate on people. A synthetic test is not a study.
+## How it works
 
-Agents: read [AGENTS.md](AGENTS.md) first. It is the map of this repository.
+<table>
+<tr>
+<td width="240"><img src="docs/media/measurement.gif" width="220" alt="A measurement from start to result on an iPhone 14 Pro"></td>
+<td>
 
-## What you can do with it
+Light from the flash passes through the fingertip. With each heartbeat the blood volume in the tissue changes, and so does the light that reaches the camera. This is photoplethysmography (PPG).
 
-- Record a 30 second fingertip measurement on an iPhone.
-- Watch the waveform and a Good or Noisy quality label while recording.
-- Keep each measurement on the phone and share a text summary.
-- Inspect the capture and the estimator. Both are short Swift files, with no package dependencies.
-- Replay known pulse rates in unit tests. The fixtures live in `ClimbPulseTests/Fixtures/`.
+1. **Capture.** The rear camera records 30 frames per second with the flash on. Each 640×480 frame becomes one number, the mean of its green channel.
+2. **Clean.** The series is detrended, median-filtered, and band-passed to the heart-rate range (about 0.6 to 4 Hz).
+3. **Count.** Peaks are found in the last 10 seconds. The heart rate is 60 divided by the median interval between peaks.
+4. **Judge.** The signal is labelled Good or Noisy from the peak rate and how regular the intervals are.
 
-Camera frames are reduced to the pulse series on device. Nothing in the current app sends a measurement to a server. The API client builds a request and then returns success without transmitting it.
+The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
+
+</td>
+</tr>
+</table>
+
+Every constant and limit is in [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md).
+
+## Status
+
+ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
+
+- Unit tests check the estimator against synthetic pulses from 45 to 180 BPM and run on every code change.
+- A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
+- Open method questions: timestamps and dropped frames ([#6](https://github.com/m-taleshi/ClimbPulse/issues/6)) and which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
 
 ## Run it
 
-iOS 18.5 or later, and an iPhone with a rear camera and flashlight. Development uses Xcode 26.1 or later.
+You need Xcode 26.1 or later. Real measurements need an iPhone with iOS 18.5 or later and a rear camera with a flash; the simulator can build and run the tests but has no camera.
 
 ```bash
 git clone https://github.com/m-taleshi/ClimbPulse.git
@@ -33,39 +53,32 @@ cd ClimbPulse
 open ClimbPulse.xcodeproj
 ```
 
-Select the shared `ClimbPulse` scheme. A simulator can build and can run the tests. It cannot stand in for a fingertip recording. On a physical iPhone the existing automatic signing setting is unchanged.
+Run the tests from the command line:
 
 ```bash
-xcodebuild \
-  -project ClimbPulse.xcodeproj \
-  -scheme ClimbPulse \
+xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
-  CODE_SIGNING_ALLOWED=NO \
-  CODE_SIGNING_REQUIRED=NO \
-  CODE_SIGN_IDENTITY= \
-  test
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
 ```
 
-Use a simulator name that exists on your machine.
+To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains signing.
 
 ## Where the code is
 
 | Path | What it is |
 | --- | --- |
-| `ClimbPulse/Capture/CameraManager.swift` | Rear camera, torch, green-channel samples |
-| `ClimbPulse/Capture/PPGProcessor.swift` | Filter, peak picking, BPM, quality label |
-| `ClimbPulse/Storage/MeasurementStore.swift` | Local JSON in the app documents directory |
-| `ClimbPulse/API/APIClient.swift` | Placeholder. It does not send data |
-| `ClimbPulse/Views/` | Record, recording, results, history, profile |
-| `ClimbPulseTests/` | Estimator, storage, and request tests |
-| `docs/PPG_VALIDATION.md` | What the estimator does and what it does not claim |
-| `docs/DEVICE_TESTING.md` | Checklist for a physical iPhone |
+| `ClimbPulse/Capture/CameraManager.swift` | Camera, flash, and one sample per frame |
+| `ClimbPulse/Capture/PPGProcessor.swift` | Filtering, peak detection, BPM, quality label |
+| `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
+| `ClimbPulse/Views/` | The SwiftUI screens |
+| `ClimbPulseTests/`, `ClimbPulseUITests/` | Unit tests with synthetic pulses, and UI tests |
+| `docs/` | Method, testing, device checklist, development, releases |
 
 ## Contribute
 
-Fork the repository, make the change, and open a pull request to `main`. You do not need to ask first. A merged pull request is listed under your name in [AUTHORS.md](AUTHORS.md).
+Anyone can contribute, without asking first. Fork the repository, make a change on a branch, and open a pull request to `main`. Merged work is credited in [AUTHORS.md](AUTHORS.md). [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and issues labelled [good first issue](https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue) are a place to start. Results from your own iPhone are welcome on [#4](https://github.com/m-taleshi/ClimbPulse/issues/4).
 
-Good first targets are the estimator, the camera capture, the screens, the synthetic tests, and the docs. See [CONTRIBUTING.md](CONTRIBUTING.md). Keep participant recordings and identifiers out of the repository.
+If you work with a coding tool, point it at [AGENTS.md](AGENTS.md).
 
 ## License
 
