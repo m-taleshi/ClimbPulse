@@ -31,6 +31,18 @@ xcodebuild \
 
 What CI runs for each kind of change is in [TESTING.md](TESTING.md#continuous-integration).
 
+## Updating GitHub Actions
+
+The workflows pin every action to a commit SHA, with the version in a comment. Nothing updates them automatically. Dependabot alerts flag an action with a known vulnerability.
+
+To update an action, find the commit of the release tag, then replace the SHA and the version comment in a pull request:
+
+```bash
+gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object.sha
+```
+
+A change to `ci.yml` runs the full iOS job on the pull request.
+
 ## Signing
 
 The project uses automatic signing and a development team id. CI turns signing off for the simulator. Do not commit certificates or profiles. TestFlight is not configured. See [RELEASE.md](RELEASE.md).
