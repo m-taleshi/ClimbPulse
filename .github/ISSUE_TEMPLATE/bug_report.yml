@@ -1,17 +1,16 @@
 name: Bug report
-description: Report a defect in ClimbPulse.
-title: "[Bug]: "
-labels: ["bug", "needs-testing"]
+description: Something in ClimbPulse does not work as described.
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Do not attach identifiable recordings or private measurement files. Describe the result instead.
+        Do not attach recordings, measurement exports, or screenshots of personal profile fields. Describe the result instead.
   - type: input
-    id: iphone
+    id: device
     attributes:
-      label: iPhone model
-      placeholder: iPhone 16
+      label: iPhone model or simulator
+      placeholder: iPhone 14 Pro, or iPhone 17 simulator
     validations:
       required: true
   - type: input
@@ -21,12 +20,12 @@ body:
     validations:
       required: true
   - type: input
-    id: app_version
+    id: version
     attributes:
-      label: ClimbPulse version and build number
-      placeholder: 1.0 (1)
+      label: ClimbPulse version, build, or commit
+      placeholder: 1.0 (1), or the commit you built
     validations:
-      required: true
+      required: false
   - type: textarea
     id: steps
     attributes:
@@ -34,28 +33,15 @@ body:
     validations:
       required: true
   - type: textarea
-    id: expected
+    id: result
     attributes:
-      label: Expected behavior
+      label: What you expected and what happened
     validations:
       required: true
   - type: textarea
-    id: actual
+    id: capture
     attributes:
-      label: Actual behavior
-    validations:
-      required: true
-  - type: textarea
-    id: camera
-    attributes:
-      label: Camera and flashlight conditions
-      description: Finger placement, pressure, ambient light, and whether the flash turned on. Leave blank if the bug is not related to capture.
-    validations:
-      required: false
-  - type: textarea
-    id: logs
-    attributes:
-      label: Sanitized logs or screenshots
-      description: Remove names, account identifiers, and raw PPG series before posting.
+      label: Camera and flash conditions
+      description: Finger placement and pressure, ambient light, and whether the flash stayed on. Leave blank if the bug is not about recording.
     validations:
       required: false

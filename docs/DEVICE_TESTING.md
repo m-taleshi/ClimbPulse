@@ -4,6 +4,21 @@ Simulator tests do not replace this checklist. Leave [issue 4](https://github.co
 
 Do not commit the recording, a screen capture that shows personal profile data, or the raw PPG file. Keep those locally and write a short summary on the issue.
 
+## Placing the finger
+
+Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the ring turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is detected, usually within about 5 seconds.
+
+To install a build on a connected iPhone from the command line:
+
+```bash
+xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse -configuration Release \
+  -destination 'platform=iOS,name=<your iPhone>' -allowProvisioningUpdates build
+xcrun devicectl device install app --device '<your iPhone>' \
+  ~/Library/Developer/Xcode/DerivedData/ClimbPulse-*/Build/Products/Release-iphoneos/ClimbPulse.app
+```
+
+After a fresh install, iOS may ask you to trust the developer certificate in Settings, General, VPN & Device Management.
+
 ## Record
 
 | Field | Value |
@@ -47,8 +62,8 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | Another supported iPhone model, if one is available | | |
 | Another supported iOS version, if one is available | | |
 
-## Known limits before this checklist is run
+## Known limits
 
-- No physical result is recorded in this repository yet.
+- One partial run, on an iPhone 14 Pro with iOS 27.2.1, is summarised on [issue 4](https://github.com/m-taleshi/ClimbPulse/issues/4). Pressure, motion, lighting, interruptions, and other devices are still open.
 - Automated tests use synthetic series and interface labels only.
 - The app has not been compared with a reference heart-rate device in this repository.

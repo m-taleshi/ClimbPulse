@@ -1,17 +1,13 @@
 ## Summary
 
-<!-- What changed, and why? -->
+<!-- What changed, and why? Link an issue if there is one; it is not required. -->
 
-## Your name
+## How it was tested
 
-<!-- How you want to be listed in AUTHORS.md. Add your row in this pull request. -->
-
-## Tests
-
-<!-- Paste the xcodebuild result, or say which tests you ran. Simulator results are not fingertip results. -->
+<!-- The commands you ran and their result. Simulator results are not fingertip results. If you used an iPhone, name the model and iOS version. -->
 
 ## Checklist
 
-- [ ] I added my row to AUTHORS.md
-- [ ] I did not commit recordings, participant data, or credentials
-- [ ] Estimator changes include the synthetic test result
+- [ ] My row is in `AUTHORS.md`
+- [ ] No recordings, measurement exports, participant data, or credentials
+- [ ] Measurement changes include the synthetic test results
