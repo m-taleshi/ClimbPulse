@@ -73,6 +73,26 @@ xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
   test
 ```
 
-Replace the destination with a simulator that exists locally. GitHub Actions runs both test targets on the iPhone 17 simulator for the newest installed iOS runtime that is not newer than the selected Xcode's simulator SDK. It starts that simulator booting, runs `build-for-testing`, then `test-without-building` with an explicit derived-data path. Signing stays off and tests stay serial. Each test allowance is 180 seconds, with a maximum of 300 seconds. The `.xcresult` is uploaded.
+Replace the destination with a simulator that exists locally. Drop `-only-testing` to run the UI tests as well.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` chooses the checks from the files a pull request changes:
+
+| Change | What runs |
+| --- | --- |
+| Documentation, templates, media, other workflows | `changes` and `ci-result` on Linux. No macOS runner |
+| `PPGProcessor.swift`, `ClimbPulse/API/`, `ClimbPulseTests/` | iOS build and unit tests |
+| Any other app file, `ClimbPulseUITests/`, the Xcode project, `ci.yml` | iOS build, unit tests, and UI tests |
+
+The weekly scheduled run and manual runs (Actions, CI, Run workflow) run everything. A newer push to a pull request cancels the older run.
+
+`ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. `ci-result` passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
+
+`build-and-test` runs on `macos-26` with the newest Xcode 26 on the image and the iPhone 17 simulator on the newest iOS runtime that Xcode supports. It boots the simulator while it compiles with `build-for-testing`, then runs `test-without-building`: unit tests always, UI tests when the change needs them. Signing stays off and tests stay serial. Each test allowance is 180 seconds, with a maximum of 300 seconds. The `.xcresult` bundles are uploaded only when a step fails.
+
+The first boot of a simulator on these runners can spend up to about 9 minutes in data migration. The job caches the simulator's data folder right after that first boot, before anything is installed, keyed by runner image and simulator. Later runs on the same image restore it and skip the migration. The first run after GitHub updates the image builds the cache again.
+
+If `build-and-test` ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.
