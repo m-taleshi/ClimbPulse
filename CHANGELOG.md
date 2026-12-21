@@ -13,6 +13,9 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 ### Fixed
 
 - `MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` use a nonisolated deinit. An isolated deinit aborted in `swift_task_deinitOnExecutor` on the iOS 26.1 simulator, and `MeasurementStore` did the same on the iOS 26.2 simulator in CI. `PPGProcessor` is unchanged. [Issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
+- The torch stays on for the whole recording. Attaching the live preview to the running session switched it off within half a second, so recordings ran without illumination. The preview now attaches once, and the torch is switched back on if the camera turns it off.
+- Recordings run at 30 fps. The frame-rate setting was applied before the camera input was added to the session, which resets it, so an iPhone 14 Pro recorded at 24 fps. Exposure and white balance now lock when the pulse is found, instead of at the camera's default before the session started.
+- Cancelling a recording discards it. The cancel button used the normal stop path, which still built a measurement and opened the results screen.
 
 ### Changed
 

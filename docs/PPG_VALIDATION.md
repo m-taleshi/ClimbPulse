@@ -7,9 +7,9 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 ## Acquisition
 
 - Rear wide camera, 640x480, 32-bit BGRA.
-- Requested frame duration 1/30 second.
-- Exposure and white balance locked when the device supports those modes.
-- Torch level `min(0.6, maximum available)` during recording.
+- Frame duration fixed at 1/30 second once the session runs, when the format supports 30 fps.
+- Exposure and white balance adapt until a pulse is first detected, then lock for the rest of the recording when the device supports those modes.
+- Torch level `min(0.6, maximum available)` during recording. The torch is switched on after the session starts and switched on again if the camera turns it off mid-recording.
 - Each frame is read with a stride of 2 across the full frame.
 - The returned sample is the mean green value. The mean red value is computed and not used.
 - Values are clamped to 0...255, exponentially smoothed, and then limited to a step of 18 from the previous stored sample.
