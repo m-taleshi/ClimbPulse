@@ -93,6 +93,6 @@ The weekly scheduled run and manual runs (Actions, CI, Run workflow) run everyth
 
 `build-and-test` runs on `macos-26` with the newest Xcode 26 on the image and the iPhone 17 simulator on the newest iOS runtime that Xcode supports. It boots the simulator while it compiles with `build-for-testing`, then runs `test-without-building`: unit tests always, UI tests when the change needs them. Signing stays off and tests stay serial. Each test allowance is 180 seconds, with a maximum of 300 seconds. The `.xcresult` bundles are uploaded only when a step fails.
 
-The first boot of a simulator on these runners spends 5 to 9 minutes in data migration. The job caches the simulator's data folder right after that first boot, before anything is installed, keyed by runner image and simulator. Later runs on the same image restore it and skip the migration. The first run after GitHub updates the image builds the cache again.
+The first boot of a simulator on these runners can spend up to about 9 minutes in data migration. The job caches the simulator's data folder right after that first boot, before anything is installed, keyed by runner image and simulator. Later runs on the same image restore it and skip the migration. The first run after GitHub updates the image builds the cache again.
 
 If `build-and-test` ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.

@@ -120,8 +120,8 @@ jobs:
             echo "cache-key=booted-simulator-${ImageOS:-macos}-${ImageVersion:-unknown}-$udid"
           } >> "$GITHUB_OUTPUT"
 
-      # The first boot of a simulator on these runners spends 5 to 9 minutes in data
-      # migration. A copy of the simulator taken right after its first boot, before
+      # The first boot of a simulator on these runners spends up to about 9 minutes in
+      # data migration. A copy of the simulator taken right after its first boot, before
       # anything is installed, lets later runs on the same runner image skip that.
       - name: Restore booted simulator
         id: sim-cache
@@ -146,6 +146,7 @@ jobs:
             -scheme ClimbPulse \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=
@@ -168,41 +169,28 @@ jobs:
           path: ${{ steps.sim.outputs.data }}
           key: ${{ steps.sim.outputs.cache-key }}
 
-      - name: Unit tests
+      # One xcodebuild session for both test bundles: each session costs about a
+      # minute to start before the first test runs.
+      - name: Run tests
         env:
           UDID: ${{ steps.sim.outputs.udid }}
+          UI_TESTS: ${{ needs.changes.outputs.ui }}
         run: |
           set -euo pipefail
           xcrun simctl boot "$UDID" 2>/dev/null || true
           xcrun simctl bootstatus "$UDID" -b > /dev/null
+          bundles=(-only-testing:ClimbPulseTests)
+          if [ "$UI_TESTS" = "true" ]; then
+            bundles+=(-only-testing:ClimbPulseUITests)
+          fi
+          echo "Running ${bundles[*]}"
           xcodebuild test-without-building \
             -project ClimbPulse.xcodeproj \
             -scheme ClimbPulse \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/UnitTests.xcresult" \
-            -only-testing:ClimbPulseTests \
-            -parallel-testing-enabled NO \
-            -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 180 \
-            -maximum-test-execution-time-allowance 300 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=
-
-      - name: UI tests
-        if: needs.changes.outputs.ui == 'true'
-        env:
-          UDID: ${{ steps.sim.outputs.udid }}
-        run: |
-          set -euo pipefail
-          xcodebuild test-without-building \
-            -project ClimbPulse.xcodeproj \
-            -scheme ClimbPulse \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
-            -only-testing:ClimbPulseUITests \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
+            "${bundles[@]}" \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 180 \
