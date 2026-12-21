@@ -1,142 +1,208 @@
+# Pull requests run only the checks their changes need:
+#
+#   docs, templates, media   -> `changes` and `ci-result` on Linux, no macOS runner
+#   Swift logic or tests     -> iOS build and unit tests
+#   app, UI, project or CI   -> iOS build, unit tests and UI tests
+#
+# The weekly schedule and manual runs always run everything. `ci-result` is the
+# required check for `main`. It passes when the iOS job passed or was skipped on
+# purpose, so branch protection never waits on a job that path rules skipped.
+
 name: CI
 
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [main]
   push:
-    branches: [dev, main]
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, full suite on main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-and-test:
-    name: build-and-test
-    runs-on: macos-26
-    timeout-minutes: 40
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.classify.outputs.app }}
+      ui: ${{ steps.classify.outputs.ui }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
 
-      - name: Select Xcode
+      - name: Classify changed files
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          # The project requires Xcode 26.1 or later. The macos-26 runner does not
-          # install the iOS 26.1 simulator runtime, so use the newest installed
-          # Xcode 26 that has a matching iPhone simulator.
-          selected=""
-          for candidate in \
-            /Applications/Xcode_26.5.app \
-            /Applications/Xcode_26.4.1.app \
-            /Applications/Xcode_26.4.app \
-            /Applications/Xcode_26.2.app \
-            /Applications/Xcode_26.1.1.app \
-            /Applications/Xcode_26.1.app
-          do
-            if [ -d "$candidate" ]; then
-              sudo xcode-select -s "$candidate"
-              selected="$candidate"
-              break
-            fi
-          done
-          if [ -z "$selected" ]; then
-            echo "No Xcode 26.1 or later was found."
-            ls /Applications | grep -i Xcode || true
+          app=true
+          ui=true
+          if [ "$EVENT" = "pull_request" ]; then
+            # The checkout is GitHub's test merge commit. Its first parent is main.
+            files="$(git diff --name-only HEAD^1 HEAD)"
+          elif [ "$EVENT" = "push" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            files="$(git diff --name-only "$BEFORE" HEAD)"
+          else
+            # Scheduled and manual runs, and pushes without a usable base, test everything.
+            files=""
+          fi
+
+          if [ -n "$files" ]; then
+            printf 'Changed files:\n%s\n' "$files"
+            # Anything that can change the app binary or the tests needs the iOS job.
+            app_files="$(printf '%s\n' "$files" | grep -E '^(ClimbPulse/|ClimbPulseTests/|ClimbPulseUITests/|ClimbPulse\.xcodeproj/|\.github/workflows/ci\.yml$)' || true)"
+            # The estimator, the API client and the unit tests are covered by unit tests.
+            # Any other app change can alter what the UI tests see.
+            ui_files="$(printf '%s\n' "$app_files" | grep -vE '^(ClimbPulseTests/|ClimbPulse/Capture/PPGProcessor\.swift$|ClimbPulse/API/)' || true)"
+            if [ -z "$app_files" ]; then app=false; fi
+            if [ -z "$ui_files" ]; then ui=false; fi
+          fi
+
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Checks selected"
+            echo "- iOS build and unit tests: $app"
+            echo "- UI tests: $ui"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  build-and-test:
+    name: build-and-test
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode and simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          # Newest Xcode 26 release on the image. Move to a new major version on purpose.
+          xcode="$(ls -d /Applications/Xcode_26*.app | grep -E '/Xcode_26(\.[0-9]+)*\.app$' | sort -V | tail -n 1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+
+          # Newest iOS runtime this Xcode can run, then its iPhone 17 (or the first iPhone).
+          runtime="$(xcrun simctl list runtimes available -j | jq -r --arg sdk "$sdk" '
+            def mm: split(".") | map(tonumber) | .[0:2];
+            [.runtimes[] | select(.platform == "iOS" and (.version | mm) <= ($sdk | mm))]
+            | sort_by(.version | split(".") | map(tonumber)) | last | .identifier // empty')"
+          udid="$(xcrun simctl list devices available -j | jq -r --arg rt "$runtime" '
+            [.devices[$rt][]? | select(.name | startswith("iPhone"))]
+            | (map(select(.name == "iPhone 17")) + .) | first | .udid // empty')"
+          if [ -z "$udid" ]; then
+            echo "::error::No iPhone simulator is available for SDK $sdk."
             exit 1
           fi
-          echo "Selected $selected"
-          xcodebuild -version
-          xcrun swift --version
-          xcrun --sdk iphonesimulator --show-sdk-version
+          echo "Simulator: $udid on $runtime"
+          {
+            echo "udid=$udid"
+            echo "data=$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
+            echo "cache-key=booted-simulator-${ImageOS:-macos}-${ImageVersion:-unknown}-$udid"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Select simulator and start boot
-        id: simulator
-        run: |
-          set -euo pipefail
-          xcodebuild -list -project ClimbPulse.xcodeproj
-          xcrun simctl list runtimes available
-          xcrun simctl list devices available
-          SDK_VERSION="$(xcrun --sdk iphonesimulator --show-sdk-version)"
-          UDID="$(
-            python3 - "$SDK_VERSION" <<'PY'
-          import json
-          import os
-          import subprocess
-          import sys
+      # The first boot of a simulator on these runners spends 5 to 9 minutes in data
+      # migration. A copy of the simulator taken right after its first boot, before
+      # anything is installed, lets later runs on the same runner image skip that.
+      - name: Restore booted simulator
+        id: sim-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.sim.outputs.data }}
+          key: ${{ steps.sim.outputs.cache-key }}
 
-          sdk = tuple(int(part) for part in sys.argv[1].split("."))
-
-          def version_tuple(text):
-              return tuple(int(part) for part in text.split("."))
-
-          runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "available", "-j"]))
-          devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
-          candidates = []
-          for runtime in runtimes["runtimes"]:
-              if runtime.get("platform") != "iOS" or not runtime.get("isAvailable", False):
-                  continue
-              version = version_tuple(runtime["version"])
-              if version <= sdk:
-                  candidates.append((version, runtime))
-          if not candidates:
-              sys.stderr.write("No available iOS simulator runtime at or below SDK %s.\n" % sys.argv[1])
-              sys.exit(1)
-          _, runtime = max(candidates, key=lambda item: item[0])
-          phones = []
-          for device in devices["devices"].get(runtime["identifier"], []):
-              name = device.get("name", "")
-              if device.get("isAvailable", False) and (name == "iPhone" or name.startswith("iPhone ")):
-                  phones.append(device)
-          if not phones:
-              sys.stderr.write("No available iPhone on %s.\n" % runtime["name"])
-              sys.exit(1)
-          chosen = next((device for device in phones if device["name"] == "iPhone 17"), None)
-          if chosen is None:
-              chosen = sorted(phones, key=lambda device: device["name"])[0]
-          print(
-              "Chosen simulator: %s (%s) on %s" % (chosen["name"], chosen["udid"], runtime["name"]),
-              file=sys.stderr,
-          )
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
-              handle.write("udid=%s\n" % chosen["udid"])
-              handle.write("name=%s\n" % chosen["name"])
-              handle.write("runtime=%s\n" % runtime["name"])
-          print(chosen["udid"])
-          PY
-          )"
-          echo "Booting simulator ${UDID}"
-          xcrun simctl boot "${UDID}" || true
+      - name: Start simulator
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: xcrun simctl boot "$UDID"
 
       - name: Build for testing
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
         run: |
           set -euo pipefail
-          xcodebuild \
-            build-for-testing \
+          xcodebuild build-for-testing \
+            -quiet \
             -project ClimbPulse.xcodeproj \
             -scheme ClimbPulse \
-            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
-            -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=
 
-      - name: Test without building
+      - name: Wait for simulator
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: xcrun simctl bootstatus "$UDID" -b
+
+      - name: Shut down simulator for the cache
+        if: steps.sim-cache.outputs.cache-hit != 'true'
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: xcrun simctl shutdown "$UDID"
+
+      - name: Save booted simulator
+        if: steps.sim-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.sim.outputs.data }}
+          key: ${{ steps.sim.outputs.cache-key }}
+
+      - name: Unit tests
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
         run: |
           set -euo pipefail
-          echo "Testing ${{ steps.simulator.outputs.name }} (${{ steps.simulator.outputs.udid }}) on ${{ steps.simulator.outputs.runtime }}"
-          xcrun simctl bootstatus "${{ steps.simulator.outputs.udid }}" -b
-          xcodebuild \
-            test-without-building \
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcodebuild test-without-building \
             -project ClimbPulse.xcodeproj \
             -scheme ClimbPulse \
-            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
-            -derivedDataPath "${RUNNER_TEMP}/DerivedData" \
-            -resultBundlePath "${RUNNER_TEMP}/ClimbPulse.xcresult" \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/UnitTests.xcresult" \
+            -only-testing:ClimbPulseTests \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 180 \
+            -maximum-test-execution-time-allowance 300 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=
+
+      - name: UI tests
+        if: needs.changes.outputs.ui == 'true'
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -euo pipefail
+          xcodebuild test-without-building \
+            -project ClimbPulse.xcodeproj \
+            -scheme ClimbPulse \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            -only-testing:ClimbPulseUITests \
             -parallel-testing-enabled NO \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 180 \
@@ -146,10 +212,34 @@ jobs:
             CODE_SIGN_IDENTITY=
 
       - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: climbpulse-xcresult
-          path: ${{ runner.temp }}/ClimbPulse.xcresult
-          retention-days: 14
-          if-no-files-found: warn
+          name: xcresult
+          path: ${{ runner.temp }}/*.xcresult
+          retention-days: 7
+          if-no-files-found: ignore
+
+  ci-result:
+    name: ci-result
+    if: always()
+    needs: [changes, build-and-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check job results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          BUILD: ${{ needs.build-and-test.result }}
+        run: |
+          echo "changes: $CHANGES"
+          echo "build-and-test: $BUILD"
+          if [ "$CHANGES" != "success" ]; then
+            echo "::error::Change detection did not succeed."
+            exit 1
+          fi
+          case "$BUILD" in
+            success) echo "iOS build and tests passed." ;;
+            skipped) echo "No app changes. The iOS job was not needed." ;;
+            *) echo "::error::build-and-test finished as $BUILD. If GitHub could not assign a macOS runner, re-run the failed jobs."; exit 1 ;;
+          esac
