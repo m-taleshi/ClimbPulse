@@ -21,7 +21,9 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - The placeholder API request is built by `makeUploadRequest`. The upload path still does not contact a server.
 - UI-test fixtures and the isolated-storage launch path are compiled only into Debug builds.
 - The record screen requests camera permission during hosted unit tests.
-- CI builds for testing, then tests the newest matching iPhone simulator without waiting for boot before the compile. Actions are pinned to commit SHAs.
+- CI runs only the checks a change needs. Documentation-only changes finish on Linux without a macOS runner. Estimator, API, and unit-test changes build and run the unit tests. Other app changes also run the UI tests. A weekly scheduled run tests everything. `ci-result` is the single required CI check.
+- CI caches the iOS Simulator right after its first boot, so later runs skip the first-boot data migration.
+- Dependabot proposes GitHub Actions updates once a quarter, grouped into one pull request. Actions stay pinned to commit SHAs.
 
 ## [1.0] - unreleased
 
