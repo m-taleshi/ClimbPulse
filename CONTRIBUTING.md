@@ -1,55 +1,45 @@
 # Contributing
 
-ClimbPulse is a public research app. Fork it, change it, and open a pull request. Your merged work is credited in [AUTHORS.md](AUTHORS.md). You do not need to ask first, and you do not need an issue.
+Anyone can contribute. You don't need to ask first or open an issue. Fork the repository, make the change on a branch, and open a pull request to `main`. Merged work is credited in [AUTHORS.md](AUTHORS.md).
 
-## Make a change
+## Steps
 
-```bash
-git clone https://github.com/m-taleshi/ClimbPulse.git
-cd ClimbPulse
-git checkout -b your-handle/short-description
-```
+1. Fork the repository and create a branch for one topic, for example `fix-history-date`.
+2. Make the change. Read [AGENTS.md](AGENTS.md) for the code map and the rules that protect the measurement.
+3. Run the tests:
 
-Open the pull request against `main`. In the description, say what you changed and how you would like to be named. Add a row to `AUTHORS.md` in the same pull request.
+   ```bash
+   xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
+     -destination 'platform=iOS Simulator,name=iPhone 17' \
+     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
+   ```
 
-Useful places to start:
+   Use a simulator that exists on your Mac. A simulator run is not a fingertip recording. If you also tried a physical iPhone, name the model and iOS version.
+4. Add your row to `AUTHORS.md`.
+5. Open the pull request. Say what changed and how you tested it.
 
-- `ClimbPulse/Capture/PPGProcessor.swift` — the heart-rate estimator
-- `ClimbPulse/Capture/CameraManager.swift` — camera, torch, and the green-channel signal
-- `ClimbPulse/Views/` — the SwiftUI screens
-- `ClimbPulseTests/` — synthetic pulse tests
-- `docs/` — how the method is described
+GitHub Actions checks every pull request. Documentation-only changes finish in under a minute. Changes to the app build and test on an iOS Simulator, which takes several minutes. For a first-time contributor, a maintainer approves the first workflow run. [docs/TESTING.md](docs/TESTING.md) explains what runs when.
 
-Open work is listed in [GitHub Issues](https://github.com/m-taleshi/ClimbPulse/issues). Pick one or bring your own.
+## Where to start
 
-## Show that it works
+- Issues labelled [good first issue](https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue) or [help wanted](https://github.com/m-taleshi/ClimbPulse/labels/help%20wanted).
+- The estimator in `ClimbPulse/Capture/PPGProcessor.swift`, camera capture in `CameraManager.swift`, the screens in `ClimbPulse/Views/`, the synthetic tests, and the docs.
 
-Paste the result of the tests in the pull request:
+## Changes to the measurement
 
-```bash
-xcodebuild \
-  -project ClimbPulse.xcodeproj \
-  -scheme ClimbPulse \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  CODE_SIGNING_ALLOWED=NO \
-  CODE_SIGNING_REQUIRED=NO \
-  CODE_SIGN_IDENTITY= \
-  test
-```
+Keep the synthetic tests passing, or report the new numbers and explain why they moved. Do not change `PPGProcessor` only to make a test pass. Describe results as what was measured, not as clinical accuracy. [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md) lists what to report.
 
-Use a simulator name that exists on your machine. A simulator run is not a fingertip recording. If you tried a physical iPhone, name the model and the iOS version. Do not attach a recording or a participant identifier.
+## Keep out of the repository
 
-GitHub Actions runs the same tests on the pull request. A failing check needs a fix.
-
-## A change that touches the estimator
-
-Keep the existing synthetic tests passing, or show the new numbers and say why they moved. Do not change `PPGProcessor` only to make a test pass. Do not write that the app is clinically accurate.
-
-## What not to add
-
-- Recordings, participant data, certificates, or provisioning profiles
+- Recordings, measurement exports, participant data, or screenshots of profile fields
+- Certificates, provisioning profiles, and keys
 - A package dependency
-- A change to the bundle id `jyu.ClimbPulse`, signing, or the iOS minimum
-- A network upload of measurement JSON
+- A network upload of measurement data
 
-Releases and TestFlight stay with the maintainer.
+## Tools and credit
+
+Use any editor or coding assistant you like. You are the author of what you submit and responsible for it. Do not add co-author trailers for tools or bots. `AUTHORS.md` lists people.
+
+## Left to the maintainer
+
+Releases and version numbers, TestFlight, the bundle id `jyu.ClimbPulse`, signing, and the iOS minimum.

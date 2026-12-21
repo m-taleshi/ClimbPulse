@@ -1,0 +1,36 @@
+name: Improvement or idea
+description: Suggest a change to the app, the measurement method, the tests, or the docs.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An issue is optional. For a small fix you can open a pull request directly.
+        Do not attach recordings, measurement exports, or anything that identifies a person.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Measurement (camera capture, PPG processing, BPM)
+        - Screens and interaction
+        - Tests or CI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How would we know it works?
+      description: |
+        For a measurement change, say what you expect to happen to the BPM and the quality label,
+        and how you would check it: synthetic tests, a physical iPhone, or a reference device.
+    validations:
+      required: false

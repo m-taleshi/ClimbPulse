@@ -9,7 +9,6 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - Shared Xcode scheme, unit tests, and simulator UI tests.
 - GitHub Actions build and secret scan.
 - Issue forms, pull request template, and development docs.
-- Issue-driven branch workflow on `dev`.
 
 ### Fixed
 
@@ -17,6 +16,8 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 
 ### Changed
 
+- Contributions go through short-lived branches and pull requests to `main`. The `dev` branch and the Cursor-specific rule are retired; `AGENTS.md` applies to every tool. Issue forms are reduced to a bug report and an improvement form.
+- The license file is plain MIT text, so GitHub recognises it.
 - Test storage and UI-test launches can use a temporary directory. Normal launches still use the app documents directory.
 - The placeholder API request is built by `makeUploadRequest`. The upload path still does not contact a server.
 - UI-test fixtures and the isolated-storage launch path are compiled only into Debug builds.
