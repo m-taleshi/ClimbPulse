@@ -14,7 +14,7 @@ nonisolated enum SignalQuality: String, Codable, Sendable {
 }
 
 /// A complete measurement record ready for local storage and future API upload.
-struct Measurement: Codable, Identifiable {
+struct Measurement: Codable, Equatable, Identifiable {
     let id: UUID
     let userId: String           // Anonymous user ID (persisted per device)
     let deviceModel: String      // e.g., "iPhone 14 Pro"

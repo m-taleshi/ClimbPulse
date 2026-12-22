@@ -8,7 +8,9 @@ This file is the working guide for anyone who changes the repository, by hand or
 
 | Path | Role |
 | --- | --- |
-| `ClimbPulse/Capture/CameraManager.swift` | Rear wide camera, torch, 30 fps, mean green channel |
+| `ClimbPulse/Capture/PulseCamera.swift` | Rear wide camera, torch, 30 fps, mean color of each frame |
+| `ClimbPulse/Capture/PulseRecorder.swift` | Rules of a recording, without a camera: finger, pulse, 30 seconds, how it ends |
+| `ClimbPulse/Capture/RecordingSession.swift` | Connects the two for the screens |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Detrend, filter, peaks, BPM, quality. Do not retune it to make a test pass |
 | `ClimbPulse/Models/` | `Measurement` and `PPGSample` |
 | `ClimbPulse/Storage/MeasurementStore.swift` | `measurements.json` in the app documents directory |

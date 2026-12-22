@@ -8,28 +8,25 @@
 import SwiftUI
 
 struct MeasurementFlowView: View {
-    @ObservedObject var cameraManager: CameraManager
     let onClose: () -> Void
     
+    @StateObject private var recording = RecordingSession()
     @State private var result: Measurement?
     
-    init(cameraManager: CameraManager, result: Measurement? = nil, onClose: @escaping () -> Void) {
-        self.cameraManager = cameraManager
+    init(result: Measurement? = nil, onClose: @escaping () -> Void) {
         self.onClose = onClose
         _result = State(initialValue: result)
     }
     
     var body: some View {
-        if let result {
-            ResultsView(measurement: result, onClose: onClose)
-        } else {
-            RecordingView(cameraManager: cameraManager) { measurement in
-                if let measurement {
-                    result = measurement
-                } else {
-                    onClose()
-                }
+        Group {
+            if let result {
+                ResultsView(measurement: result, onClose: onClose)
+            } else {
+                RecordingView(recording: recording, onFinish: { result = $0 }, onCancel: onClose)
             }
         }
+        // The person holds the phone by the camera, so tell the hand that it is done.
+        .sensoryFeedback(.success, trigger: result?.id)
     }
 }

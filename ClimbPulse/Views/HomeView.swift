@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct HomeView: View {
-    @StateObject private var cameraManager = CameraManager()
     @EnvironmentObject var measurementStore: MeasurementStore
     @Environment(\.colorScheme) private var colorScheme
     
@@ -92,7 +91,7 @@ struct HomeView: View {
                     Spacer()
                     
                     // Start button
-                    Button(action: startMeasurement) {
+                    Button(action: { isMeasuring = true }) {
                         HStack(spacing: 12) {
                             Image(systemName: "heart.fill")
                                 .font(.system(size: 24))
@@ -137,7 +136,7 @@ struct HomeView: View {
                 }
             }
             .fullScreenCover(isPresented: $isMeasuring) {
-                MeasurementFlowView(cameraManager: cameraManager, result: fixtureResult) {
+                MeasurementFlowView(result: fixtureResult) {
                     isMeasuring = false
                 }
             }
@@ -145,16 +144,6 @@ struct HomeView: View {
                 if fixtureResult != nil {
                     isMeasuring = true
                 }
-            }
-            .task {
-                await cameraManager.requestAuthorization()
-            }
-            .alert("Camera Access Required", isPresented: .constant(cameraManager.errorMessage != nil)) {
-                Button("OK") {
-                    cameraManager.errorMessage = nil
-                }
-            } message: {
-                Text(cameraManager.errorMessage ?? "")
             }
         }
     }
@@ -166,16 +155,6 @@ struct HomeView: View {
         #else
         return nil
         #endif
-    }
-    
-    private func startMeasurement() {
-        guard cameraManager.isAuthorized else {
-            Task {
-                await cameraManager.requestAuthorization()
-            }
-            return
-        }
-        isMeasuring = true
     }
 }
 

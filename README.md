@@ -66,7 +66,8 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 
 | Path | What it is |
 | --- | --- |
-| `ClimbPulse/Capture/CameraManager.swift` | Camera, flash, and one sample per frame |
+| `ClimbPulse/Capture/PulseCamera.swift` | Camera, flash, and the mean color of each frame |
+| `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, 30 seconds |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Filtering, peak detection, BPM, quality label |
 | `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
 | `ClimbPulse/Views/` | The SwiftUI screens |

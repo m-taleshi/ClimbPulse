@@ -12,13 +12,15 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 
 ### Fixed
 
-- `MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` use a nonisolated deinit. An isolated deinit aborted in `swift_task_deinitOnExecutor` on the iOS 26.1 simulator, and `MeasurementStore` did the same on the iOS 26.2 simulator in CI. `PPGProcessor` is now a struct, which has no deinit. [Issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
+- `MeasurementStore`, `APIClient`, `PreviewView`, and the recording classes use a nonisolated deinit. An isolated deinit aborted in `swift_task_deinitOnExecutor` on the iOS 26.1 simulator, and `MeasurementStore` did the same on the iOS 26.2 simulator in CI. `PPGProcessor` is now a struct, which has no deinit. [Issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
 - The torch stays on for the whole recording. Attaching the live preview to the running session switched it off within half a second, so recordings ran without illumination. The preview now attaches once, and the torch is switched back on if the camera turns it off.
 - Recordings run at 30 fps. The frame-rate setting was applied before the camera input was added to the session, which resets it, so an iPhone 14 Pro recorded at 24 fps. Exposure and white balance now lock when the pulse is found, instead of at the camera's default before the session started.
 - Save Result saves the measurement and closes the screen in one tap. It stays visible while the page scrolls. The Done button is gone, and leaving without saving is a Discard that asks first. [Issue 31](https://github.com/m-taleshi/ClimbPulse/issues/31).
 - Saved measurements are protected. One damaged entry no longer hides the others, an unreadable file is copied before the next save instead of overwritten, a failed save says so and keeps the result on screen, and Clear All asks first. [Issue 32](https://github.com/m-taleshi/ClimbPulse/issues/32).
 - The heart rate is right for synthetic pulses at every rate from 45 to 190 BPM. It was up to 10 BPM off, because beats were counted in whole frames, decimals were cut off, timestamps were ignored, and the broad side of the pulse was used instead of the beat. The saved value is the mean over the whole recording, not the last 10 seconds. [Issue 33](https://github.com/m-taleshi/ClimbPulse/issues/33), [issue 6](https://github.com/m-taleshi/ClimbPulse/issues/6).
-- Random noise no longer produces a heart rate. The signal has to repeat like a pulse.
+- No finger, no heart rate. The app checks that a fingertip covers the camera, and the signal has to repeat like a pulse. Without one, the recording ends after 45 seconds with an explanation. It used to end with a heart rate from noise. [Issue 34](https://github.com/m-taleshi/ClimbPulse/issues/34).
+- Every recording ends in a result, a message with Try Again, or a cancel, and the flash is off afterwards. A phone without camera access, an interruption, or a camera error used to close the screen without a word or leave it waiting. [Issue 36](https://github.com/m-taleshi/ClimbPulse/issues/36).
+- The countdown measures exactly 30 seconds and starts over when the finger is lifted.
 - The saved waveform keeps every beat up to 200 BPM, beats point up, and its time axis shows the real length of the recording. [Issue 35](https://github.com/m-taleshi/ClimbPulse/issues/35).
 - Cancelling a recording discards it. The cancel button used the normal stop path, which still built a measurement and opened the results screen.
 
@@ -29,7 +31,8 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - Test storage and UI-test launches can use a temporary directory. Normal launches still use the app documents directory.
 - The placeholder API request is built by `makeUploadRequest`. The upload path still does not contact a server.
 - UI-test fixtures and the isolated-storage launch path are compiled only into Debug builds.
-- The record screen requests camera permission during hosted unit tests.
+- The app asks for the camera when the first recording starts, not at launch.
+- `CameraManager` is split into `PulseCamera` (hardware), `PulseRecorder` (rules, tested without a camera), and `RecordingSession`.
 - On GitHub, a pull request that changes the app builds it and runs the core unit tests, without a simulator. Other pull requests finish on Linux. The full suite, with the UI tests, runs on a Mac with `scripts/test.sh`. [Issue 30](https://github.com/m-taleshi/ClimbPulse/issues/30).
 - Dependabot only raises security alerts and opens no pull requests. The GitHub Actions used by the workflows stay pinned to commit SHAs and are updated by hand.
 

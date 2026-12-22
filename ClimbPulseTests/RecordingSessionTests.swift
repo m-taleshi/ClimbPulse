@@ -1,5 +1,5 @@
 //
-//  CameraManagerTests.swift
+//  RecordingSessionTests.swift
 //  ClimbPulseTests
 //
 
@@ -8,13 +8,13 @@ import XCTest
 @testable import ClimbPulse
 
 @MainActor
-final class CameraManagerTests: XCTestCase {
-    func testReleasingTheCameraManager() {
+final class RecordingSessionTests: XCTestCase {
+    func testReleasingTheRecordingSession() {
         // On the iOS 26.1 simulator an isolated deinit aborts the process. See docs/TESTING.md.
-        weak var released: CameraManager?
+        weak var released: RecordingSession?
         do {
-            let manager = CameraManager()
-            released = manager
+            let session = RecordingSession()
+            released = session
         }
         XCTAssertNil(released)
     }

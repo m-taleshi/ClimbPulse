@@ -12,6 +12,7 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Dropped frames, a 10-second gap, and timestamps that do not advance.
 - Empty, flat, short, and out-of-range inputs, and 600 random scenes without a finger.
 - The saved waveform keeps every beat up to 190 BPM.
+- The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - Measurement JSON, store save/load/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
@@ -19,7 +20,7 @@ The BPM must be within 1 BPM of the true rate. That is a statement about compute
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 
-Unit tests run inside the app process, so the record screen requests camera permission the same way a normal launch does. On the iOS 26.1 simulator, `APIClientTests` still finished after camera permission for `jyu.ClimbPulse` was reset. UI tests dismiss or deny the system prompt themselves.
+The app asks for the camera when the first recording starts, not at launch. Unit tests never see the prompt. UI tests that start a recording answer it themselves.
 
 API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, which sleeps and returns `true` without a network call.
 
@@ -30,7 +31,7 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 - Record screen labels after launch.
 - History empty state and the Profile form.
 - The same record screen with the dark-appearance launch argument.
-- The in-app camera alert on the launch after the system permission is denied.
+- Start Measurement without camera permission, and on the simulator, which has no camera. Both explain the problem and lead back.
 - The result of a synthetic 72 BPM measurement, opened with `-ClimbPulseShowFixtureResults`: Save Result is visible without scrolling, saves, and closes the screen. Discard asks first and saves nothing. Clear All in History asks first.
 
 UI tests pass `-ClimbPulseUITestIsolatedStorage`, so they do not read or write an existing measurement file.
@@ -39,7 +40,7 @@ The dark-appearance test checks that the record screen is still there. It does n
 
 ## Deinit on older simulator runtimes
 
-The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION` to `MainActor`. That makes a class deinit call `swift_task_deinitOnExecutor`. On the iOS 26.1 simulator, with Xcode 27.2, releasing `MeasurementStore`, `PPGProcessor`, `RecordingState`, or `CameraManager` aborted:
+The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION` to `MainActor`. That makes a class deinit call `swift_task_deinitOnExecutor`. On the iOS 26.1 simulator, with Xcode 27.2, releasing `MeasurementStore`, `PPGProcessor`, or the camera classes of that time aborted:
 
 ```text
 pointer being freed was not allocated
@@ -50,7 +51,7 @@ swift_task_deinitOnExecutorImpl
 
 The same releases passed on the iOS 26.5 simulator, still with Xcode 27.2, before any deinit change. GitHub Actions run [50247118645](https://github.com/m-taleshi/ClimbPulse/actions/runs/50247118645) used Xcode 26.5 and the iOS 26.2 simulator, and every `MeasurementStoreTests` case aborted the same way. iOS 18.5 through 26.0, iOS 26.3, and iOS 26.4 were not run. The app minimum remains iOS 18.5.
 
-`MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` declare `nonisolated deinit`, so their own deinit does not call that runtime function. `PPGProcessor` is a struct and has no deinit. `testReleasingTheCameraManager` releases a `CameraManager` and runs on an iOS 26.1 simulator without aborting. Give a new class a `nonisolated deinit` too.
+`MeasurementStore`, `RecordingSession`, `APIClient`, and `PreviewView` declare `nonisolated deinit`, so their own deinit does not call that runtime function. `PulseCamera` is not isolated to an actor, and `PPGProcessor` is a struct. `testReleasingTheRecordingSession` releases a `RecordingSession` and runs on an iOS 26.1 simulator without aborting. Give a new class a `nonisolated deinit` too.
 
 ## Commands
 
