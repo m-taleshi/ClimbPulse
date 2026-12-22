@@ -37,13 +37,10 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(measurement.sampleRate, 30, accuracy: 0.1)
         XCTAssertEqual(measurement.ppgData.count, 450, accuracy: 2)
         XCTAssertEqual(measurement.userId, "test")
-<<<<<<< HEAD
 
         let rates = try XCTUnwrap(measurement.heartRates)
         XCTAssertEqual(rates.count, 30, accuracy: 1, "One value per second")
         for rate in rates { XCTAssertEqual(try XCTUnwrap(rate), 72, accuracy: 1) }
-=======
->>>>>>> origin/main
     }
 
     func testTheCountdownFollowsTheFrames() {

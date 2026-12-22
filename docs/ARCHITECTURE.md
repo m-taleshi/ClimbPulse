@@ -6,7 +6,6 @@ ClimbPulse is one iOS app target with no package dependencies. `Package.swift` i
 ClimbPulse/
 ├── API/APIClient.swift          Placeholder upload client
 ├── Capture/
-<<<<<<< HEAD
 │   ├── FrameSource.swift        Where frames come from: the camera or a computed pulse
 │   ├── PulseCamera.swift        Rear camera, torch, mean color of each frame
 │   ├── PulseRecorder.swift      Rules of a recording: finger, pulse, countdown, end
@@ -15,13 +14,6 @@ ClimbPulse/
 │   ├── BeatTracker.swift        Beats for the heart on the screen, not for the result
 │   └── ClimbMeter.swift         Meters climbed, from the barometer
 ├── Models/                      Measurement, labels, ActivityTest, Comparison, CSV export
-=======
-│   ├── PulseCamera.swift        Rear camera, torch, mean color of each frame
-│   ├── PulseRecorder.swift      Rules of a recording: finger, pulse, countdown, end
-│   ├── RecordingSession.swift   Connects the two for the screens
-│   └── PPGProcessor.swift       Filter, period, beats, BPM, quality
-├── Models/                      Measurement and PPGSample
->>>>>>> origin/main
 ├── Storage/MeasurementStore.swift
 ├── Testing/                     Computed pulse and sample data, Debug builds only
 ├── Views/
@@ -36,7 +28,6 @@ ClimbPulse/
 └── ClimbPulseApp.swift
 ```
 
-<<<<<<< HEAD
 `ContentView` has four tabs: Measure, Compare, History, and Profile. Measure opens one of two flows full screen. Measure Once is `MeasurementFlowView`: a recording, then its result, which is saved with a label in one tap. Before & After is `TestFlowView`.
 
 ## A test
@@ -59,9 +50,6 @@ A test is not stored as such. `Comparison.tests` pairs every After with the late
 ## Design
 
 The staircase of the app icon carries the data: landings are as high as the heart rate, about 20 beats per minute a step, and the 30 seconds of a recording are stairs that the heart climbs. Colors are in the asset catalog, for light and dark. A label always has a color, a symbol, and a word. Text follows the text size setting, and movement stops with Reduce Motion. On iOS 26, buttons and bars use Liquid Glass; `Design/Buttons.swift` and `Design/Metrics.swift` hold the fallback for iOS 18.
-=======
-`ContentView` is a three-tab `TabView`: History, Record, and Profile. Record starts on `HomeView`. Start Measurement opens `MeasurementFlowView` full screen: `RecordingView` for the 30-second recording, then `ResultsView`. Saving or discarding the result closes it.
->>>>>>> origin/main
 
 ## Capture
 
@@ -79,11 +67,7 @@ Each frame is read across its whole area, every second pixel of every second row
 | Finding the pulse | The last 10 seconds contain a pulse. After 45 seconds it ends with "No Pulse Found" |
 | Measuring | 30 seconds have passed. It can be ended after 10 |
 
-<<<<<<< HEAD
 When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, and locks exposure and white balance while measuring. Its values are separate, so that thirty times a second only the pulse line is drawn again. Every recording ends with a result, a message with Try Again, or a cancel.
-=======
-When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, locks exposure and white balance while measuring, and keeps the screen awake. Every recording ends with a result, a message with Try Again, or a cancel.
->>>>>>> origin/main
 
 ## Processing
 
@@ -92,11 +76,8 @@ When the finger is gone for more than half a second, or the timestamps jump, it 
 ## Storage
 
 `MeasurementStore` writes `measurements.json` in the app documents directory using ISO-8601 dates. The newest measurement comes first. The file is written before the list on screen changes, so a failed save is reported and nothing appears that is not on disk. An entry that cannot be decoded is skipped and the others still load. Before the next write, the original file is copied to `measurements-unreadable-<id>.json`, and History says so. Clear All deletes these copies too.
-<<<<<<< HEAD
 
 A measurement can also have a label, a note, the heart rate at every second, and the activity before it. They are optional in the file, so measurements from earlier versions still load.
-=======
->>>>>>> origin/main
 
 Tests and UI-test launch arguments can pass or select another directory. A normal launch does not.
 
@@ -108,7 +89,6 @@ Tests and UI-test launch arguments can pass or select another directory. A norma
 
 `ClimbPulseTests` holds the unit tests. They run inside the app on a simulator, or directly on a Mac through `Package.swift`. `ClimbPulseUITests` launches the app. The shared scheme includes both.
 
-<<<<<<< HEAD
 Debug builds know these launch arguments. Each of them points the store at a temporary directory that is emptied at every launch. A normal launch sets none.
 
 | Argument | Effect |
@@ -118,6 +98,3 @@ Debug builds know these launch arguments. Each of them points the store at a tem
 | `-ClimbPulseSampleHistory` | Six tests over five weeks, and some single measurements |
 | `-ClimbPulseSyntheticPulse 62,134-112` | A computed pulse instead of the camera, one rate per recording. `134-112` falls from 134 towards 112 |
 | `-ClimbPulseSyntheticSpeed 10` | Makes the computed pulse ten times as fast as real time |
-=======
-`-ClimbPulseUITestIsolatedStorage` points the store at a temporary directory that is emptied at every launch. `-ClimbPulseShowFixtureResults` does the same and opens the app on the result of a synthetic 72 BPM measurement. Neither argument is set by a normal launch.
->>>>>>> origin/main
