@@ -52,8 +52,11 @@ struct PulseRecorder {
     private var searchStart: TimeInterval?
     private var measuringStart: TimeInterval = 0
     private var nextReading: TimeInterval = 0
+<<<<<<< HEAD
     /// The live heart rate at every second of the measurement.
     private var heartRates: [Double?] = []
+=======
+>>>>>>> origin/main
     
     init(userId: String) {
         self.userId = userId
@@ -111,8 +114,12 @@ struct PulseRecorder {
             sampleRate: Double(measured.count - 1) / elapsed,
             bpm: Int(reading.bpm.rounded()),
             quality: reading.quality,
+<<<<<<< HEAD
             ppgData: processor.storedWaveform(of: measured),
             heartRates: heartRates
+=======
+            ppgData: processor.storedWaveform(of: measured)
+>>>>>>> origin/main
         ))
     }
     
@@ -133,9 +140,12 @@ struct PulseRecorder {
             phase = .measuring
             measuringStart = sample.timestamp
         }
+<<<<<<< HEAD
         if phase == .measuring {
             heartRates.append(liveReading.map { ($0.bpm * 10).rounded() / 10 })
         }
+=======
+>>>>>>> origin/main
     }
 }
 

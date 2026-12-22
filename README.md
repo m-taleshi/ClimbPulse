@@ -26,8 +26,11 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 2. **Clean.** The series is detrended, median-filtered, and band-passed to the heart-rate range (about 0.6 to 4 Hz).
 3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
 4. **Judge.** A signal that does not repeat like a pulse gives no heart rate. The others are labelled Good or Noisy by how regular the beats are.
+<<<<<<< HEAD
 
 In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional.
+=======
+>>>>>>> origin/main
 
 The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
 
@@ -43,7 +46,10 @@ ClimbPulse is research software, not a medical device. It makes no claim of clin
 
 - Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
+<<<<<<< HEAD
 - There is no fitness score. The app shows what it measured and does not grade it.
+=======
+>>>>>>> origin/main
 - Open method question: which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
 
 ## Run it
