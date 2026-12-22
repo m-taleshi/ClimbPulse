@@ -1,6 +1,6 @@
 # Testing
 
-Automated tests run on the iOS Simulator. They do not show that a fingertip recording works.
+The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator. Neither shows that a fingertip recording works.
 
 ## Unit tests
 
@@ -66,33 +66,29 @@ The same releases passed on the iOS 26.5 simulator, still with Xcode 27.2, befor
 ## Commands
 
 ```bash
-xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -only-testing:ClimbPulseTests \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
-  test
+scripts/test.sh         # unit and UI tests on an iPhone simulator
+scripts/test.sh core    # unit tests on the Mac itself, without a simulator
+scripts/test.sh unit    # unit tests on an iPhone simulator
+scripts/test.sh ui      # UI tests on an iPhone simulator
 ```
 
-Replace the destination with a simulator that exists locally. Drop `-only-testing` to run the UI tests as well.
+The script picks the first iPhone simulator of the newest installed iOS. Set `SIMULATOR` to a simulator id to use another one. It builds outside the repository and prints how many tests passed and failed.
+
+`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the same unit tests in seconds. Use it while you work, and the full suite before you open a pull request that changes the app.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` chooses the checks from the files a pull request changes:
+GitHub runs only what a pull request needs. It never starts a simulator.
 
 | Change | What runs |
 | --- | --- |
 | Documentation, templates, media, other workflows | `changes` and `ci-result` on Linux. No macOS runner |
-| `PPGProcessor.swift`, `ClimbPulse/API/`, `ClimbPulseTests/` | iOS build and unit tests |
-| Any other app file, `ClimbPulseUITests/`, the Xcode project, `ci.yml` | iOS build, unit tests, and UI tests |
+| The app, its tests, the Xcode project, `Package.swift`, `scripts/`, `ci.yml` | Also `build-and-test` on macOS: the core unit tests, then a build of the app and both test bundles |
 
-The weekly scheduled run and manual runs (Actions, CI, Run workflow) run everything. A newer push to a pull request cancels the older run.
+There is no run on a push to `main` and no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
 
-`ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. `ci-result` passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
+`ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. It passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
 
-`build-and-test` runs on `macos-26` with the newest Xcode 26 on the image and the iPhone 17 simulator on the newest iOS runtime that Xcode supports. It boots the simulator while it compiles with `build-for-testing`, then runs `test-without-building`: unit tests always, UI tests when the change needs them. Signing stays off and tests stay serial. Each test allowance is 180 seconds, with a maximum of 300 seconds. The `.xcresult` bundles are uploaded only when a step fails.
-
-The first boot of a simulator on these runners can spend up to about 9 minutes in data migration. The job caches the simulator's data folder right after that first boot, before anything is installed, keyed by runner image and simulator. Later runs on the same image restore it and skip the migration. The first run after GitHub updates the image builds the cache again.
-
-If `build-and-test` ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.
+`build-and-test` uses the newest Xcode 26 on the `macos-26` image. If it ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.

@@ -16,6 +16,7 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulse/Views/` | SwiftUI screens. Record is the home tab |
 | `ClimbPulseTests/` | Unit tests. Storage tests use a temporary directory |
 | `ClimbPulseUITests/` | Navigation tests. They launch with isolated storage |
+| `scripts/test.sh` | Runs the tests on a Mac. `Package.swift` exists only for its `core` mode |
 | `docs/PPG_VALIDATION.md` | Estimator behaviour and its limits |
 | `docs/TESTING.md` | Tests and what CI runs |
 | `docs/DEVICE_TESTING.md` | Physical iPhone checklist |
@@ -36,12 +37,11 @@ The app target is iOS 18.5, Swift 5, SwiftUI, bundle id `jyu.ClimbPulse`. The sh
 ## Build and test
 
 ```bash
-xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
+scripts/test.sh core   # unit tests without a simulator, the same as on GitHub
+scripts/test.sh        # everything, with the UI tests, on an iPhone simulator
 ```
 
-Use a simulator name that exists locally. Add `-only-testing:ClimbPulseTests` to run only the unit tests. Report the command and whether it passed. Do not report a test as passed unless it ran.
+GitHub only builds the app and runs the core tests, so run the full suite here before a pull request that changes the app. Report the command and whether it passed. Do not report a test as passed unless it ran.
 
 ## Changing the repository
 
