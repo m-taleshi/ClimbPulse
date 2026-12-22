@@ -14,11 +14,19 @@ import Observation
 final class MeasurementStore {
     
     /// Newest first. Changes only after the file has been written.
+<<<<<<< HEAD
     private(set) var measurements: [Measurement] = []
     /// Set when the saved file, or a part of it, could not be read at launch.
     private(set) var loadProblem: String?
     
     @ObservationIgnored private let fileName = "measurements.json"
+=======
+    @Published private(set) var measurements: [Measurement] = []
+    /// Set when the saved file, or a part of it, could not be read at launch.
+    @Published private(set) var loadProblem: String?
+    
+    private let fileName = "measurements.json"
+>>>>>>> origin/main
     private let unreadableCopyPrefix = "measurements-unreadable-"
     /// The file on disk holds entries that are missing from `measurements`.
     private var fileHasUnreadableEntries = false
@@ -43,9 +51,14 @@ final class MeasurementStore {
     }
 
     #if DEBUG
+<<<<<<< HEAD
     /// Temporary directory used only when a UI test passes one of these launch arguments.
     /// It is emptied first, so every launch starts without measurements, and synthetic ones
     /// never end up between real ones.
+=======
+    /// Temporary directory used only when a UI test passes an isolation launch argument.
+    /// It is emptied first, so every launch starts without measurements.
+>>>>>>> origin/main
     static func launchIsolatedDirectory() -> URL? {
         let arguments = ProcessInfo.processInfo.arguments
         let wantsIsolation = [
@@ -75,6 +88,7 @@ final class MeasurementStore {
         try write([measurement] + measurements)
     }
     
+<<<<<<< HEAD
     /// Save several measurements in one step. Those that are already stored are updated.
     /// - Parameter replaced: Measurements to delete in the same step.
     func save(_ list: [Measurement], replacing replaced: [UUID] = []) throws {
@@ -97,6 +111,13 @@ final class MeasurementStore {
         try write(measurements.filter { !ids.contains($0.id) })
     }
     
+=======
+    /// Delete a measurement by ID.
+    func delete(_ measurement: Measurement) throws {
+        try write(measurements.filter { $0.id != measurement.id })
+    }
+    
+>>>>>>> origin/main
     /// Delete all measurements, and the copies of files that could not be read.
     func clearAll() throws {
         try write([], keepingUnreadableEntries: false)
