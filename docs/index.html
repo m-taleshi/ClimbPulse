@@ -3,189 +3,228 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ClimbPulse is an open-source iOS research app that estimates heart rate using fingertip photoplethysmography (PPG) with the iPhone camera.">
-  <meta name="theme-color" content="#111a24">
-  <title>ClimbPulse | Open-source camera PPG research app</title>
+  <title>ClimbPulse | Heart rate before and after, from your fingertip</title>
+  <meta name="description" content="ClimbPulse is an open-source iPhone research app. It measures heart rate from a fingertip with the camera and flash, before and after any activity, and shows both side by side.">
+  <meta name="theme-color" content="#002448">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ClimbPulse">
+  <meta property="og:description" content="Take your pulse. Get moving. Take it again. An open-source iPhone research app.">
+  <meta property="og:url" content="https://m-taleshi.github.io/ClimbPulse/">
+  <meta property="og:image" content="https://m-taleshi.github.io/ClimbPulse/media/logo.png">
+  <link rel="canonical" href="https://m-taleshi.github.io/ClimbPulse/">
+  <link rel="icon" href="media/logo.png">
+  <link rel="apple-touch-icon" href="media/logo.png">
   <style>
     :root {
-      color-scheme: light;
-      --ink: #17222d;
-      --muted: #4a5b67;
-      --paper: #f6f7f5;
-      --line: #d7dddc;
-      --accent: #bd372e;
-      --accent-dark: #922b24;
-      --dark: #111a24;
-      --light: #f5f8fa;
+      color-scheme: light dark;
+      --paper: #f7f1e5; --raised: #fffcf6; --ink: #002448; --soft: #4f6078; --line: #ddd3c0; --heart: #e2552a;
+      --before: #1f6fc4; --after: #db4f1b;
+      --navy: #002448; --cream: #f3e9d2; --navy-soft: #b4c0d0;
+      --gap: clamp(20px, 4vw, 56px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #011c3a; --raised: #0b2d52; --ink: #f3e9d2; --soft: #a9b7c9; --line: #26476c; --heart: #f0683a; --before: #4c97ea; --after: #ee6c38; }
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    a { color: var(--accent-dark); text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid #df765d; outline-offset: 4px; }
-    a:hover { text-decoration-thickness: 2px; }
-    img { display: block; max-width: 100%; height: auto; }
-    .wrap { max-width: 1180px; margin: auto; padding-inline: clamp(20px, 5vw, 64px); }
-    .skip { position: absolute; top: -100px; left: 16px; padding: 10px 16px; background: white; z-index: 4; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; overflow-wrap: break-word; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    h1, h2, h3, .brand { font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; letter-spacing: -.015em; line-height: 1.12; text-wrap: balance; margin: 0; }
+    h1 { font-size: clamp(2.1rem, 1.1rem + 5vw, 4.4rem); }
+    h1 span { display: block; }
+    h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+    h3 { font-size: 1.2rem; }
+    p { margin: 0; text-wrap: pretty; }
+    a { color: inherit; text-decoration-color: var(--heart); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: 3px; }
+    :focus-visible { outline: 3px solid var(--heart); outline-offset: 4px; border-radius: 6px; }
+    img, video, svg { display: block; max-width: 100%; height: auto; }
+    .wrap { width: min(1120px, 100% - 2 * clamp(20px, 5vw, 48px)); margin-inline: auto; }
+    .skip { position: absolute; left: 16px; top: -90px; background: var(--cream); color: var(--navy); padding: 12px 18px; z-index: 2; }
     .skip:focus { top: 12px; }
-    header { background: var(--dark); color: var(--light); }
-    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid #ffffff24; padding-block: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 750; color: inherit; text-decoration: none; letter-spacing: -.025em; }
-    .mark { width: 30px; height: 30px; border-radius: 9px; background: #d34b3f; display: grid; place-items: center; color: white; font-weight: 800; font-size: .82rem; }
-    nav { display: flex; gap: clamp(14px, 3vw, 28px); flex-wrap: wrap; }
-    nav a { color: #d8e0e5; text-decoration: none; font-size: .93rem; }
-    nav a:hover { color: white; text-decoration: underline; }
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); align-items: center; gap: clamp(32px, 6vw, 75px); padding-block: clamp(48px, 7vw, 92px); }
-    .eyebrow { color: #f0a99b; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 14px; }
-    h1 { font-size: clamp(2.6rem, 5.5vw, 4.9rem); line-height: 1.04; letter-spacing: -.058em; margin: 0 0 22px; max-width: 13ch; }
-    .hero p.lead { font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: #d5dee4; max-width: 44ch; margin: 0 0 25px; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; font-weight: 700; border: 1px solid transparent; border-radius: 9px; text-decoration: none; }
-    .button.primary { background: #c5372e; color: white; }
-    .button.primary:hover { background: var(--accent-dark); }
-    .button.secondary { border-color: #88949e; color: white; }
-    .button.secondary:hover { background: #ffffff12; }
-    .requirements { margin-top: 21px; font-size: .9rem; color: #c3ced7; }
-    .screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2vw, 22px); align-items: start; margin: 0; }
-    .screens img { width: 100%; border: 1px solid #85919d; border-radius: clamp(14px, 2.4vw, 26px); box-shadow: 0 15px 40px #0005; }
-    .screen { min-width: 0; }
-    .screen:nth-child(2) { margin-top: 32px; }
-    .screen span { display: block; font-size: .8rem; font-weight: 600; margin-top: 8px; color: #d8e0e5; text-align: center; }
-    .screens figcaption { grid-column: 1 / -1; color: #c1ccd5; font-size: .82rem; line-height: 1.5; margin-top: 3px; }
-    section { padding-block: 64px; }
+    .soft { color: var(--soft); }
+
+    .hero { background: var(--navy); color: var(--cream); overflow: hidden; }
+    @media (prefers-color-scheme: dark) { .hero { background: #0b2d52; } }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; padding-block: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.15rem; text-decoration: none; min-height: 44px; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 3vw, 30px); }
+    nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    nav a:hover { text-decoration: underline; text-decoration-color: var(--heart); }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--gap); align-items: end; padding-top: clamp(20px, 4vw, 48px); }
+    .hero-text { align-self: center; padding-bottom: 28px; }
+    .hero-text > p { color: var(--navy-soft); font-size: 1.18rem; max-width: 32em; margin-top: 22px; }
+    .hero-text > .small { font-size: .95rem; margin-top: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; align-items: center; min-height: 52px; padding: 12px 26px; border-radius: 26px; font-weight: 700; text-decoration: none; border: 2px solid var(--cream); transition: transform .18s ease-out; }
+    .button:active { transform: scale(.97); }
+    .button.full { background: var(--cream); color: var(--navy); }
+    .button:hover { text-decoration: underline; text-decoration-color: var(--heart); }
+    .hero .phone { justify-self: center; width: min(270px, 70vw); }
+    .stairs { width: max(100%, 760px); margin-left: 50%; transform: translateX(-50%); max-width: none; }
+    .stairs .floor { fill: var(--paper); }
+    .stairs .heart { fill: #f0683a; offset-path: path("M60 152H160V127H300V102H440V77H580V52H720V27H770"); offset-distance: 100%; offset-rotate: 0deg; }
+
+    .phone { position: relative; background: #0a0f16; padding: 8px; border-radius: 15.5% / 7.4%; box-shadow: 0 0 0 1px #8b97a640, 0 18px 40px -18px #00142b80; }
+    .phone img { width: 100%; border-radius: 13% / 6%; }
+    .phone::after { content: ""; position: absolute; left: 50%; top: calc(8px + 1.1%); width: 28%; height: 3.3%; border-radius: 99px; background: #0a0f16; transform: translateX(-50%); }
+
+    section { padding-block: clamp(56px, 9vw, 112px); }
     section + section { border-top: 1px solid var(--line); }
-    h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -.045em; margin: 0 0 12px; }
-    h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 8px; letter-spacing: -.015em; }
-    .intro { color: var(--muted); max-width: 70ch; margin: 0 0 28px; }
-    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; padding: 0; list-style: none; }
-    .steps li { background: #fff; padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
-    .step-num { font-variant-numeric: tabular-nums; color: var(--accent-dark); font-size: .83rem; font-weight: 750; margin-bottom: 12px; display: block; }
-    .steps p { color: var(--muted); font-size: .95rem; margin: 0; }
-    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-    .app-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
-    .app-gallery img { border-radius: 18px; border: 1px solid #c3cdce; width: 100%; box-shadow: 0 12px 28px #17222d15; }
-    .app-gallery span { color: var(--muted); text-align: center; display: block; font-size: .82rem; margin-top: 8px; }
-    .app-gallery figcaption { grid-column: 1 / -1; color: var(--muted); font-size: .82rem; }
-    .list { margin: 16px 0 20px; padding-left: 1.2em; }
-    .list li { padding-bottom: 7px; }
-    .notice { border-left: 4px solid var(--accent); background: #fff; padding: 18px 22px; border-radius: 0 10px 10px 0; margin-top: 19px; }
-    .notice p { margin: 0; }
-    .notice h3 { margin-bottom: 6px; }
-    .docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 23px 0 0; }
-    .doc { display: block; padding: 17px 20px; border: 1px solid var(--line); background: white; border-radius: 10px; color: var(--ink); text-decoration: none; }
-    .doc:hover { border-color: var(--accent); }
-    .doc strong { display: block; text-decoration: underline; text-underline-offset: 3px; }
-    .doc span { display: block; font-size: .88rem; color: var(--muted); margin-top: 3px; }
-    pre { padding: 20px; background: var(--dark); color: #f1f5f8; border-radius: 12px; overflow-x: auto; font-size: .88rem; line-height: 1.7; margin: 18px 0; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    footer { border-top: 1px solid var(--line); padding-block: 25px; color: var(--muted); font-size: .87rem; }
-    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
-    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } .screens { max-width: 490px; } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .split { grid-template-columns: 1fr; } .app-gallery { max-width: 460px; } }
-    @media (max-width: 480px) { section { padding-block: 42px; } .steps, .docs { grid-template-columns: 1fr; } .nav { align-items: flex-start; } nav { font-size: .85rem; gap: 9px 16px; } .button { padding-inline: 16px; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .intro { max-width: 40em; margin-top: 16px; color: var(--soft); font-size: 1.12rem; }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: 48px 0 0; padding: 0; list-style: none; }
+    .three .phone { width: min(100%, 270px); margin-inline: auto; }
+    .three .text { margin-top: 26px; max-width: 270px; margin-inline: auto; }
+    .three p { color: var(--soft); margin-top: 6px; }
+    .three h3 { display: flex; align-items: center; gap: 10px; }
+    .three h3 svg { width: 14px; height: 14px; flex: none; }
+    .note { color: var(--soft); font-size: .92rem; margin-top: 36px; }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap) clamp(32px, 8vw, 112px); align-items: center; }
+    .split .phone { width: min(270px, 100%); margin-inline: auto; }
+    .plain { margin: 24px 0 0; padding: 0; list-style: none; }
+    .plain li { padding: 14px 0; border-top: 1px solid var(--line); }
+    .film video { width: min(290px, 100%); margin-inline: auto; border: 8px solid #0a0f16; border-radius: 44px; background: #0a0f16; box-shadow: 0 0 0 1px #8b97a640; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin: 44px 0 0; padding: 0; list-style: none; }
+    .steps svg { width: 100%; margin-bottom: 18px; overflow: visible; }
+    .steps p { color: var(--soft); margin-top: 6px; font-size: 1rem; }
+    .steps text { fill: var(--soft); font-size: 15px; }
+    .l { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .l.soft { stroke: var(--soft); opacity: .75; } .l.hot { stroke: var(--heart); } .dot { fill: var(--heart); }
+    .more { margin-top: 36px; }
+    pre { background: var(--navy); color: var(--cream); padding: 22px 24px; border-radius: 18px; overflow-x: auto; margin: 0; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    @media (prefers-color-scheme: dark) { pre { background: var(--raised); } }
+    footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var(--soft); font-size: .95rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .split { grid-template-columns: minmax(0, 1fr); }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; }
+      .hero .phone { margin-top: 12px; }
+    }
+    @media (max-width: 720px) {
+      .three { grid-template-columns: minmax(0, 1fr); gap: 52px; }
+      .three .text { text-align: left; }
+    }
+    @media (max-width: 460px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps svg { max-width: 280px; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .stairs .heart { animation: climb 3.2s .3s cubic-bezier(.45, .05, .3, 1) backwards; }
+      .stairs .heart path { animation: beat .9s 3.6s ease-out 4; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+    @keyframes climb { from { offset-distance: 0%; } }
+    @keyframes beat { 15% { transform: scale(1.18); } 30% { transform: scale(1); } 42% { transform: scale(1.1); } 60% { transform: scale(1); } }
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header>
+  <header class="hero">
     <div class="wrap">
       <div class="nav">
-        <a class="brand" href="./"><span class="mark" aria-hidden="true">CP</span> ClimbPulse</a>
-        <nav aria-label="Main navigation">
+        <a class="brand" href="./"><img src="media/logo.png" width="180" height="180" alt="">ClimbPulse</a>
+        <nav aria-label="Main">
+          <a href="#test">The test</a>
           <a href="#method">Method</a>
-          <a href="#validation">Validation</a>
+          <a href="#limits">Limits</a>
           <a href="#install">Install</a>
           <a href="https://github.com/m-taleshi/ClimbPulse">GitHub</a>
         </nav>
       </div>
-      <div class="hero">
-        <div>
-          <p class="eyebrow">Open-source iOS research</p>
-          <h1>Heart rate from your iPhone camera.</h1>
-          <p class="lead">ClimbPulse estimates heart rate from fingertip photoplethysmography (PPG). It uses the rear camera and flashlight, displays the pulse waveform, and saves measurements locally.</p>
+      <div class="hero-grid">
+        <div class="hero-text">
+          <h1><span>Take your pulse.</span> <span>Get moving.</span> <span>Take it again.</span></h1>
+          <p>ClimbPulse measures heart rate from a fingertip with the iPhone's camera and flash. Do it before and after the stairs, a run, or any other activity, and see both side by side.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/m-taleshi/ClimbPulse">View on GitHub</a>
-            <a class="button secondary" href="#install">Install from source</a>
+            <a class="button full" href="https://github.com/m-taleshi/ClimbPulse">View on GitHub</a>
+            <a class="button" href="#install">Install from source</a>
           </div>
-          <p class="requirements">iOS 18.5+ &middot; MIT license &middot; On-device processing</p>
+          <p class="small">Open source under MIT. iPhone with iOS 18.5 or later. Everything stays on the phone.</p>
         </div>
-        <figure class="screens">
-          <div class="screen">
-            <img src="media/recording.png" alt="ClimbPulse recording screen showing a pulse waveform, live heart-rate estimate, and 16 seconds remaining" fetchpriority="high">
-            <span>Live measurement</span>
-          </div>
-          <div class="screen">
-            <img src="media/result.png" alt="ClimbPulse result screen showing 57 BPM, a Good signal-quality label, and the recorded waveform">
-            <span>Saved result</span>
-          </div>
-          <figcaption>Real app screenshots from an iPhone 14 Pro, recorded at rest by the maintainer. These illustrate the interface, not a validation result.</figcaption>
-        </figure>
+        <div class="phone"><img src="media/app-start.png" width="600" height="1304" alt="Start screen of ClimbPulse. The last test is drawn as a staircase, from 61 beats per minute before up to 128 after." fetchpriority="high"></div>
       </div>
     </div>
+    <svg class="stairs" viewBox="0 0 1200 190" aria-hidden="true"><path class="floor" d="M0 170H190V145H330V120H470V95H610V70H750V45H870V20H1200V191H0Z"/><g class="heart"><path d="M0 13C-4 9-14 3-14-5C-14-10-10-13-6.5-13C-3.5-13-1-11 0-8.5C1-11 3.5-13 6.5-13C10-13 14-10 14-5C14 3 4 9 0 13Z"/></g></svg>
   </header>
-  <main id="main" class="wrap">
-    <section id="method" aria-labelledby="method-title">
-      <h2 id="method-title">How camera PPG works</h2>
-      <p class="intro">Changes in blood volume during the cardiac cycle affect the light reaching the camera. ClimbPulse turns these changes into a time series and estimates BPM from the intervals between detected peaks.</p>
-      <ol class="steps">
-        <li><span class="step-num" aria-hidden="true">01</span><h3>Capture</h3><p>Use the rear camera and torch, targeting 30 frames per second. Take the mean green-channel value per frame.</p></li>
-        <li><span class="step-num" aria-hidden="true">02</span><h3>Filter</h3><p>Detrend, median-filter, and band-pass the signal at approximately 0.6–4 Hz.</p></li>
-        <li><span class="step-num" aria-hidden="true">03</span><h3>Estimate BPM</h3><p>Detect peaks in the last 10 seconds and divide 60 by the median interval in seconds.</p></li>
-        <li><span class="step-num" aria-hidden="true">04</span><h3>Assess quality</h3><p>Assign a Good or Noisy label using the detected peak rate and interval regularity.</p></li>
+
+  <main id="main">
+    <section id="test" class="wrap" aria-labelledby="test-title">
+      <h2 id="test-title">One test, three moments</h2>
+      <p class="intro">Choose Before &amp; After. The app keeps the time between the two measurements, and the barometer adds the height when you climb. There is nothing to type in.</p>
+      <ol class="three">
+        <li><div class="phone"><img src="media/app-recording.png" width="600" height="1304" alt="Recording screen: 62 BPM, the pulse line, 11 seconds left, and a heart climbing a staircase." loading="lazy"></div>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></svg>Before</h3><p>Rest a fingertip on the camera for 30 seconds. The heart climbs one stair after the other.</p></div></li>
+        <li><div class="phone"><img src="media/app-activity.png" width="600" height="1304" alt="Activity screen: a clock at 21 seconds and a large button, I'm Done, Measure After." loading="lazy"></div>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 12.5H5V8H9V3.5H13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Your activity</h3><p>Stairs, a walk, a training session. The clock runs, even when the phone is locked.</p></div></li>
+        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Comparison screen: from 61 before to 128 after, 67 beats per minute more in 1 minute 12 seconds." loading="lazy"></div>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose.</p></div></li>
       </ol>
-      <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md">Read the signal-processing method and parameter values</a>
+      <p class="note">All pictures on this page come from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</p>
     </section>
-    <section id="demo" class="split" aria-labelledby="demo-title">
+
+    <section class="wrap split" aria-labelledby="time-title">
       <div>
-        <h2 id="demo-title">From recording to history</h2>
-        <p>Place a fingertip over the rear camera and flash. A 30-second countdown starts once the app detects a pulse. After the measurement, review the BPM, signal quality and waveform.</p>
-        <p>Saved measurements remain on the device. ClimbPulse does not upload them to a server.</p>
-        <a class="button primary" href="media/measurement.gif">Watch the measurement demo (GIF)</a>
+        <h2 id="time-title">Same stairs, next week</h2>
+        <p class="intro">Repeat the test and see how it changes. Each line is one test, from Before up to After.</p>
+        <ul class="plain">
+          <li>Compare any two measurements, not only a test.</li>
+          <li>Add a label, a note, and how hard it felt, if you like.</li>
+          <li>Export everything as a CSV file for your own analysis.</li>
+          <li>No fitness score. The app shows what it measured and does not grade you.</li>
+        </ul>
       </div>
-      <figure class="app-gallery">
-        <div><img src="media/record.png" alt="ClimbPulse home screen with Start Measurement button and last recorded result" loading="lazy"><span>Record</span></div>
-        <div><img src="media/history.png" alt="ClimbPulse history screen listing saved measurements" loading="lazy"><span>History</span></div>
-        <figcaption>Actual iPhone 14 Pro app screens.</figcaption>
-      </figure>
+      <div class="phone"><img src="media/app-trend.png" width="600" height="1304" alt="Compare screen: six tests over five weeks, each a vertical line from Before up to After." loading="lazy"></div>
     </section>
-    <section id="validation" aria-labelledby="validation-title">
-      <h2 id="validation-title">Research and validation status</h2>
-      <p class="intro">Software tests and validation on people are separate. The project keeps its estimator, test fixtures and known limitations public.</p>
-      <ul class="list">
-        <li>Synthetic pulse tests cover clean signals from 45 to 180 BPM as well as selected noise and signal-quality cases.</li>
-        <li>A partial functional test on an iPhone 14 Pro is documented in <a href="https://github.com/m-taleshi/ClimbPulse/issues/4">issue #4</a>.</li>
-        <li>Timestamp gaps and dropped frames remain an open method question (<a href="https://github.com/m-taleshi/ClimbPulse/issues/6">issue #6</a>).</li>
+
+    <section class="wrap split film" aria-labelledby="film-title">
+      <video controls muted playsinline preload="none" width="600" height="1304" poster="media/app-test.jpg" aria-label="A whole test in the simulator, without sound: Before, the clock during the activity, After, and the result"><source src="media/app-test.mp4" type="video/mp4"></video>
+      <div>
+        <h2 id="film-title">Watch a whole test</h2>
+        <p class="intro">Half a minute, without sound. The two recordings run five times as fast as real ones.</p>
+      </div>
+    </section>
+
+    <section id="method" class="wrap" aria-labelledby="method-title">
+      <h2 id="method-title">From light to heartbeat</h2>
+      <p class="intro">Light from the flash passes through the fingertip. With each heartbeat more blood flows in, and a little less light reaches the camera. This is called photoplethysmography, or PPG.</p>
+      <ol class="steps">
+        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l soft" d="M0 32.8 2 32.7 4 35.6 6 38.4 8 45.6 10 55.4 12 60.2 14 54.1 16 46.2 18 39.1 20 39.6 22 39.6 24 41.5 26 43.8 28 46.1 30 49.6 32 47.6 34 45.5 36 44.1 38 40.5 40 41.1 42 42.8 44 43.6 46 44.5 48 44.9 50 41.4 52 44.2 54 45.0 56 45.5 58 47.8 60 56.6 62 62.8 64 68.9 66 62.9 68 53.4 70 47.5 72 49.2 74 48.6 76 52.2 78 54.5 80 54.4 82 53.6 84 52.7 86 49.7 88 46.7 90 46.5 92 48.6 94 44.8 96 44.8 98 47.6 100 45.9 102 47.1 104 46.8 106 46.4 108 50.5 110 50.1 112 58.2 114 64.9 116 68.7 118 61.0 120 53.1 122 49.9 124 46.3 126 48.1 128 51.5 130 49.8 132 50.8 134 51.0 136 51.4 138 48.1 140 44.3 142 43.5 144 42.1 146 43.0 148 40.7 150 43.5 152 44.2 154 44.1 156 42.8 158 43.7 160 39.9 162 44.4 164 54.4 166 60.9 168 60.7 170 56.9 172 46.9 174 42.5 176 38.2 178 38.2 180 41.0 182 41.4 184 43.5 186 45.5 188 40.2 190 35.9 192 33.9 194 33.1 196 35.3 198 32.7 200 31.9 202 30.6 204 34.4 206 31.3 208 29.9 210 29.0 212 29.6 214 33.3 216 42.5 218 47.3 220 48.3 222 44.2 224 34.5 226 32.8 228 26.9 230 29.3 232 32.1 234 32.3 236 36.2 238 33.0 240 29.7 242 27.8 244 24.0 246 24.6 248 23.1 250 25.8 252 25.2 254 23.4 256 20.9 258 21.7 260 21.5"/></svg><h3>Capture</h3><p>The camera records 30 frames per second. The mean green value of each frame becomes one number.</p></li>
+        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l" d="M0 75.9 2 75.5 4 73.1 6 65.0 8 48.7 10 31.0 12 26.8 14 40.2 16 58.6 18 69.9 20 72.9 22 71.1 24 66.6 26 61.4 28 58.2 30 59.0 32 63.4 34 68.6 36 72.6 38 74.8 40 75.7 42 75.9 44 76.0 46 76.0 48 76.0 50 76.0 52 75.9 54 75.5 56 73.1 58 65.0 60 48.7 62 31.0 64 26.8 66 40.2 68 58.6 70 69.9 72 72.9 74 71.1 76 66.6 78 61.4 80 58.2 82 59.0 84 63.4 86 68.6 88 72.6 90 74.8 92 75.7 94 75.9 96 76.0 98 76.0 100 76.0 102 76.0 104 75.9 106 75.5 108 73.1 110 65.0 112 48.7 114 31.0 116 26.8 118 40.2 120 58.6 122 69.9 124 72.9 126 71.1 128 66.6 130 61.4 132 58.2 134 59.0 136 63.4 138 68.6 140 72.6 142 74.8 144 75.7 146 75.9 148 76.0 150 76.0 152 76.0 154 76.0 156 75.9 158 75.5 160 73.1 162 65.0 164 48.7 166 31.0 168 26.8 170 40.2 172 58.6 174 69.9 176 72.9 178 71.1 180 66.6 182 61.4 184 58.2 186 59.0 188 63.4 190 68.6 192 72.6 194 74.8 196 75.7 198 75.9 200 76.0 202 76.0 204 76.0 206 76.0 208 75.9 210 75.5 212 73.1 214 65.0 216 48.7 218 31.0 220 26.8 222 40.2 224 58.6 226 69.9 228 72.9 230 71.1 232 66.6 234 61.4 236 58.2 238 59.0 240 63.4 242 68.6 244 72.6 246 74.8 248 75.7 250 75.9 252 76.0 254 76.0 256 76.0 258 76.0 260 75.9"/></svg><h3>Clean</h3><p>Slow drift and fast noise are filtered out. The signal is turned over, so that a beat points up.</p></li>
+        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l soft" d="M0 75.9 2 75.5 4 73.1 6 65.0 8 48.7 10 31.0 12 26.8 14 40.2 16 58.6 18 69.9 20 72.9 22 71.1 24 66.6 26 61.4 28 58.2 30 59.0 32 63.4 34 68.6 36 72.6 38 74.8 40 75.7 42 75.9 44 76.0 46 76.0 48 76.0 50 76.0 52 75.9 54 75.5 56 73.1 58 65.0 60 48.7 62 31.0 64 26.8 66 40.2 68 58.6 70 69.9 72 72.9 74 71.1 76 66.6 78 61.4 80 58.2 82 59.0 84 63.4 86 68.6 88 72.6 90 74.8 92 75.7 94 75.9 96 76.0 98 76.0 100 76.0 102 76.0 104 75.9 106 75.5 108 73.1 110 65.0 112 48.7 114 31.0 116 26.8 118 40.2 120 58.6 122 69.9 124 72.9 126 71.1 128 66.6 130 61.4 132 58.2 134 59.0 136 63.4 138 68.6 140 72.6 142 74.8 144 75.7 146 75.9 148 76.0 150 76.0 152 76.0 154 76.0 156 75.9 158 75.5 160 73.1 162 65.0 164 48.7 166 31.0 168 26.8 170 40.2 172 58.6 174 69.9 176 72.9 178 71.1 180 66.6 182 61.4 184 58.2 186 59.0 188 63.4 190 68.6 192 72.6 194 74.8 196 75.7 198 75.9 200 76.0 202 76.0 204 76.0 206 76.0 208 75.9 210 75.5 212 73.1 214 65.0 216 48.7 218 31.0 220 26.8 222 40.2 224 58.6 226 69.9 228 72.9 230 71.1 232 66.6 234 61.4 236 58.2 238 59.0 240 63.4 242 68.6 244 72.6 246 74.8 248 75.7 250 75.9 252 76.0 254 76.0 256 76.0 258 76.0 260 75.9"/><g class="l hot"><path d="M15.4 10H59.4"/><path d="M67.4 10H111.4"/><path d="M119.4 10H163.4"/><path d="M171.4 10H215.4"/></g><g class="dot"><circle cx="11.4" cy="25" r="4.5"/><circle cx="63.4" cy="25" r="4.5"/><circle cx="115.4" cy="25" r="4.5"/><circle cx="167.4" cy="25" r="4.5"/><circle cx="219.4" cy="25" r="4.5"/></g></svg><h3>Count</h3><p>The app finds how often the signal repeats, then every beat. Heart rate is 60 divided by the mean time between beats.</p></li>
+        <li><svg viewBox="0 0 260 96" aria-hidden="true"><g class="l"><path d="M60 14v22"/><path d="M88 14v22"/><path d="M116 14v22"/><path d="M144 14v22"/><path d="M172 14v22"/><path d="M200 14v22"/><path d="M228 14v22"/></g><g class="l soft"><path d="M60 58v22"/><path d="M78 58v22"/><path d="M121 58v22"/><path d="M136 58v22"/><path d="M150 58v22"/><path d="M199 58v22"/><path d="M214 58v22"/><path d="M252 58v22"/></g><text x="0" y="30">Good</text><text x="0" y="74">Noisy</text></svg><h3>Judge</h3><p>Regular beats are labelled Good, others Noisy. A signal that does not repeat like a pulse gives no heart rate.</p></li>
+      </ol>
+      <p class="more"><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md">Every constant and limit of the method</a></p>
+    </section>
+
+    <section id="limits" class="wrap split" aria-labelledby="limits-title">
+      <div>
+        <h2 id="limits-title">Research software, not a medical device</h2>
+        <p class="intro">ClimbPulse makes no claim of clinical accuracy. It has not been compared with a reference device, and a Good signal is not proof of a correct heart rate. If you have a heart condition or doubts about exercise, ask a doctor first.</p>
+      </div>
+      <ul class="plain">
+        <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/TESTING.md">Software tests</a> check the method with computed pulses from 42 to 190 BPM. That says nothing about people.</li>
+        <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/4">The iPhone checklist</a> is open. Results from your phone are welcome.</li>
+        <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/23">Which color channel</a> works best is an open question.</li>
       </ul>
-      <div class="notice"><h3>Research software, not a medical device</h3><p>No reference-device comparison or validated clinical error rate is reported in this repository. A Good signal-quality label does not demonstrate measurement accuracy.</p></div>
-      <div class="docs">
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md"><strong>PPG method and limits</strong><span>Acquisition, filtering, estimator and regression baseline</span></a>
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/TESTING.md"><strong>Software tests</strong><span>Test coverage, synthetic fixtures and CI</span></a>
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/DEVICE_TESTING.md"><strong>Physical-device checklist</strong><span>Reproduce the functional checks on your own iPhone</span></a>
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/issues"><strong>Open research and development issues</strong><span>Current limitations and planned changes</span></a>
-      </div>
     </section>
-    <section id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install from source</h2>
-      <p class="intro">You'll need Xcode 26.1 or later and, for real recordings, an iPhone running iOS 18.5 or later with a rear camera and flash. The simulator can run the app and tests, but cannot capture a fingertip signal.</p>
-      <pre><code>git clone https://github.com/m-taleshi/ClimbPulse.git
+
+    <section id="install" class="wrap split" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">Install from source</h2>
+        <p class="intro">You need a Mac with Xcode 26.1 or later, and an iPhone with a rear camera and flash. Select your team and your iPhone in Xcode, then run. The <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/DEVELOPMENT.md">development guide</a> explains signing.</p>
+      </div>
+      <pre tabindex="0" aria-label="Commands"><code>git clone https://github.com/m-taleshi/ClimbPulse.git
 cd ClimbPulse
 open ClimbPulse.xcodeproj</code></pre>
-      <p>Select your development team and your connected iPhone in Xcode, then build and run. Follow the <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/DEVELOPMENT.md">development guide</a> for signing and simulator instructions.</p>
-      <a href="https://github.com/m-taleshi/ClimbPulse/releases">View GitHub releases</a>
     </section>
-    <section id="contribute" aria-labelledby="contribute-title">
-      <h2 id="contribute-title">Contribute to ClimbPulse</h2>
-      <p class="intro">The project welcomes contributions to its acquisition and signal-processing code, tests, documentation and device evaluation. Fork the repository, work on a branch and open a pull request. Do not upload personal measurements or raw participant recordings.</p>
-      <div class="docs">
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md"><strong>Contribution guide</strong><span>Development workflow and submission requirements</span></a>
-        <a class="doc" href="https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue"><strong>Good first issues</strong><span>Find a task to get started</span></a>
-      </div>
+
+    <section class="wrap" aria-labelledby="join-title">
+      <h2 id="join-title">Take the next step with us</h2>
+      <p class="intro">Fork the repository, work on a branch, and open a pull request. The <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md">contribution guide</a> has the details, and the <a href="https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue">good first issues</a> are a place to start. Please do not upload recordings of people.</p>
     </section>
   </main>
   <footer>
-    <div class="wrap footer-row">
-      <span>ClimbPulse &middot; Open-source iOS research app</span>
-      <span><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/LICENSE">MIT license</a> &middot; <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/AUTHORS.md">Contributors</a> &middot; <a href="https://github.com/m-taleshi/ClimbPulse">Source code</a></span>
+    <div class="wrap">
+      <span>ClimbPulse, an open-source iOS research app</span>
+      <span><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/LICENSE">MIT license</a> &nbsp; <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/AUTHORS.md">Contributors</a> &nbsp; <a href="https://github.com/m-taleshi/ClimbPulse">Source code</a></span>
     </div>
   </footer>
 </body>
