@@ -58,11 +58,46 @@ enum SyntheticPPG {
         return output
     }
 
-    /// One-sample uncertainty of a peak-interval BPM estimate, in BPM.
-    /// At sample rate `fs`, moving one peak by one sample changes the interval by `1/fs` seconds.
-    static func oneSampleTolerance(bpm: Double, sampleRate: Double) -> Double {
-        guard sampleRate > 0 else { return .infinity }
-        return (bpm * bpm) / (60.0 * sampleRate)
+    /// Brightness of a fingertip with a more lifelike pulse: a dip per heartbeat, a smaller second
+    /// dip, beats that are not evenly spaced, slow breathing drift, and camera noise.
+    /// - Returns: The samples, and the true mean rate of the beats in them.
+    static func pulse(
+        bpm: Double,
+        duration: Double = 30,
+        secondWave: Double = 0.4,
+        noise: Double = 0.1,
+        beatVariation: Double = 0.04,
+        seed: UInt64 = 1
+    ) -> (samples: [PPGSample], bpm: Double) {
+        var generator = SeededGenerator(state: seed)
+        var beats = [-60 / bpm]
+        while beats[beats.count - 1] < duration + 3 {
+            beats.append(beats[beats.count - 1] + 60 / bpm * (1 + beatVariation * generator.nextSignedUnit()))
+        }
+
+        let samples = (0..<Int(duration * 30)).map { index -> PPGSample in
+            let time = Double(index) / 30
+            var blood = 0.3 * sin(2 * .pi * 0.25 * time) + noise * generator.nextSignedUnit()
+            for (beat, next) in zip(beats, beats.dropFirst()) where abs(beat - time) < 3 {
+                // Pulses get narrower as beats get closer, by about the square root.
+                let scale = (next - beat).squareRoot()
+                blood += exp(-pow((time - beat - 0.18 * scale) / (0.15 * scale), 2))
+                blood += secondWave * exp(-pow((time - beat - 0.52 * scale) / (0.16 * scale), 2))
+            }
+            return PPGSample(timestamp: time, value: 100 - 4 * blood)
+        }
+        let inside = beats.filter { $0 >= 0 && $0 < duration }
+        return (samples, 60 * Double(inside.count - 1) / (inside[inside.count - 1] - inside[0]))
+    }
+
+    /// A camera without a finger: brightness that wanders, or plain noise when `wander` is 0.
+    static func scene(wander: Double, noise: Double, duration: Double, seed: UInt64) -> [PPGSample] {
+        var generator = SeededGenerator(state: seed)
+        var level = 100.0
+        return (0..<Int(duration * 30)).map { index in
+            level += wander * generator.nextSignedUnit()
+            return PPGSample(timestamp: Double(index) / 30, value: level + noise * generator.nextSignedUnit())
+        }
     }
 }
 

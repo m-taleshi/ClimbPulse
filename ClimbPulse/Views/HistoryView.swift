@@ -306,7 +306,7 @@ struct MeasurementDetailView: View {
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundColor(colorScheme == .dark ? Color.white : primaryBlue)
                         
-                        StaticPPGPlotView(data: measurement.ppgData)
+                        StaticPPGPlotView(data: measurement.ppgData, duration: measurement.duration)
                             .frame(height: 160)
                     }
                     .padding(.horizontal, 20)

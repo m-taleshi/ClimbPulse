@@ -6,27 +6,16 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 
 `ClimbPulseTests` covers:
 
-- Clean synthetic sines at 45, 60, 75, 90, 120, 150, and 180 BPM, 30 Hz, 20 seconds.
-- 75 BPM at 20 Hz and 60 Hz.
-- Amplitude, slow drift, small noise, clipping, and occasional spikes.
-- Empty, flat, short, and out-of-range inputs.
-- Signal-quality labels for a clean sine, a flat line, and noise without a pulse.
-- Downsampling and filtered display length.
+- Clean synthetic sines at every whole rate from 45 to 190 BPM, 30 Hz, 30 seconds, and other rates at 20, 24, and 60 Hz.
+- Lifelike pulses from 42 to 186 BPM: a sharp dip per beat, a second wave of up to 60%, uneven beats, breathing drift, and noise.
+- Very small and large amplitudes, slow drift, noise, clipping, and occasional spikes.
+- Dropped frames, a 10-second gap, and timestamps that do not advance.
+- Empty, flat, short, and out-of-range inputs, and 600 random scenes without a finger.
+- The saved waveform keeps every beat up to 190 BPM.
 - Measurement JSON, store save/load/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
-The BPM tolerance for those clean cases is one sample of peak spacing, plus half a BPM for integer rounding:
-
-```text
-tolerance = bpm^2 / (60 * sampleRate) + 0.5
-```
-
-At 30 Hz that is about 2.5 BPM at 60 BPM and about 18.5 BPM at 180 BPM. A passing result means the current estimator stayed inside that bound on the synthetic series. It is not an accuracy claim for people.
-
-Two behaviors are limitations, not hidden failures:
-
-- `testZeroTimestampsAreNotRejected` is an expected failure. The estimator still returns a BPM when every timestamp is zero. [Issue 6](https://github.com/m-taleshi/ClimbPulse/issues/6).
-- `testDroppedSamplesAreAKnownGapLimitation` asserts that dropping samples changes the estimate, because gaps are not read from timestamps.
+The BPM must be within 1 BPM of the true rate. That is a statement about computed signals, not an accuracy claim for people.
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 
@@ -61,7 +50,7 @@ swift_task_deinitOnExecutorImpl
 
 The same releases passed on the iOS 26.5 simulator, still with Xcode 27.2, before any deinit change. GitHub Actions run [50247118645](https://github.com/m-taleshi/ClimbPulse/actions/runs/50247118645) used Xcode 26.5 and the iOS 26.2 simulator, and every `MeasurementStoreTests` case aborted the same way. iOS 18.5 through 26.0, iOS 26.3, and iOS 26.4 were not run. The app minimum remains iOS 18.5.
 
-`MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` declare `nonisolated deinit`, so their own deinit does not call that runtime function. After that change, the `MeasurementStore` tests and a direct `RecordingState` release passed on iOS 26.1. `PPGProcessor` still aborts there, and releasing a `CameraManager` aborts while it releases its `PPGProcessor`. That remainder is [issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
+`MeasurementStore`, `CameraManager`, `RecordingState`, `APIClient`, and `PreviewView` declare `nonisolated deinit`, so their own deinit does not call that runtime function. `PPGProcessor` is a struct and has no deinit. `testReleasingTheCameraManager` releases a `CameraManager` and runs on an iOS 26.1 simulator without aborting. Give a new class a `nonisolated deinit` too.
 
 ## Commands
 

@@ -14,53 +14,48 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 - The returned sample is the mean green value. The mean red value is computed and not used.
 - Values are clamped to 0...255, exponentially smoothed, and then limited to a step of 18 from the previous stored sample.
 - Timestamp is the presentation time relative to the first frame.
-- Sample rate passed into the processor is `count / duration` after the first interval, otherwise 30.
 
-Recording is 30 seconds once the countdown starts. The saved measurement trims to the post-detection window when that timestamp exists, rejects a buffer of 50 samples or fewer, then runs `cleanedSignal` before the final BPM and quality calls. Live BPM during the session uses the unsaved sample buffer.
+Recording is 30 seconds once the countdown starts. The live BPM uses the last 10 seconds, the saved BPM the whole recording after the countdown started.
 
-## Processor parameters
+## From brightness to heart rate
 
-| Step | Current value |
+More blood in the fingertip lets less light through, so a heartbeat is a dip in brightness. `PPGProcessor` turns the signal over first. After that a beat points up, also in the waveforms the app shows.
+
+| Step | What it does |
 | --- | --- |
-| Configured heart-rate band | 0.67-3.33 Hz |
-| BPM window | Last 10 seconds |
-| Minimum samples for BPM or quality | 100 |
-| Detrend | Subtract the least-squares line |
+| Time base | Uses the timestamps. Late or dropped frames are filled in by linear interpolation on an even time grid. After a gap of more than 0.5 seconds, or a timestamp that does not advance, only the samples after it count. At least 100 samples |
+| Detrend | Subtracts the least-squares line |
 | Median filter | Window of 5 |
 | Soft clip | `3.5 * std` through `tanh` |
 | Normalize | Zero mean, unit variance. A standard deviation below 0.0001 becomes a zero signal |
-| High-pass cutoff | `max(0.6, 0.67 * 0.9)` Hz, so 0.6 Hz |
-| Low-pass cutoff | `min(4.0, 3.33 * 1.2)` Hz, so about 4.0 Hz |
-| Filter | One-pole high-pass, then one-pole low-pass. Non-positive sample rates use a 1-second sample interval inside the filter |
-| Extra smoothing | Moving average of `max(3, sampleRate / 12)` samples |
-| Peaks | Local maximum against the two neighbors on each side, above `mean + 0.3 * std`, at least 6 samples after the previous peak |
-| Intervals kept | 0.3-1.5 seconds |
-| BPM | `Int(60 / median interval)`, then discarded outside 40-200 |
-| Quality | Noisy when the peak count is outside `0.5-3.5` peaks per second of the buffer duration, when fewer than 3 intervals exist, or when the interval coefficient of variation is 0.25 or greater |
-| Downsample | 100 evenly strided values when the buffer is longer |
-| Display filter | Same preprocess and band-pass on the last 6 seconds |
+| Band-pass | One-pole high-pass at 0.6 Hz, then one-pole low-pass at 4.0 Hz |
+| Smoothing | Moving average of `max(3, sampleRate / 12)` samples |
+| Period | Correlates the signal with itself, shifted by 0.2 to 1.5 seconds. The period is the first shift with a local maximum of at least 55% of the best one. If the correlation there is below 0.5, there is no pulse and no BPM |
+| Beats | Peaks above `mean + 0.3 * std`. Of peaks closer than 60% of the period, only the highest counts. A parabola through the peak and its neighbours places the beat between two frames |
+| BPM | 60 divided by the mean of the intervals within 20% of the period, at least 3 of them. No BPM outside 40-200 |
+| Quality | Good when at least 80% of the intervals are within 20% of the period, otherwise Noisy |
+| Saved waveform | The filtered signal at about 15 points per second |
+
+Why the period comes first: at rest, a pulse often has a second, smaller wave after the main one. Counting peaks alone can take it for a beat. A second wave repeats the signal less than half as well as a full beat does, which is what the 55% is for. After two beats the signal repeats too, so the first good match is used and not the best one. Otherwise a fast, noisy pulse can be read as half its rate.
 
 ## Regression baseline
 
-Clean sines at the rates and sample rates listed in [TESTING.md](TESTING.md) stayed within one sample of peak spacing on the current algorithm:
+The synthetic signals listed in [TESTING.md](TESTING.md) stay within 1 BPM of their true rate: every whole rate from 45 to 190 BPM, other frame rates, dropped frames, drift, light noise, clipping, spikes, and lifelike pulses with a second wave and uneven beats. Signals without a pulse give no BPM, apart from at most 2 of 200 random ones.
 
-```text
-allowed absolute error = bpm^2 / (60 * sampleRate) + 0.5 BPM
-```
+These are computed signals. The bound is not a permitted error for a human measurement.
 
-That bound is the quantization of this estimator. It is not a permitted error for a human measurement.
+The first version of the estimator counted peaks on whole frames, cut off the decimals, looked at the broad side of the pulse between two beats, and ignored the timestamps. It was up to 10 BPM off on a perfect sine and gave a BPM for random noise ([issue 33](https://github.com/m-taleshi/ClimbPulse/issues/33), [issue 34](https://github.com/m-taleshi/ClimbPulse/issues/34)). Measurements saved with it keep their value.
 
-The same one-sample bound also passed for amplitude changes, a slow linear drift, small seeded noise, clipping, and occasional spikes on the fixtures in `ClimbPulseTests`.
+## Known limits
 
-## Known processor limits
-
-- Timestamps are not used. Zero timestamps still produce a BPM. Dropped samples change the estimate because the array gets shorter. [Issue 6](https://github.com/m-taleshi/ClimbPulse/issues/6).
-- A non-positive sample rate produces no BPM because the interval check fails. The filter still substitutes 1 Hz internally and does not throw.
 - There is no reference-device comparison in this repository.
+- A rate that changes during the recording, such as in the first minute after exercise, is saved as its mean over the 30 seconds.
+- The estimator looks for a regular rhythm. An irregular heartbeat can give no BPM or a Noisy one.
+- The signal is the green channel, which is very dark behind a lit fingertip. [Issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23).
 
 ## How to evaluate a future algorithm change
 
-Keep the synthetic regression suite. Add or replace cases instead of widening the one-sample tolerance to hide a regression.
+Keep the synthetic regression suite. Add or replace cases instead of widening the 1 BPM tolerance to hide a regression.
 
 When a change can affect real recordings, also report:
 

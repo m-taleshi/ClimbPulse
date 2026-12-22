@@ -40,16 +40,4 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(SignalQuality.good.rawValue, "Good")
         XCTAssertEqual(SignalQuality.noisy.rawValue, "Noisy")
     }
-
-    func testPPGSampleRetainsTimestampAndValue() {
-        let sample = PPGSample(timestamp: 1.25, value: 140)
-        XCTAssertEqual(sample.timestamp, 1.25, accuracy: 0.0001)
-        XCTAssertEqual(sample.value, 140, accuracy: 0.0001)
-
-        let data = try? JSONEncoder().encode(sample)
-        let decoded = data.flatMap { try? JSONDecoder().decode(PPGSample.self, from: $0) }
-        XCTAssertEqual(decoded?.id, sample.id)
-        XCTAssertEqual(decoded?.timestamp ?? -1, 1.25, accuracy: 0.0001)
-        XCTAssertEqual(decoded?.value ?? -1, 140, accuracy: 0.0001)
-    }
 }
