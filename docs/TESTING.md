@@ -81,4 +81,4 @@ There is no run on a push to `main` and no scheduled run. To check `main`, start
 
 `ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. It passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
 
-`build-and-test` uses the newest Xcode 26 on the `macos-26` image. If it ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.
+`build-and-test` uses the newest Xcode 26 on the `macos-26-intel` image, because the arm64 one often had no runner free. If it ends with "The job was not acquired by Runner", GitHub had no macOS runner free. Nothing in the change failed. Re-run the failed jobs.
