@@ -12,12 +12,13 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulse/Capture/PulseRecorder.swift` | Rules of a recording, without a camera: finger, pulse, 30 seconds, how it ends |
 | `ClimbPulse/Capture/RecordingSession.swift` | Connects the two for the screens |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Detrend, filter, peaks, BPM, quality. Do not retune it to make a test pass |
-| `ClimbPulse/Models/` | `Measurement` and `PPGSample` |
+| `ClimbPulse/Capture/ClimbMeter.swift` | Meters climbed, from the barometer |
+| `ClimbPulse/Models/` | `Measurement`, labels, `ActivityTest` (the order of a test), `Comparison` (which measurements belong together) |
 | `ClimbPulse/Storage/MeasurementStore.swift` | `measurements.json` in the app documents directory |
 | `ClimbPulse/API/APIClient.swift` | Builds a JSON request and does not send it |
-| `ClimbPulse/Views/` | SwiftUI screens. Record is the home tab |
+| `ClimbPulse/Views/` | SwiftUI screens. Four tabs, Measure is the first. Colors, type and motion are in `Design/` |
 | `ClimbPulseTests/` | Unit tests. Storage tests use a temporary directory |
-| `ClimbPulseUITests/` | Navigation tests. They launch with isolated storage |
+| `ClimbPulseUITests/` | UI tests with a computed pulse and isolated storage |
 | `scripts/test.sh` | Runs the tests on a Mac. `Package.swift` exists only for its `core` mode |
 | `docs/PPG_VALIDATION.md` | Estimator behaviour and its limits |
 | `docs/TESTING.md` | Tests and what CI runs |

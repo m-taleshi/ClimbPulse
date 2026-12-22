@@ -6,6 +6,10 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 
 ### Added
 
+- Before & After: a guided test for any activity. It measures, keeps the time of the activity, measures again, and shows both heart rates side by side. The barometer adds the height of a climb. Effort and a note are optional. [Issue 42](https://github.com/m-taleshi/ClimbPulse/issues/42).
+- Every measurement can have a label and a note, and any two can be compared. [Issue 22](https://github.com/m-taleshi/ClimbPulse/issues/22).
+- A Compare tab with all tests over time, the heart rate during each recording, filters in History, and a CSV export that only you start.
+- How It Works explains the method, its limits, and where the data stays.
 - Shared Xcode scheme, unit tests, and simulator UI tests.
 - GitHub Actions build and secret scan.
 - Issue forms, pull request template, and development docs.
@@ -26,6 +30,9 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 
 ### Changed
 
+- A new design around the staircase of the app icon, in light and dark, with Liquid Glass on iOS 26. Text follows the text size setting, and the start button can be reached on every screen size. [Issue 37](https://github.com/m-taleshi/ClimbPulse/issues/37).
+- The profile shows a birth month only after one was entered. [Issue 38](https://github.com/m-taleshi/ClimbPulse/issues/38).
+- The project-level deployment target is iOS 18.5, like the app. [Issue 2](https://github.com/m-taleshi/ClimbPulse/issues/2).
 - Contributions go through short-lived branches and pull requests to `main`. The `dev` branch and the Cursor-specific rule are retired; `AGENTS.md` applies to every tool. Issue forms are reduced to a bug report and an improvement form.
 - The license file is plain MIT text, so GitHub recognises it.
 - Test storage and UI-test launches can use a temporary directory. Normal launches still use the app documents directory.

@@ -1,14 +1,14 @@
 # <img src="logo.png" width="40" alt="" align="center"> ClimbPulse
 
-ClimbPulse measures heart rate from a fingertip with the iPhone's rear camera and flashlight. It is an open research app: the measurement runs entirely on the phone, the method is documented step by step, and the code is small enough to read in an afternoon.
+Take your pulse, take the stairs, take it again. ClimbPulse measures heart rate from a fingertip with the iPhone's rear camera and flashlight, before and after any activity, and shows both side by side. It is an open research app: the measurement runs entirely on the phone, the method is documented step by step, and the code is small enough to read in an afternoon.
 
 <p align="center">
-  <img src="docs/media/record.png" width="200" alt="Record screen with the Start Measurement button and the last result">
-  <img src="docs/media/recording.png" width="200" alt="Live measurement: camera preview ring at 57 bpm, 16 seconds remaining, and the pulse waveform">
-  <img src="docs/media/result.png" width="200" alt="Result screen: 57 BPM, signal quality Good, and the recorded waveform">
-  <img src="docs/media/history.png" width="200" alt="History list with two saved measurements">
+  <img src="docs/media/app-start.png" width="200" alt="Start screen: the last test as a staircase from 61 up to 128 beats per minute, with the buttons Before &amp; After and Measure Once">
+  <img src="docs/media/app-recording.png" width="200" alt="Recording: 62 BPM, the pulse line, 11 seconds left, and a heart that climbs one stair after the other">
+  <img src="docs/media/app-comparison.png" width="200" alt="Comparison: 67 beats per minute more after 1 minute 12 seconds of stairs, and the heart rate during both recordings">
+  <img src="docs/media/app-trend.png" width="200" alt="Compare tab: six tests over five weeks, each a line from Before up to After">
 </p>
-<p align="center"><sub>Screenshots from an iPhone 14 Pro: real fingertip measurements of the maintainer at rest. They show the app, not a validation result.</sub></p>
+<p align="center"><sub>Screenshots from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</sub></p>
 
 [![CI](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/ci.yml)
 [![Security](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml/badge.svg)](https://github.com/m-taleshi/ClimbPulse/actions/workflows/security.yml)
@@ -17,7 +17,7 @@ ClimbPulse measures heart rate from a fingertip with the iPhone's rear camera an
 
 <table>
 <tr>
-<td width="240"><img src="docs/media/measurement.gif" width="220" alt="A measurement from start to result on an iPhone 14 Pro"></td>
+<td width="240"><img src="docs/media/app-test.gif" width="220" alt="A whole test in the simulator: Before, the clock during the activity, After, and the result"></td>
 <td>
 
 Light from the flash passes through the fingertip. With each heartbeat the blood volume in the tissue changes, and so does the light that reaches the camera. This is photoplethysmography (PPG).
@@ -26,6 +26,8 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 2. **Clean.** The series is detrended, median-filtered, and band-passed to the heart-rate range (about 0.6 to 4 Hz).
 3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
 4. **Judge.** A signal that does not repeat like a pulse gives no heart rate. The others are labelled Good or Noisy by how regular the beats are.
+
+In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional.
 
 The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
 
@@ -41,6 +43,7 @@ ClimbPulse is research software, not a medical device. It makes no claim of clin
 
 - Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
+- There is no fitness score. The app shows what it measured and does not grade it.
 - Open method question: which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
 
 ## Run it
@@ -69,6 +72,7 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | `ClimbPulse/Capture/PulseCamera.swift` | Camera, flash, and the mean color of each frame |
 | `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, 30 seconds |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Filtering, peak detection, BPM, quality label |
+| `ClimbPulse/Models/ActivityTest.swift` | The order of a test: Before, activity, After |
 | `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
 | `ClimbPulse/Views/` | The SwiftUI screens |
 | `ClimbPulseTests/`, `ClimbPulseUITests/` | Unit tests with synthetic pulses, and UI tests |

@@ -15,6 +15,7 @@ struct BeatingHeart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
+        let isStill = reduceMotion
         Group {
             if let camera {
                 CameraPreviewView(session: camera)
@@ -30,8 +31,8 @@ struct BeatingHeart: View {
         }
         .keyframeAnimator(initialValue: 1.0, trigger: beats) { content, strength in
             content
-                .scaleEffect(reduceMotion ? 1 : strength)
-                .opacity(reduceMotion ? 2 - strength : 1)
+                .scaleEffect(isStill ? 1 : strength)
+                .opacity(isStill ? 2 - strength : 1)
         } keyframes: { _ in
             // The two quick thrusts of a heartbeat.
             CubicKeyframe(1.17, duration: 0.09)
