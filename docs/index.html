@@ -57,6 +57,8 @@
     .hero-text > .small { font-size: .95rem; margin-top: 18px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
     .button { display: inline-flex; align-items: center; min-height: 52px; padding: 12px 26px; border-radius: 26px; font-weight: 700; text-decoration: none; border: 2px solid var(--cream); transition: transform .18s ease-out; }
+    .button.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .button.line { border-color: var(--ink); }
     .button:active { transform: scale(.97); }
     .button.full { background: var(--cream); color: var(--navy); }
     .button:hover { text-decoration: underline; text-decoration-color: var(--heart); }
@@ -218,7 +220,9 @@ open ClimbPulse.xcodeproj</code></pre>
 
     <section class="wrap" aria-labelledby="join-title">
       <h2 id="join-title">Take the next step with us</h2>
-      <p class="intro">Fork the repository, work on a branch, and open a pull request. The <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md">contribution guide</a> has the details, and the <a href="https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue">good first issues</a> are a place to start. Please do not upload recordings of people.</p>
+      <p class="intro">ClimbPulse is open to collaboration: a study, a comparison with a reference device, a test on your iPhone, or work on the code. Write a few lines about what you have in mind.</p>
+      <div class="actions"><a class="button dark" href="mailto:mansour.taleshi@gmail.com?subject=ClimbPulse">Write an email</a><a class="button line" href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md">How we work together</a></div>
+      <p class="note">If you use ClimbPulse or its code in your work, please <a href="https://github.com/m-taleshi/ClimbPulse#cite">cite it</a>.</p>
     </section>
   </main>
   <footer>

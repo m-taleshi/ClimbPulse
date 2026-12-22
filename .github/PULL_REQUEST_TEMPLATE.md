@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] My row is in `AUTHORS.md`
+- [ ] This change was agreed on with the maintainer (see `CONTRIBUTING.md`)
 - [ ] App changes: `scripts/test.sh` passes on my Mac
 - [ ] No recordings, measurement exports, participant data, or credentials
 - [ ] Measurement changes include the synthetic test results

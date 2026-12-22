@@ -79,11 +79,15 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | `scripts/test.sh` | Runs the tests on your Mac |
 | `docs/` | Method, testing, device checklist, development, releases |
 
-## Contribute
+## Collaborate
 
-Anyone can contribute, without asking first. Fork the repository, make a change on a branch, and open a pull request to `main`. Merged work is credited in [AUTHORS.md](AUTHORS.md). [CONTRIBUTING.md](CONTRIBUTING.md) has the details, and issues labelled [good first issue](https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue) are a place to start. Results from your own iPhone are welcome on [#4](https://github.com/m-taleshi/ClimbPulse/issues/4).
+ClimbPulse is open to collaboration: research with the app, a comparison with a reference device, a test on another iPhone, or work on the code. Write to Mansour Taleshi at [mansour.taleshi@gmail.com](mailto:mansour.taleshi@gmail.com) and say what you have in mind. [CONTRIBUTING.md](CONTRIBUTING.md) explains how it goes on from there.
 
-If you work with a coding tool, point it at [AGENTS.md](AGENTS.md).
+Bug reports and ideas are welcome as [issues](https://github.com/m-taleshi/ClimbPulse/issues).
+
+## Cite
+
+If you use ClimbPulse or its code in your work, please cite it. GitHub shows the reference under "Cite this repository", from [CITATION.cff](CITATION.cff).
 
 ## License
 
