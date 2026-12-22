@@ -11,6 +11,7 @@ struct MeasurementDetailView: View {
     
     @Environment(MeasurementStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var note = ""
     @State private var isComparing = false
     @State private var confirmsDelete = false
@@ -61,6 +62,10 @@ struct MeasurementDetailView: View {
         .onDisappear(perform: saveNote)
         .onChange(of: isWritingNote) { _, isWriting in
             if !isWriting { saveNote() }
+        }
+        // iOS can close an app in the background at any time.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { saveNote() }
         }
     }
     

@@ -36,6 +36,10 @@ struct HistoryView: View {
                 if !store.measurements.isEmpty { menu }
             }
             .sheet(isPresented: $isChoosing) { MeasurementPickerView() }
+            // Also when the list itself is gone, or the filter would hide the next measurement.
+            .onChange(of: shown.isEmpty) { _, isEmpty in
+                if isEmpty { filter = nil }
+            }
             .alert("Could Not Delete", isPresented: .isSet($deleteError)) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -71,8 +75,7 @@ struct HistoryView: View {
     }
     
     private var list: some View {
-        let shown = store.measurements.filter { filter == nil || $0.label == filter }
-        return List {
+        List {
             Section {
                 loadProblem
                 filters
@@ -109,9 +112,6 @@ struct HistoryView: View {
         .scrollContentBackground(.hidden)
         .readableRows()
         .animation(.settle, value: filter)
-        .onChange(of: shown.isEmpty) { _, isEmpty in
-            if isEmpty { filter = nil }
-        }
     }
     
     @ViewBuilder
@@ -143,6 +143,10 @@ struct HistoryView: View {
     }
     
     // MARK: - Data
+    
+    private var shown: [Measurement] {
+        store.measurements.filter { filter == nil || $0.label == filter }
+    }
     
     private func change(_ write: () throws -> Void) {
         do { try write() } catch { deleteError = error.localizedDescription }

@@ -5,9 +5,10 @@
 
 import SwiftUI
 
-/// The Before is saved. The next tap starts the clock.
+/// The Before is done. The next tap starts the clock.
 struct ReadyView: View {
     let before: Measurement?
+    let isSaved: Bool
     let onStart: () -> Void
     let onMeasureAgain: () -> Void
     let onClose: () -> Void
@@ -17,9 +18,8 @@ struct ReadyView: View {
             VStack(alignment: .leading, spacing: 32) {
                 if let before {
                     VStack(alignment: .leading, spacing: 2) {
-                        Label("Before is saved", systemImage: "checkmark.circle.fill")
+                        SavedLabel(isSaved: isSaved, saved: "Before is saved", notSaved: "Before is not saved yet")
                             .font(.headline)
-                            .foregroundStyle(Color.inkSoft)
                         HeartRateText(bpm: before.bpm)
                         if before.quality == .noisy {
                             QualityLabel(quality: .noisy)
@@ -48,5 +48,17 @@ struct ReadyView: View {
                 ActionButton(title: "Measure Before Again", isProminent: false, action: onMeasureAgain)
             }
         }
+    }
+}
+
+/// Says whether the measurements of a test are in the file. They are not when the phone is full.
+struct SavedLabel: View {
+    let isSaved: Bool
+    let saved: String
+    let notSaved: String
+    
+    var body: some View {
+        Label(isSaved ? saved : notSaved, systemImage: isSaved ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+            .foregroundStyle(isSaved ? Color.inkSoft : Color.ink)
     }
 }

@@ -75,6 +75,17 @@ final class MeasurementStore {
         try write([measurement] + measurements)
     }
     
+    /// Save several measurements in one step. Those that are already stored are updated.
+    /// - Parameter replaced: Measurements to delete in the same step.
+    func save(_ list: [Measurement], replacing replaced: [UUID] = []) throws {
+        let stored = Set(measurements.map(\.id))
+        let kept = measurements
+            .filter { !replaced.contains($0.id) }
+            .map { old in list.first { $0.id == old.id } ?? old }
+        let updated = list.filter { !stored.contains($0.id) }.sorted { $0.timestamp > $1.timestamp } + kept
+        if updated != measurements { try write(updated) }
+    }
+    
     /// Save changes to a stored measurement, such as another label.
     func update(_ measurement: Measurement) throws {
         try write(measurements.map { $0.id == measurement.id ? measurement : $0 })

@@ -47,6 +47,36 @@ final class ActivityTestUITests: UITestCase {
         XCTAssertEqual(element("Heart rate").value as? String, "121 beats per minute", "The second recording")
     }
 
+    func testTheBeforeStaysWhenMeasuringItAgainIsCancelled() {
+        launch(pulse: "62,134-112", speed: 6)
+        measureBefore()
+        tap(app.buttons["Measure Before Again"])
+        tap(app.buttons["Cancel"])
+        expect(app.staticTexts["Before is saved"])
+        app.buttons["Close"].tap()
+        openTab("History")
+        expect(element(containing: "Before exercise"))
+    }
+
+    /// A full phone, for example. The page must not say that the test is saved, and nothing is lost.
+    func testATestThatCannotBeSavedAtFirst() throws {
+        launch(pulse: "62,134-112")
+        measureBefore()
+        try setStorage(writable: false)
+        addTeardownBlock { @MainActor in try? self.setStorage(writable: true) }
+        tap(app.buttons["Start"])
+        tap(button(beginningWith: "I’m Done"))
+        tap(app.alerts["Could Not Save"].buttons["Try Again"])
+        tap(app.alerts["Could Not Save"].buttons["Continue Without Saving"])
+        expect(app.staticTexts["This test is not saved yet"])
+
+        app.buttons["Finish"].tap()
+        expect(app.alerts["Could Not Save"], "It tries again before it closes")
+        try setStorage(writable: true)
+        app.alerts["Could Not Save"].buttons["Try Again"].tap()
+        expect(app.staticTexts["Your heart rate rose by 59 BPM."])
+    }
+
     /// Two single measurements belong together by their labels, with the time between them.
     func testSeparateMeasurementsBecomeATest() {
         launch(pulse: "62,134-112")

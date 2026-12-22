@@ -20,7 +20,12 @@ struct TestFlowView: View {
     
     private struct FailedSave {
         let message: String
-        let retry: () throws -> Void
+        /// What comes after the save, such as closing the test.
+        let next: () -> Void
+    }
+    
+    private var isSaved: Bool {
+        test.measurements.allSatisfy { measurement in store.measurements.contains { $0.id == measurement.id } }
     }
     
     init(goingOnWith before: Measurement? = nil, onClose: @escaping () -> Void) {
@@ -40,8 +45,9 @@ struct TestFlowView: View {
         // The person holds the phone by the camera, so tell the hand that a measurement is done.
         .sensoryFeedback(.success, trigger: [test.before?.id, test.after?.id])
         .alert("Could Not Save", isPresented: .isSet($failedSave), presenting: failedSave) { failed in
-            Button("Try Again") { save(failed.retry) }
-            Button("Continue Without Saving", role: .cancel) {}
+            // After this alert has closed. Otherwise closing it would also clear the next failure.
+            Button("Try Again") { Task { save(then: failed.next) } }
+            Button("Continue Without Saving", role: .cancel, action: failed.next)
         } message: { failed in
             Text(failed.message)
         }
@@ -56,13 +62,15 @@ struct TestFlowView: View {
             RecordingView(title: stage.label.shortName, onFinish: record, onCancel: { go { $0.goBack() } })
                 .id(stage)
         case .ready:
-            ReadyView(before: test.before, onStart: start, onMeasureAgain: measureBeforeAgain, onClose: onClose)
+            ReadyView(before: test.before, isSaved: isSaved, onStart: start, onMeasureAgain: measureBeforeAgain, onClose: onClose)
                 .onAppear(perform: meter.prepare)
         case .active(let start):
             ActiveView(start: start, height: meter.height, onEnd: end, onCancel: { go { $0.goBack() } })
         case .result:
             if let comparison = test.comparison {
-                TestResultView(comparison: comparison, onEdit: edit, onClose: onClose)
+                TestResultView(
+                    comparison: comparison, isSaved: isSaved, onEdit: edit, onFinish: { save(then: onClose) }
+                )
             }
         }
     }
@@ -83,28 +91,27 @@ struct TestFlowView: View {
     }
     
     private func record(_ measurement: Measurement) {
-        var labelled = measurement
-        go { labelled = $0.record(measurement, height: meter.height) }
+        go { _ = $0.record(measurement, height: meter.height) }
         if test.step == .result { meter.stop() }
-        save { [labelled] in try store.save(labelled) }
+        save()
     }
     
     private func measureBeforeAgain() {
-        var replaced: Measurement?
-        go { replaced = $0.measureBeforeAgain() }
-        if let replaced { save { try store.delete(replaced) } }
+        go { $0.measureBeforeAgain() }
     }
     
     private func edit(_ change: (inout Measurement) -> Void) {
-        if let after = test.editAfter(change) { save { try store.update(after) } }
+        if test.editAfter(change) != nil { save() }
     }
     
-    /// Tells the person when it fails. The test goes on either way.
-    private func save(_ write: @escaping () throws -> Void) {
+    /// Saves everything measured so far, also what could not be saved earlier. Tells the person
+    /// when it fails. The test goes on either way.
+    private func save(then next: @escaping () -> Void = {}) {
         do {
-            try write()
+            try store.save(test.measurements, replacing: test.replaced)
+            next()
         } catch {
-            failedSave = FailedSave(message: error.localizedDescription, retry: write)
+            failedSave = FailedSave(message: error.localizedDescription, next: next)
         }
     }
 }

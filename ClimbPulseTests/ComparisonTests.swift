@@ -37,6 +37,12 @@ final class ComparisonTests: XCTestCase {
         )
     }
 
+    func testAGuidedTestCanTakeAnyTime() {
+        let hike = Activity(start: Sample.sampleDay, duration: 7 * 3600)
+        let tests = Comparison.tests(in: [.sample(62, .before), .sample(118, .after, minute: 7 * 60 + 1, activity: hike)])
+        XCTAssertEqual(tests.map(\.change), [56])
+    }
+
     func testAnUnfinishedTestCanGoOn() {
         let before = Sample.sample(62, .before)
         let running = RunningActivity(before: before.id, start: Sample.sampleDay)
@@ -46,7 +52,8 @@ final class ComparisonTests: XCTestCase {
         XCTAssertEqual(unfinished([.sample(60, .resting, minute: 1), before], after: 59), before)
         XCTAssertNil(unfinished([before], after: 61), "The Before is too old for an activity that has not begun")
         XCTAssertEqual(unfinished([before], after: 300, running: running), before)
-        XCTAssertNil(unfinished([before], after: 361, running: running))
+        XCTAssertEqual(unfinished([before], after: 7 * 60, running: running), before, "A long hike")
+        XCTAssertNil(unfinished([before], after: 25 * 60, running: running), "A forgotten clock")
         XCTAssertNil(unfinished([.sample(128, .after, minute: 3), before], after: 5, running: running))
     }
 

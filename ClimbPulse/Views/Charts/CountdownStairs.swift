@@ -71,6 +71,8 @@ nonisolated struct CountdownPath: Shape {
     
     /// Where the heart stands at a time, and which share of the line is behind it.
     func place(at progress: Double, in rect: CGRect, heartSize: CGFloat) -> (point: CGPoint, share: CGFloat) {
+        // A first layout can come without any room.
+        guard rect.width > 0 else { return (rect.origin, 0) }
         let progress = min(max(progress, 0), 1)
         let x = heartSize / 2 + progress * (rect.width - heartSize)
         let step = min(Int(x / rect.width * CGFloat(Self.steps)), Self.steps - 1)

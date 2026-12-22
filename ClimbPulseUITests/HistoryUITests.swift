@@ -49,6 +49,25 @@ final class HistoryUITests: UITestCase {
         expect(app.staticTexts["No Measurements Yet"])
     }
 
+    func testAFilterDoesNotHideWhatComesAfterClearAll() {
+        app.launchArguments = [
+            "-ClimbPulseSampleHistory", "-ClimbPulseSyntheticPulse", "62", "-ClimbPulseSyntheticSpeed", "12"
+        ]
+        app.launch()
+        openTab("History")
+        tap(app.buttons["After exercise"])
+        tap(app.buttons["More"])
+        tap(app.buttons["Clear All"])
+        tap(app.buttons["Delete All"])
+        expect(app.staticTexts["No Measurements Yet"])
+
+        openTab("Measure")
+        tap(app.buttons["Measure Once"])
+        tap(app.buttons["Save Result"])
+        openTab("History")
+        expect(element(containing: "No label"))
+    }
+
     func testCompareAnyTwoMeasurements() {
         launch("-ClimbPulseSampleHistory")
         openTab("Compare")

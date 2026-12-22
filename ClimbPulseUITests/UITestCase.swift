@@ -27,6 +27,19 @@ class UITestCase: XCTestCase {
         launch("-ClimbPulseSyntheticPulse", pulse, "-ClimbPulseSyntheticSpeed", "\(speed)")
     }
 
+    /// Makes saving fail, or work again. Simulator apps are folders next to each other, so the test
+    /// can reach the temporary directory of the app.
+    func setStorage(writable: Bool) throws {
+        let containers = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
+        let folders = try FileManager.default.contentsOfDirectory(at: containers, includingPropertiesForKeys: nil)
+            .map { $0.appendingPathComponent("tmp/ClimbPulseUITests") }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        XCTAssertFalse(folders.isEmpty, "The app has no temporary storage")
+        for folder in folders {
+            try FileManager.default.setAttributes([.posixPermissions: writable ? 0o755 : 0o555], ofItemAtPath: folder.path)
+        }
+    }
+
     func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) is not there", file: file, line: line)
         element.tap()

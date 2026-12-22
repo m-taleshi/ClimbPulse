@@ -37,8 +37,11 @@ struct Comparison: Hashable, Identifiable {
     
     // MARK: - Tests
     
-    /// Seconds. An After belongs to a Before that is not older than this.
+    /// Seconds. An After belongs to a Before that is not older than this. In a guided test they
+    /// belong together after any time.
     static let longestTest: TimeInterval = 6 * 3600
+    /// Seconds. A clock that runs for longer was forgotten.
+    static let longestActivity: TimeInterval = 24 * 3600
     /// Seconds. An older Before says little about an activity that has not begun yet.
     static let longestWait: TimeInterval = 3600
     
@@ -50,7 +53,8 @@ struct Comparison: Hashable, Identifiable {
             if measurement.label == .before {
                 before = measurement
             } else if measurement.label == .after {
-                if let before, measurement.timestamp.timeIntervalSince(before.timestamp) <= longestTest {
+                if let before, measurement.activity != nil
+                    || measurement.timestamp.timeIntervalSince(before.timestamp) <= longestTest {
                     tests.append(Comparison(before, measurement))
                 }
                 before = nil
@@ -61,12 +65,15 @@ struct Comparison: Hashable, Identifiable {
     
     /// The latest Before, when it still waits for its After.
     static func openBefore(in measurements: [Measurement], now: Date = .now) -> Measurement? {
+        waitingBefore(in: measurements).flatMap { now.timeIntervalSince($0.timestamp) <= longestTest ? $0 : nil }
+    }
+    
+    /// The latest Before without an After, however old it is.
+    private static func waitingBefore(in measurements: [Measurement]) -> Measurement? {
         let newest = measurements
             .filter { $0.label == .before || $0.label == .after }
             .max { $0.timestamp < $1.timestamp }
-        guard let newest, newest.label == .before,
-              now.timeIntervalSince(newest.timestamp) <= longestTest else { return nil }
-        return newest
+        return newest?.label == .before ? newest : nil
     }
     
     /// The Before of a test to go on with: its activity is running, or it is recent.
@@ -75,8 +82,10 @@ struct Comparison: Hashable, Identifiable {
         running: RunningActivity?,
         now: Date = .now
     ) -> Measurement? {
-        guard let before = openBefore(in: measurements, now: now) else { return nil }
-        let isRecent = now.timeIntervalSince(before.timestamp) <= longestWait
-        return isRecent || running?.before == before.id ? before : nil
+        guard let before = waitingBefore(in: measurements) else { return nil }
+        if let running, running.before == before.id, now.timeIntervalSince(running.start) <= longestActivity {
+            return before
+        }
+        return now.timeIntervalSince(before.timestamp) <= longestWait ? before : nil
     }
 }

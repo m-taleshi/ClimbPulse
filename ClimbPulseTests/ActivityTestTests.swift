@@ -28,12 +28,13 @@ final class ActivityTestTests: XCTestCase {
 
         test.endActivity(at: start.addingTimeInterval(75), bodyMass: 70)
         XCTAssertEqual(test.step, .measuring(.after))
-        XCTAssertNil(test.running)
+        XCTAssertEqual(test.running?.start, start, "The app can still be closed before the After is there")
 
         let after = test.record(.sample(128, minute: 3), height: 14.34)
         XCTAssertEqual(after.label, .after)
         XCTAssertEqual(after.activity, Activity(start: start, duration: 75, height: 14.3, bodyMass: 70))
         XCTAssertEqual(test.step, .result)
+        XCTAssertNil(test.running)
         XCTAssertEqual(test.comparison?.measurements.map(\.bpm), [62, 128])
     }
 
@@ -82,10 +83,17 @@ final class ActivityTestTests: XCTestCase {
         var test = ActivityTest()
         test.begin()
         let first = test.record(.sample(75), height: nil)
-        XCTAssertEqual(test.measureBeforeAgain()?.id, first.id)
+        test.measureBeforeAgain()
         XCTAssertEqual(test.step, .measuring(.before))
+        test.goBack()
+        XCTAssertEqual(test.step, .ready)
+        XCTAssertEqual(test.before, first, "Cancelled, so the first one still counts")
+        XCTAssertEqual(test.replaced, [])
+
+        test.measureBeforeAgain()
         _ = test.record(.sample(62), height: nil)
         XCTAssertEqual(test.before?.bpm, 62)
+        XCTAssertEqual(test.replaced, [first.id])
     }
 
     func testCancellingGoesOneStepBackAndKeepsTheClockRunning() {
@@ -109,7 +117,7 @@ final class ActivityTestTests: XCTestCase {
         var test = ActivityTest()
         test.startActivity(at: start)
         test.endActivity(at: start, bodyMass: nil)
-        XCTAssertNil(test.measureBeforeAgain())
+        test.measureBeforeAgain()
         XCTAssertNil(test.editAfter { $0.note = "No After yet" })
         XCTAssertEqual(test.step, .overview)
     }

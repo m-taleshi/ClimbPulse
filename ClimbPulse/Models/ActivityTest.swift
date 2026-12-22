@@ -39,6 +39,8 @@ struct ActivityTest {
     private(set) var step = Step.overview
     private(set) var before: Measurement?
     private(set) var after: Measurement?
+    /// Earlier Befores of this test, which a new one took the place of.
+    private(set) var replaced: [UUID] = []
     private var activity: Activity?
     
     /// - Parameters:
@@ -56,10 +58,17 @@ struct ActivityTest {
         return Comparison(before, after)
     }
     
-    /// To save while the activity goes on.
+    /// Everything measured so far.
+    var measurements: [Measurement] { [before, after].compactMap { $0 } }
+    
+    /// To save until the After is there. If the app is closed before that, the clock goes on.
     var running: RunningActivity? {
-        guard case .active(let start) = step, let before else { return nil }
-        return RunningActivity(before: before.id, start: start)
+        guard let before else { return nil }
+        switch step {
+        case .active(let start): return RunningActivity(before: before.id, start: start)
+        case .measuring(.after): return activity.map { RunningActivity(before: before.id, start: $0.start) }
+        case .overview, .measuring(.before), .ready, .result: return nil
+        }
     }
     
     mutating func begin() {
@@ -88,6 +97,7 @@ struct ActivityTest {
         measurement.label = stage.label
         switch stage {
         case .before:
+            if let before { replaced.append(before.id) }
             before = measurement
             step = .ready
         case .after:
@@ -111,19 +121,16 @@ struct ActivityTest {
         return edited
     }
     
-    /// Takes the Before again.
-    /// - Returns: The measurement to delete.
-    mutating func measureBeforeAgain() -> Measurement? {
-        guard step == .ready else { return nil }
-        defer { before = nil }
+    /// Takes the Before again. The earlier one stays until the new one is there.
+    mutating func measureBeforeAgain() {
+        guard step == .ready else { return }
         step = .measuring(.before)
-        return before
     }
     
     /// One step back, when a recording or the activity is cancelled. Everything saved stays.
     mutating func goBack() {
         switch step {
-        case .measuring(.before): step = .overview
+        case .measuring(.before): step = before == nil ? .overview : .ready
         case .active: step = .ready
         case .measuring(.after): step = activity.map { .active(since: $0.start) } ?? .ready
         case .overview, .ready, .result: break

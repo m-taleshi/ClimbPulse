@@ -26,6 +26,10 @@ struct RecordingView: View {
         }
     }
     
+    private var hasFailed: Bool {
+        if case .failed = recording.phase { true } else { false }
+    }
+    
     var body: some View {
         Group {
             if case .failed(let problem) = recording.phase {
@@ -38,7 +42,7 @@ struct RecordingView: View {
         .background(Color.paper.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
-        .keepsScreenAwake()
+        .keepsScreenAwake(!hasFailed)
         .onAppear(perform: recording.start)
         .onDisappear(perform: recording.cancel)
         .onChange(of: recording.phase) { _, phase in
@@ -184,9 +188,9 @@ struct RecordingView: View {
         case .findingPulse:
             ("Finding Your Pulse…", "Press lightly and hold still.")
         case .measuring, .finished, .failed:
-            ("Hold Still", recording.quality == .noisy
-                ? "The signal is noisy. Press more lightly."
-                : "Hold still. The signal looks good.")
+            ("Hold Still", recording.quality == .good
+                ? "Hold still. The signal looks good."
+                : "The signal is noisy. Press more lightly.")
         }
     }
 }
