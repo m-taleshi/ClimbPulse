@@ -57,7 +57,7 @@ jobs:
     name: build-and-test
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel # The arm64 image often had no free runner in December 2026.
     timeout-minutes: 15
     steps:
       - name: Check out repository
