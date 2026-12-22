@@ -26,32 +26,16 @@ struct TestTrendChart: View {
     var body: some View {
         Chart {
             ForEach(numbered, id: \.test.id) { number, test in
-                let isFaded = selection != nil && selection?.id != test.id
-                RuleMark(
-                    x: .value("Test", Double(number)),
-                    yStart: .value("Before", test.first.bpm),
-                    yEnd: .value("After", test.second.bpm)
-                )
-                .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
-                .foregroundStyle(Color.hairline)
-                
-                ForEach(test.measurements) { measurement in
-                    PointMark(x: .value("Test", Double(number)), y: .value("Heart rate", measurement.bpm))
-                        .symbol((measurement.label ?? .resting).chartShape)
-                        .symbolSize(130)
-                        .foregroundStyle(measurement.color)
-                        .opacity(isFaded ? 0.35 : 1)
-                        .accessibilityLabel("\(measurement.label?.shortName ?? ""), \(measurement.timestamp.formatted(date: .abbreviated, time: .omitted))")
-                        .accessibilityValue("\(measurement.bpm) beats per minute")
-                }
+                line(of: test, at: Double(number))
+                points(of: test, at: Double(number))
             }
         }
         .chartYScale(domain: range)
-        .chartXScale(domain: 0.5...Double(max(tests.count, 3)) + 0.5)
+        .chartXScale(domain: 0.5...lastPlace)
         .chartXSelection(value: $selectedNumber)
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: min(visibleTests, max(tests.count, 3)))
-        .chartScrollPosition(initialX: Double(max(0, tests.count - visibleTests)) + 0.5)
+        .chartScrollPosition(initialX: firstVisiblePlace)
         .chartXAxis {
             AxisMarks(values: numbered.map { Double($0.number) }) { value in
                 AxisValueLabel(anchor: .top) {
@@ -79,9 +63,45 @@ struct TestTrendChart: View {
         .sensoryFeedback(.selection, trigger: selection?.id)
     }
     
+    // In small pieces. As one expression, the chart takes the compiler of Xcode 26 too long.
+    
+    private func line(of test: Comparison, at place: Double) -> some ChartContent {
+        RuleMark(
+            x: .value("Test", place),
+            yStart: .value("Before", test.first.bpm),
+            yEnd: .value("After", test.second.bpm)
+        )
+        .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
+        .foregroundStyle(Color.hairline)
+    }
+    
+    private func points(of test: Comparison, at place: Double) -> some ChartContent {
+        let opacity: Double = selection == nil || selection?.id == test.id ? 1 : 0.35
+        return ForEach(test.measurements) { measurement in
+            point(of: measurement, at: place).opacity(opacity)
+        }
+    }
+    
+    private func point(of measurement: Measurement, at place: Double) -> some ChartContent {
+        let name: String = measurement.label?.shortName ?? ""
+        let day: String = measurement.timestamp.formatted(date: .abbreviated, time: .omitted)
+        let label: RecordingLabel = measurement.label ?? .resting
+        return PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpm))
+            .symbol(label.chartShape)
+            .symbolSize(130)
+            .foregroundStyle(measurement.color)
+            .accessibilityLabel("\(name), \(day)")
+            .accessibilityValue("\(measurement.bpm) beats per minute")
+    }
+    
+    private var lastPlace: Double { Double(max(tests.count, 3)) + 0.5 }
+    private var firstVisiblePlace: Double { Double(max(0, tests.count - visibleTests)) + 0.5 }
+    
     private var range: ClosedRange<Int> {
-        let rates = tests.flatMap(\.measurements).map(\.bpm)
-        return (((rates.min() ?? 60) - 10) / 10 * 10)...(((rates.max() ?? 140) + 15) / 10 * 10)
+        let rates: [Int] = tests.flatMap(\.measurements).map(\.bpm)
+        let lowest: Int = (rates.min() ?? 60) - 10
+        let highest: Int = (rates.max() ?? 140) + 15
+        return (lowest / 10 * 10)...(highest / 10 * 10)
     }
 }
 
