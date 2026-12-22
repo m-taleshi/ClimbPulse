@@ -12,7 +12,6 @@ struct RecordingView: View {
     @ObservedObject var cameraManager: CameraManager
     let onComplete: (Measurement?) -> Void
     
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     
     // Theme colors
@@ -168,7 +167,6 @@ struct RecordingView: View {
     private func cancelRecording() {
         // Stop and discard this attempt
         cameraManager.cancelRecording()
-        dismiss()
         onComplete(nil)
     }
 }

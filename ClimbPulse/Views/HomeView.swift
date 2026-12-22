@@ -12,9 +12,7 @@ struct HomeView: View {
     @EnvironmentObject var measurementStore: MeasurementStore
     @Environment(\.colorScheme) private var colorScheme
     
-    @State private var showRecording = false
-    @State private var showResults = false
-    @State private var completedMeasurement: Measurement?
+    @State private var isMeasuring = false
     
     // JYU-inspired palette
     private let primaryBlue = Color(red: 0.0, green: 0.34, blue: 0.65)      // #0056A5
@@ -138,20 +136,14 @@ struct HomeView: View {
                     }
                 }
             }
-            .fullScreenCover(isPresented: $showRecording) {
-                RecordingView(cameraManager: cameraManager) { measurement in
-                    completedMeasurement = measurement
-                    showRecording = false
-                    if measurement != nil {
-                        showResults = true
-                    }
+            .fullScreenCover(isPresented: $isMeasuring) {
+                MeasurementFlowView(cameraManager: cameraManager, result: fixtureResult) {
+                    isMeasuring = false
                 }
             }
-            .sheet(isPresented: $showResults) {
-                if let measurement = completedMeasurement {
-                    ResultsView(measurement: measurement) {
-                        showResults = false
-                    }
+            .onAppear {
+                if fixtureResult != nil {
+                    isMeasuring = true
                 }
             }
             .task {
@@ -167,6 +159,15 @@ struct HomeView: View {
         }
     }
     
+    /// A synthetic result to open with. Always nil outside UI tests.
+    private var fixtureResult: Measurement? {
+        #if DEBUG
+        return UITestFixtures.launchResult
+        #else
+        return nil
+        #endif
+    }
+    
     private func startMeasurement() {
         guard cameraManager.isAuthorized else {
             Task {
@@ -174,7 +175,7 @@ struct HomeView: View {
             }
             return
         }
-        showRecording = true
+        isMeasuring = true
     }
 }
 

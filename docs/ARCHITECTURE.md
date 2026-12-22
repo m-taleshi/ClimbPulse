@@ -14,7 +14,7 @@ ClimbPulse/
 └── ClimbPulseApp.swift
 ```
 
-`ContentView` is a three-tab `TabView`: History, Record, and Profile. Record starts on `HomeView`. A 30-second recording is presented by `RecordingView`. The result is `ResultsView`.
+`ContentView` is a three-tab `TabView`: History, Record, and Profile. Record starts on `HomeView`. Start Measurement opens `MeasurementFlowView` full screen: `RecordingView` for the 30-second recording, then `ResultsView`. Saving or discarding the result closes it.
 
 ## Capture
 
@@ -46,4 +46,4 @@ Tests and UI-test launch arguments can pass or select another directory. A norma
 
 `ClimbPulseTests` holds the unit tests. They run inside the app on a simulator, or directly on a Mac through `Package.swift`. `ClimbPulseUITests` launches the app. The shared scheme includes both.
 
-`-ClimbPulseUITestIsolatedStorage` points the store at a temporary directory. `-ClimbPulseShowFixtureResults` shows `ResultsView` for a synthetic 72 BPM measurement. Neither argument is set by a normal launch.
+`-ClimbPulseUITestIsolatedStorage` points the store at a temporary directory that is emptied at every launch. `-ClimbPulseShowFixtureResults` does the same and opens the app on the result of a synthetic 72 BPM measurement. Neither argument is set by a normal launch.

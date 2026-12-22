@@ -9,11 +9,11 @@ import SwiftUI
 
 struct ResultsView: View {
     let measurement: Measurement
-    let onDismiss: () -> Void
+    let onClose: () -> Void
     
     @EnvironmentObject var measurementStore: MeasurementStore
-    @State private var isSaved = false
     @State private var showShareSheet = false
+    @State private var confirmsDiscard = false
     @Environment(\.colorScheme) private var colorScheme
     
     // JYU-inspired palette
@@ -145,45 +145,34 @@ struct ResultsView: View {
                         )
                         .shadow(color: Color.black.opacity(0.25), radius: 10, y: 6)
                         .padding(.horizontal, 20)
-                        
-                        // Action buttons
-                        VStack(spacing: 12) {
-                            Button(action: saveAndDismiss) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: isSaved ? "checkmark" : "square.and.arrow.down")
-                                    Text(isSaved ? "Saved" : "Save Result")
-                                }
-                                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
-                            .background(isSaved ? Color.green : accentOrange)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                            }
-                            .disabled(isSaved)
-                            
-                            Button(action: onDismiss) {
-                                Text("Done")
-                                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                    .foregroundColor(primaryText)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 16)
-                                    .background(primaryText.opacity(colorScheme == .dark ? 0.12 : 0.1))
-                                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 30)
+                        .padding(.bottom, 20)
                     }
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                saveButton
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Discard") { confirmsDiscard = true }
+                        .foregroundColor(primaryText)
+                        .confirmationDialog(
+                            "Discard this measurement?",
+                            isPresented: $confirmsDiscard,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Discard Measurement", role: .destructive, action: onClose)
+                        } message: {
+                            Text("It has not been saved.")
+                        }
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showShareSheet = true }) {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundColor(primaryText)
                     }
+                    .accessibilityLabel("Share")
                 }
             }
         }
@@ -192,11 +181,25 @@ struct ResultsView: View {
         }
     }
     
-    private func saveAndDismiss() {
-        measurementStore.save(measurement)
-        withAnimation {
-            isSaved = true
+    /// Stays on screen while the page scrolls.
+    private var saveButton: some View {
+        Button(action: save) {
+            Label("Save Result", systemImage: "square.and.arrow.down")
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(accentOrange)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.bar)
+    }
+    
+    private func save() {
+        measurementStore.save(measurement)
+        onClose()
     }
     
     private func createShareText() -> String {
@@ -286,7 +289,7 @@ struct ShareSheet: UIViewControllerRepresentable {
         }
     )
     
-    return ResultsView(measurement: sampleMeasurement, onDismiss: {})
+    return ResultsView(measurement: sampleMeasurement, onClose: {})
         .environmentObject(MeasurementStore())
 }
 

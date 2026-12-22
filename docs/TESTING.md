@@ -42,7 +42,7 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 - History empty state and the Profile form.
 - The same record screen with the dark-appearance launch argument.
 - The in-app camera alert on the launch after the system permission is denied.
-- A results screen opened with `-ClimbPulseShowFixtureResults` and a synthetic 72 BPM value.
+- The result of a synthetic 72 BPM measurement, opened with `-ClimbPulseShowFixtureResults`: Save Result is visible without scrolling, saves, and closes the screen. Discard asks first and saves nothing.
 
 UI tests pass `-ClimbPulseUITestIsolatedStorage`, so they do not read or write an existing measurement file.
 
