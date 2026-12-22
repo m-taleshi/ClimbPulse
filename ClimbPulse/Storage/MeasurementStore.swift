@@ -13,9 +13,15 @@ import Combine
 @MainActor
 class MeasurementStore: ObservableObject {
     
-    @Published var measurements: [Measurement] = []
+    /// Newest first. Changes only after the file has been written.
+    @Published private(set) var measurements: [Measurement] = []
+    /// Set when the saved file, or a part of it, could not be read at launch.
+    @Published private(set) var loadProblem: String?
     
     private let fileName = "measurements.json"
+    private let unreadableCopyPrefix = "measurements-unreadable-"
+    /// The file on disk holds entries that are missing from `measurements`.
+    private var fileHasUnreadableEntries = false
     /// When set, measurements are read and written in this directory instead of the app documents directory.
     private let storageDirectory: URL?
     
@@ -60,27 +66,24 @@ class MeasurementStore: ObservableObject {
     // MARK: - Public Methods
     
     /// Save a new measurement.
-    func save(_ measurement: Measurement) {
-        measurements.insert(measurement, at: 0)  // Most recent first
-        persistMeasurements()
+    func save(_ measurement: Measurement) throws {
+        try write([measurement] + measurements)
     }
     
     /// Delete a measurement by ID.
-    func delete(_ measurement: Measurement) {
-        measurements.removeAll { $0.id == measurement.id }
-        persistMeasurements()
+    func delete(_ measurement: Measurement) throws {
+        try write(measurements.filter { $0.id != measurement.id })
     }
     
-    /// Delete measurement at index.
-    func delete(at offsets: IndexSet) {
-        measurements.remove(atOffsets: offsets)
-        persistMeasurements()
-    }
-    
-    /// Clear all measurements.
-    func clearAll() {
-        measurements = []
-        persistMeasurements()
+    /// Delete all measurements, and the copies of files that could not be read.
+    func clearAll() throws {
+        try write([], keepingUnreadableEntries: false)
+        let folder = fileURL().deletingLastPathComponent()
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where file.lastPathComponent.hasPrefix(unreadableCopyPrefix) {
+            try FileManager.default.removeItem(at: file)
+        }
+        loadProblem = nil
     }
     
     // MARK: - Private Methods
@@ -92,38 +95,51 @@ class MeasurementStore: ObservableObject {
         return base.appendingPathComponent(fileName)
     }
     
-    /// Load measurements from disk.
+    /// Load measurements from disk. A damaged entry is skipped, the others still load.
     private func loadMeasurements() {
         let url = fileURL()
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
         
-        guard FileManager.default.fileExists(atPath: url.path) else {
-            measurements = []
-            return
-        }
-        
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
         do {
-            let data = try Data(contentsOf: url)
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            measurements = try decoder.decode([Measurement].self, from: data)
+            let entries = try decoder.decode([Entry].self, from: Data(contentsOf: url))
+            measurements = entries.compactMap(\.measurement)
+            let unreadable = entries.count - measurements.count
+            if unreadable > 0 {
+                fileHasUnreadableEntries = true
+                loadProblem = "\(unreadable) of \(entries.count) saved measurements could not be read. The original file is kept on this device."
+            }
         } catch {
-            print("Failed to load measurements: \(error)")
-            measurements = []
+            fileHasUnreadableEntries = true
+            loadProblem = "Your saved measurements could not be read. The original file is kept on this device."
         }
     }
     
-    /// Save measurements to disk.
-    private func persistMeasurements() {
-        let url = fileURL()
+    /// Write the list to disk first, then publish it. If writing fails, nothing changes.
+    private func write(_ updated: [Measurement], keepingUnreadableEntries: Bool = true) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = .prettyPrinted
+        let data = try encoder.encode(updated)
         
-        do {
-            let encoder = JSONEncoder()
-            encoder.dateEncodingStrategy = .iso8601
-            encoder.outputFormatting = .prettyPrinted
-            let data = try encoder.encode(measurements)
-            try data.write(to: url, options: .atomic)
-        } catch {
-            print("Failed to save measurements: \(error)")
+        let url = fileURL()
+        if fileHasUnreadableEntries && keepingUnreadableEntries {
+            let copy = url.deletingLastPathComponent()
+                .appendingPathComponent("\(unreadableCopyPrefix)\(UUID().uuidString).json")
+            try FileManager.default.copyItem(at: url, to: copy)
         }
+        try data.write(to: url, options: .atomic)
+        fileHasUnreadableEntries = false
+        measurements = updated
+    }
+}
+
+/// One entry of the saved file. Empty when the entry is damaged, so the rest can still load.
+private struct Entry: Decodable {
+    let measurement: Measurement?
+    
+    init(from decoder: Decoder) throws {
+        measurement = try? Measurement(from: decoder)
     }
 }

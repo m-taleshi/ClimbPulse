@@ -14,6 +14,7 @@ struct ResultsView: View {
     @EnvironmentObject var measurementStore: MeasurementStore
     @State private var showShareSheet = false
     @State private var confirmsDiscard = false
+    @State private var saveError: String?
     @Environment(\.colorScheme) private var colorScheme
     
     // JYU-inspired palette
@@ -176,6 +177,11 @@ struct ResultsView: View {
                 }
             }
         }
+        .alert("Could Not Save", isPresented: .isSet($saveError)) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("\(saveError ?? "") The result is still here. Try again.")
+        }
         .sheet(isPresented: $showShareSheet) {
             ShareSheet(items: [createShareText()])
         }
@@ -198,8 +204,12 @@ struct ResultsView: View {
     }
     
     private func save() {
-        measurementStore.save(measurement)
-        onClose()
+        do {
+            try measurementStore.save(measurement)
+            onClose()
+        } catch {
+            saveError = error.localizedDescription
+        }
     }
     
     private func createShareText() -> String {

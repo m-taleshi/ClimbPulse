@@ -87,6 +87,20 @@ final class ClimbPulseUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["72"].waitForExistence(timeout: 5))
     }
 
+    func testClearAllAsksFirst() {
+        let app = launchWithResult()
+        app.buttons["Save Result"].tap()
+        app.tabBars.buttons["History"].tap()
+
+        app.buttons["More"].tap()
+        app.buttons["Clear All"].tap()
+        let confirm = app.buttons["Delete All"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["72"].exists)
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["No Measurements Yet"].waitForExistence(timeout: 5))
+    }
+
     func testDiscardAsksFirstAndSavesNothing() {
         let app = launchWithResult()
         app.buttons["Discard"].tap()

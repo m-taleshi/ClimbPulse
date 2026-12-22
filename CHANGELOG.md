@@ -16,6 +16,7 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - The torch stays on for the whole recording. Attaching the live preview to the running session switched it off within half a second, so recordings ran without illumination. The preview now attaches once, and the torch is switched back on if the camera turns it off.
 - Recordings run at 30 fps. The frame-rate setting was applied before the camera input was added to the session, which resets it, so an iPhone 14 Pro recorded at 24 fps. Exposure and white balance now lock when the pulse is found, instead of at the camera's default before the session started.
 - Save Result saves the measurement and closes the screen in one tap. It stays visible while the page scrolls. The Done button is gone, and leaving without saving is a Discard that asks first. [Issue 31](https://github.com/m-taleshi/ClimbPulse/issues/31).
+- Saved measurements are protected. One damaged entry no longer hides the others, an unreadable file is copied before the next save instead of overwritten, a failed save says so and keeps the result on screen, and Clear All asks first. [Issue 32](https://github.com/m-taleshi/ClimbPulse/issues/32).
 - Cancelling a recording discards it. The cancel button used the normal stop path, which still built a measurement and opened the results screen.
 
 ### Changed

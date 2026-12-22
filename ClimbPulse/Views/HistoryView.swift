@@ -10,6 +10,8 @@ import SwiftUI
 struct HistoryView: View {
     @EnvironmentObject var measurementStore: MeasurementStore
     @State private var selectedMeasurement: Measurement?
+    @State private var confirmsClearAll = false
+    @State private var deleteError: String?
     @Environment(\.colorScheme) private var colorScheme
     
     // JYU-inspired palette
@@ -49,9 +51,14 @@ struct HistoryView: View {
                 .ignoresSafeArea()
             
             if measurementStore.measurements.isEmpty {
-                EmptyHistoryView()
+                VStack {
+                    loadProblemNotice
+                        .padding(.horizontal, 32)
+                    EmptyHistoryView()
+                }
             } else {
                 List {
+                    loadProblemNotice
                     ForEach(groupedMeasurements, id: \.0) { dateString, measurements in
                         Section {
                             ForEach(measurements) { measurement in
@@ -80,18 +87,44 @@ struct HistoryView: View {
             if !measurementStore.measurements.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
-                        Button(role: .destructive, action: clearAllHistory) {
+                        Button(role: .destructive) {
+                            confirmsClearAll = true
+                        } label: {
                             Label("Clear All", systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .foregroundColor(primaryText)
                     }
+                    .accessibilityLabel("More")
+                    .confirmationDialog(
+                        "Delete all measurements?",
+                        isPresented: $confirmsClearAll,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Delete All", role: .destructive, action: clearAllHistory)
+                    } message: {
+                        Text("This cannot be undone.")
+                    }
                 }
             }
         }
+        .alert("Could Not Delete", isPresented: .isSet($deleteError)) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(deleteError ?? "")
+        }
         .sheet(item: $selectedMeasurement) { measurement in
             MeasurementDetailView(measurement: measurement)
+        }
+    }
+    
+    @ViewBuilder
+    private var loadProblemNotice: some View {
+        if let problem = measurementStore.loadProblem {
+            Label(problem, systemImage: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(.orange)
         }
     }
     
@@ -113,14 +146,21 @@ struct HistoryView: View {
     }
     
     private func deleteMeasurements(in measurements: [Measurement], at offsets: IndexSet) {
-        for index in offsets {
-            let measurementToDelete = measurements[index]
-            measurementStore.delete(measurementToDelete)
+        do {
+            for index in offsets {
+                try measurementStore.delete(measurements[index])
+            }
+        } catch {
+            deleteError = error.localizedDescription
         }
     }
     
     private func clearAllHistory() {
-        measurementStore.clearAll()
+        do {
+            try measurementStore.clearAll()
+        } catch {
+            deleteError = error.localizedDescription
+        }
     }
 }
 

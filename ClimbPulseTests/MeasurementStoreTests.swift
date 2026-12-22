@@ -30,7 +30,7 @@ final class MeasurementStoreTests: XCTestCase {
     func testSaveLoadAndRelaunch() throws {
         let first = ClimbPulse.MeasurementStore(directory: directory)
         let measurement = sample(bpm: 68)
-        first.save(measurement)
+        try first.save(measurement)
 
         XCTAssertEqual(first.measurements.map(\.id), [measurement.id])
 
@@ -39,44 +39,93 @@ final class MeasurementStoreTests: XCTestCase {
         XCTAssertEqual(second.measurements.first?.bpm, 68)
     }
 
-    func testNewestMeasurementIsFirst() {
+    func testNewestMeasurementIsFirst() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
         let older = sample(bpm: 60)
         let newer = sample(bpm: 80)
-        store.save(older)
-        store.save(newer)
+        try store.save(older)
+        try store.save(newer)
         XCTAssertEqual(store.measurements.map(\.bpm), [80, 60])
     }
 
-    func testDeleteByIdentityAndIndex() {
+    func testDeleteRemovesOnlyThatMeasurement() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
         let first = sample(bpm: 60)
         let second = sample(bpm: 70)
-        store.save(first)
-        store.save(second)
+        try store.save(first)
+        try store.save(second)
 
-        store.delete(second)
+        try store.delete(second)
         XCTAssertEqual(store.measurements.map(\.id), [first.id])
 
-        store.delete(at: IndexSet(integer: 0))
-        XCTAssertTrue(store.measurements.isEmpty)
-
         let reloaded = ClimbPulse.MeasurementStore(directory: directory)
-        XCTAssertTrue(reloaded.measurements.isEmpty)
+        XCTAssertEqual(reloaded.measurements.map(\.id), [first.id])
     }
 
-    func testClearAllRemovesPersistedFileContents() {
+    func testClearAllRemovesPersistedFileContents() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
-        store.save(sample(bpm: 66))
-        store.clearAll()
+        try store.save(sample(bpm: 66))
+        try store.clearAll()
         XCTAssertTrue(ClimbPulse.MeasurementStore(directory: directory).measurements.isEmpty)
     }
 
-    func testCorruptFileLoadsAsEmpty() throws {
-        let url = directory.appendingPathComponent("measurements.json")
-        try Data("not json".utf8).write(to: url)
+    func testUnreadableFileIsKeptWhenTheNextMeasurementIsSaved() throws {
+        try Data("not json".utf8).write(to: fileURL)
         let store = ClimbPulse.MeasurementStore(directory: directory)
         XCTAssertTrue(store.measurements.isEmpty)
+        XCTAssertNotNil(store.loadProblem)
+
+        try store.save(sample(bpm: 61))
+
+        XCTAssertEqual(ClimbPulse.MeasurementStore(directory: directory).measurements.map(\.bpm), [61])
+        XCTAssertEqual(try keptCopies(), ["not json"])
+    }
+
+    func testOneDamagedEntryDoesNotHideTheOthers() throws {
+        let first = ClimbPulse.MeasurementStore(directory: directory)
+        for bpm in [60, 70, 80] { try first.save(sample(bpm: bpm)) }
+        let damaged = try String(contentsOf: fileURL, encoding: .utf8)
+            .replacingOccurrences(of: "\"bpm\" : 70", with: "\"bpm\" : \"seventy\"")
+        try Data(damaged.utf8).write(to: fileURL)
+
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        XCTAssertEqual(store.measurements.map(\.bpm), [80, 60])
+        XCTAssertNotNil(store.loadProblem)
+
+        try store.save(sample(bpm: 90))
+        try store.save(sample(bpm: 95))
+
+        let reloaded = ClimbPulse.MeasurementStore(directory: directory)
+        XCTAssertEqual(reloaded.measurements.map(\.bpm), [95, 90, 80, 60])
+        XCTAssertNil(reloaded.loadProblem)
+        XCTAssertEqual(try keptCopies(), [damaged], "The original file is kept once")
+    }
+
+    func testClearAllAlsoRemovesTheKeptCopy() throws {
+        try Data("not json".utf8).write(to: fileURL)
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        try store.save(sample(bpm: 61))
+        XCTAssertEqual(try keptCopies().count, 1)
+
+        try store.clearAll()
+
+        XCTAssertEqual(try keptCopies(), [])
+        XCTAssertNil(store.loadProblem)
+        XCTAssertTrue(ClimbPulse.MeasurementStore(directory: directory).measurements.isEmpty)
+    }
+
+    func testFailedSaveThrowsAndDoesNotListTheMeasurement() {
+        let store = ClimbPulse.MeasurementStore(directory: directory.appendingPathComponent("missing"))
+        XCTAssertThrowsError(try store.save(sample(bpm: 72)))
+        XCTAssertTrue(store.measurements.isEmpty)
+    }
+
+    private var fileURL: URL { directory.appendingPathComponent("measurements.json") }
+
+    private func keptCopies() throws -> [String] {
+        try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("measurements-unreadable-") }
+            .map { try String(contentsOf: $0, encoding: .utf8) }
     }
 
     private func sample(bpm: Int) -> ClimbPulse.Measurement {
