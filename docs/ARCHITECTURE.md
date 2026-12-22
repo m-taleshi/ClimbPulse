@@ -5,8 +5,11 @@ ClimbPulse is one iOS app target with no package dependencies. `Package.swift` i
 ```text
 ClimbPulse/
 ├── API/APIClient.swift          Placeholder upload client
-├── Capture/CameraManager.swift  Rear camera, torch, frame samples
-├── Capture/PPGProcessor.swift   Filter, period, beats, BPM, quality
+├── Capture/
+│   ├── PulseCamera.swift        Rear camera, torch, mean color of each frame
+│   ├── PulseRecorder.swift      Rules of a recording: finger, pulse, countdown, end
+│   ├── RecordingSession.swift   Connects the two for the screens
+│   └── PPGProcessor.swift       Filter, period, beats, BPM, quality
 ├── Models/                      Measurement and PPGSample
 ├── Storage/MeasurementStore.swift
 ├── Views/                       SwiftUI screens
@@ -18,17 +21,25 @@ ClimbPulse/
 
 ## Capture
 
-`CameraManager` opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on while recording. Exposure and white balance adapt until the first BPM is detected, then lock for the measured window.
+A recording has three parts, so that its rules can be tested without a camera.
 
-Each frame is subsampled with a stride of 2. The code sums the green and red channels and returns the average green value. The red average is calculated and discarded. A comment mentions a centered region of interest; the loop walks the full frame.
+`PulseCamera` runs the hardware for one recording. It opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on. Everything happens on one serial queue. A cancel during a slow start therefore runs after it, and the torch is always off at the end. An interruption, a camera error, or five seconds without a frame is reported.
 
-The torch is set to `min(0.6, maxAvailableTorchLevel)` while recording and turned off afterwards.
+Each frame is read across its whole area, every second pixel of every second row. The camera reports the mean red, the mean green, and the presentation time.
 
-Samples are smoothed with an exponential blend. The blend weight is 0.18 when the new value jumps by more than 60, otherwise 0.32. Consecutive stored samples are then limited to a change of 18. Timestamps come from the frame presentation time, relative to the first frame.
+`PulseRecorder` decides what the frames mean. It is a plain value without a clock: time only passes with the timestamps of the frames.
+
+| Phase | Until |
+| --- | --- |
+| Waiting for a finger | A frame looks like a lit fingertip. After 45 seconds it ends with "No Finger Found" |
+| Finding the pulse | The last 10 seconds contain a pulse. After 45 seconds it ends with "No Pulse Found" |
+| Measuring | 30 seconds have passed. It can be ended after 10 |
+
+When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, locks exposure and white balance while measuring, and keeps the screen awake. Every recording ends with a result, a message with Try Again, or a cancel.
 
 ## Processing
 
-`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one the whole recording after the countdown started.
+`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one the 30 seconds that were measured.
 
 ## Storage
 

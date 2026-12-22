@@ -9,12 +9,12 @@ import XCTest
 
 @MainActor
 final class CameraManagerTests: XCTestCase {
-    func testReleasingTheCameraManager() {
+    func testReleasingTheCamera() {
         // On the iOS 26.1 simulator an isolated deinit aborts the process. See docs/TESTING.md.
-        weak var released: CameraManager?
+        weak var released: PulseCamera?
         do {
-            let manager = CameraManager()
-            released = manager
+            let camera = PulseCamera()
+            released = camera
         }
         XCTAssertNil(released)
     }

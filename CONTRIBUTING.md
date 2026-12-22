@@ -21,7 +21,7 @@ GitHub Actions checks every pull request. Documentation-only changes finish in u
 ## Where to start
 
 - Issues labelled [good first issue](https://github.com/m-taleshi/ClimbPulse/labels/good%20first%20issue) or [help wanted](https://github.com/m-taleshi/ClimbPulse/labels/help%20wanted).
-- The estimator in `ClimbPulse/Capture/PPGProcessor.swift`, camera capture in `CameraManager.swift`, the screens in `ClimbPulse/Views/`, the synthetic tests, and the docs.
+- The estimator in `ClimbPulse/Capture/PPGProcessor.swift`, the camera and the recording rules in `PulseCamera.swift` and `PulseRecorder.swift`, the screens in `ClimbPulse/Views/`, the synthetic tests, and the docs.
 
 ## Changes to the measurement
 

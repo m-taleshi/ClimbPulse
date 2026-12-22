@@ -6,7 +6,7 @@ Do not commit the recording, a screen capture that shows personal profile data, 
 
 ## Placing the finger
 
-Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the ring turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is detected, usually within about 5 seconds.
+Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the ring turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is found, which takes at least 4 seconds. It starts over when the finger is lifted.
 
 To install a build on a connected iPhone from the command line:
 
@@ -38,9 +38,11 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | Check | Result | Note |
 | --- | --- | --- |
 | Camera permission granted | | |
-| Camera permission denied, then the in-app alert | | |
+| Camera permission denied: Start Measurement explains it and opens Settings | | |
 | Camera session starts | | |
-| Camera interruption and recovery | | |
+| An interruption ends the recording with a message, and Try Again works | | |
+| No finger for 45 seconds ends with a message, and the flashlight turns off | | |
+| Lifting the finger during the countdown starts over | | |
 | Flashlight turns on for the measurement | | |
 | Flashlight turns off when the measurement ends or is cancelled | | |
 | Fingertip covers the rear camera and flash | | |

@@ -1,6 +1,6 @@
 # PPG processing and validation
 
-This page describes the code in `CameraManager.swift` and `PPGProcessor.swift`. It is not a clinical validation report.
+This page describes the code in `PulseCamera.swift`, `PulseRecorder.swift`, and `PPGProcessor.swift`. It is not a clinical validation report.
 
 Software regression tests and scientific accuracy are separate. The unit tests check deterministic synthetic series. They do not measure agreement with a pulse oximeter or an ECG.
 
@@ -9,13 +9,14 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 - Rear wide camera, 640x480, 32-bit BGRA.
 - Frame duration fixed at 1/30 second once the session runs, when the format supports 30 fps.
 - Exposure and white balance adapt until a pulse is first detected, then lock for the rest of the recording when the device supports those modes.
-- Torch level `min(0.6, maximum available)` during recording. The torch is switched on after the session starts and switched on again if the camera turns it off mid-recording.
+- Torch level 0.6 during recording, or the highest level a hot phone still allows. The torch is switched on after the session starts and switched on again if the camera turns it off mid-recording.
 - Each frame is read with a stride of 2 across the full frame.
-- The returned sample is the mean green value. The mean red value is computed and not used.
-- Values are clamped to 0...255, exponentially smoothed, and then limited to a step of 18 from the previous stored sample.
-- Timestamp is the presentation time relative to the first frame.
+- A sample is the mean green value with its presentation time. Nothing is smoothed before the filters below.
+- The mean red value only decides whether a finger is there: red of at least 40 out of 255, and more than twice the green. Behind a lit fingertip, an iPhone 14 Pro measured a mean red of 128 to 169 and a mean green below 1 ([issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23)). A red object in front of the camera passes this check too. It still needs a pulse.
 
-Recording is 30 seconds once the countdown starts. The live BPM uses the last 10 seconds, the saved BPM the whole recording after the countdown started.
+The 30 seconds start when a pulse is found in the samples so far. The live BPM uses the last 10 seconds, the saved BPM the 30 seconds that were measured. A recording without a pulse gives no measurement.
+
+Earlier versions smoothed the samples and limited their steps before the filters. On 384 computed pulses from NeuroKit2 (48 to 183 BPM, four noise levels), the mean absolute error of the saved BPM without this smoothing was 0.14, 0.22, 0.44, and 0.61 BPM, from no noise to the most, and 0.26, 0.40, 0.51, and 0.75 BPM with it. At the highest noise most pulses gave no BPM at all, 66 of 96 without smoothing and 61 with it.
 
 ## From brightness to heart rate
 

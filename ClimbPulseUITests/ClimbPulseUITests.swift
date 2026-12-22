@@ -14,7 +14,6 @@ final class ClimbPulseUITests: XCTestCase {
 
     func testLaunchShowsRecordScreen() {
         let app = launch()
-        dismissSystemCameraPromptIfNeeded(allow: true)
         XCTAssertTrue(app.staticTexts["ClimbPulse"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["Heart Rate Monitor"].exists)
         XCTAssertTrue(app.buttons["Start Measurement"].exists)
@@ -23,7 +22,6 @@ final class ClimbPulseUITests: XCTestCase {
 
     func testTabsShowEmptyHistoryAndProfile() {
         let app = launch()
-        dismissSystemCameraPromptIfNeeded(allow: true)
 
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.staticTexts["No Measurements Yet"].waitForExistence(timeout: 5))
@@ -39,33 +37,30 @@ final class ClimbPulseUITests: XCTestCase {
 
     func testDarkAppearanceStillShowsTheRecordScreen() {
         let app = launch(extraArguments: ["-AppleInterfaceStyle", "Dark"])
-        dismissSystemCameraPromptIfNeeded(allow: true)
         XCTAssertTrue(app.staticTexts["ClimbPulse"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["Start Measurement"].exists)
     }
 
-    func testDeniedCameraShowsTheInAppAlert() {
-        let app = XCUIApplication()
-        app.resetAuthorizationStatus(for: .camera)
-        app.launchArguments = ["-ClimbPulseUITestIsolatedStorage"]
-        app.launch()
+    func testWithoutCameraAccessStartExplainsWhatToDo() {
+        let app = launch()
+        app.buttons["Start Measurement"].tap()
+        answerCameraPrompt("Don’t Allow")
 
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let dontAllow = springboard.buttons["Don’t Allow"]
-        let dontAllowPlain = springboard.buttons["Don't Allow"]
-        if dontAllow.waitForExistence(timeout: 6) {
-            dontAllow.tap()
-        } else if dontAllowPlain.waitForExistence(timeout: 2) {
-            dontAllowPlain.tap()
-        }
+        XCTAssertTrue(app.staticTexts["Camera Access Is Off"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open Settings"].exists)
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Start Measurement"].waitForExistence(timeout: 5))
+    }
 
-        // The in-app alert is shown on the next launch, when the status is already denied.
-        app.terminate()
-        app.launch()
+    /// The simulator has no camera.
+    func testWithoutACameraStartSaysSo() {
+        let app = launch()
+        app.buttons["Start Measurement"].tap()
+        answerCameraPrompt("Allow")
 
-        let alert = app.alerts["Camera Access Required"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 8))
-        alert.buttons["OK"].tap()
+        XCTAssertTrue(app.staticTexts["No Camera Found"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["Start Measurement"].waitForExistence(timeout: 5))
     }
 
     func testResultScreenShowsTheMeasurementAndASaveButton() {
@@ -116,7 +111,6 @@ final class ClimbPulseUITests: XCTestCase {
     /// Opens the app on the result of a synthetic 72 BPM measurement.
     private func launchWithResult() -> XCUIApplication {
         let app = launch(extraArguments: ["-ClimbPulseShowFixtureResults"])
-        dismissSystemCameraPromptIfNeeded(allow: true)
         XCTAssertTrue(app.staticTexts["Measurement Complete"].waitForExistence(timeout: 8))
         return app
     }
@@ -129,12 +123,9 @@ final class ClimbPulseUITests: XCTestCase {
         return app
     }
 
-    private func dismissSystemCameraPromptIfNeeded(allow: Bool) {
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let title = allow ? "Allow" : "Don’t Allow"
-        let button = springboard.buttons[title]
-        if button.waitForExistence(timeout: 4) {
-            button.tap()
-        }
+    private func answerCameraPrompt(_ answer: String) {
+        let button = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[answer]
+        XCTAssertTrue(button.waitForExistence(timeout: 8), "The camera is asked for at the first recording")
+        button.tap()
     }
 }
