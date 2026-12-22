@@ -34,7 +34,7 @@ Until two samples exist, the estimated sample rate is 30 Hz. After that it is `s
 
 ## Storage
 
-`MeasurementStore` writes `measurements.json` in the app documents directory using ISO-8601 dates. The newest measurement is inserted at index 0. A corrupt file is logged and treated as an empty history.
+`MeasurementStore` writes `measurements.json` in the app documents directory using ISO-8601 dates. The newest measurement comes first. The file is written before the list on screen changes, so a failed save is reported and nothing appears that is not on disk. An entry that cannot be decoded is skipped and the others still load. Before the next write, the original file is copied to `measurements-unreadable-<id>.json`, and History says so. Clear All deletes these copies too.
 
 Tests and UI-test launch arguments can pass or select another directory. A normal launch does not.
 

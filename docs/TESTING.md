@@ -12,7 +12,7 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Empty, flat, short, and out-of-range inputs.
 - Signal-quality labels for a clean sine, a flat line, and noise without a pulse.
 - Downsampling and filtered display length.
-- Measurement JSON, store save/load/delete, and a corrupt file.
+- Measurement JSON, store save/load/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
 The BPM tolerance for those clean cases is one sample of peak spacing, plus half a BPM for integer rounding:
@@ -42,7 +42,7 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 - History empty state and the Profile form.
 - The same record screen with the dark-appearance launch argument.
 - The in-app camera alert on the launch after the system permission is denied.
-- The result of a synthetic 72 BPM measurement, opened with `-ClimbPulseShowFixtureResults`: Save Result is visible without scrolling, saves, and closes the screen. Discard asks first and saves nothing.
+- The result of a synthetic 72 BPM measurement, opened with `-ClimbPulseShowFixtureResults`: Save Result is visible without scrolling, saves, and closes the screen. Discard asks first and saves nothing. Clear All in History asks first.
 
 UI tests pass `-ClimbPulseUITestIsolatedStorage`, so they do not read or write an existing measurement file.
 
