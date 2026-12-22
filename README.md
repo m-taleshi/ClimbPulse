@@ -39,7 +39,7 @@ Every constant and limit is in [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md).
 
 ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
 
-- Unit tests check the estimator against synthetic pulses from 45 to 180 BPM and run on every code change.
+- Unit tests check the estimator against synthetic pulses from 45 to 180 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
 - Open method questions: timestamps and dropped frames ([#6](https://github.com/m-taleshi/ClimbPulse/issues/6)) and which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
 
@@ -56,9 +56,8 @@ open ClimbPulse.xcodeproj
 Run the tests from the command line:
 
 ```bash
-xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
+scripts/test.sh core   # unit tests on the Mac itself, in seconds
+scripts/test.sh        # everything, with the UI tests, on an iPhone simulator
 ```
 
 To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) explains signing.
@@ -72,6 +71,7 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
 | `ClimbPulse/Views/` | The SwiftUI screens |
 | `ClimbPulseTests/`, `ClimbPulseUITests/` | Unit tests with synthetic pulses, and UI tests |
+| `scripts/test.sh` | Runs the tests on your Mac |
 | `docs/` | Method, testing, device checklist, development, releases |
 
 ## Contribute

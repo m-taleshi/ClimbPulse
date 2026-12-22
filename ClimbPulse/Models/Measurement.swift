@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import UIKit
 
 /// Quality assessment of the PPG signal
 enum SignalQuality: String, Codable {

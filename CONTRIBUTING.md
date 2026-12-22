@@ -9,16 +9,14 @@ Anyone can contribute. You don't need to ask first or open an issue. Fork the re
 3. Run the tests:
 
    ```bash
-   xcodebuild -project ClimbPulse.xcodeproj -scheme ClimbPulse \
-     -destination 'platform=iOS Simulator,name=iPhone 17' \
-     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= test
+   scripts/test.sh
    ```
 
-   Use a simulator that exists on your Mac. A simulator run is not a fingertip recording. If you also tried a physical iPhone, name the model and iOS version.
+   It runs the unit and UI tests on an iPhone simulator. `scripts/test.sh core` runs only the unit tests, in seconds. A simulator run is not a fingertip recording. If you also tried a physical iPhone, name the model and iOS version.
 4. Add your row to `AUTHORS.md`.
 5. Open the pull request. Say what changed and how you tested it.
 
-GitHub Actions checks every pull request. Documentation-only changes finish in under a minute. Changes to the app build and test on an iOS Simulator, which takes several minutes. For a first-time contributor, a maintainer approves the first workflow run. [docs/TESTING.md](docs/TESTING.md) explains what runs when.
+GitHub Actions checks every pull request. Documentation-only changes finish in under a minute. For a change to the app it builds the app and runs the core unit tests. The UI tests run only on your Mac. For a first-time contributor, a maintainer approves the first workflow run. [docs/TESTING.md](docs/TESTING.md) explains what runs when.
 
 ## Where to start
 

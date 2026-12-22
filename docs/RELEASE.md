@@ -12,7 +12,7 @@ The app version stays `1.0` and the build number stays `1` until the owner appro
 Releases are cut from `main`.
 
 1. Confirm the issues planned for the release are closed, including any physical-device checks.
-2. Confirm CI is green on `main`.
+2. Run `scripts/test.sh` on `main`, and start the CI workflow on `main` by hand (Actions, CI, Run workflow). Both must pass.
 3. In a pull request, update the version, the build number, and `CHANGELOG.md`.
 4. After that pull request is merged, tag the merge commit `vX.Y.Z` and create a GitHub Release from the changelog.
 5. Archive or upload a build only if that distribution path has been authorized.

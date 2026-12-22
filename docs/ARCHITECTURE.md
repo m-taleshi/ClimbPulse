@@ -1,6 +1,6 @@
 # Architecture
 
-ClimbPulse is one iOS app target. There are no Swift packages.
+ClimbPulse is one iOS app target with no package dependencies. `Package.swift` is there only so that `swift test` can run the unit tests on a Mac without a simulator.
 
 ```text
 ClimbPulse/
@@ -44,6 +44,6 @@ Tests and UI-test launch arguments can pass or select another directory. A norma
 
 ## Tests
 
-`ClimbPulseTests` is a unit-test bundle hosted by the app. `ClimbPulseUITests` launches the app. The shared scheme includes both.
+`ClimbPulseTests` holds the unit tests. They run inside the app on a simulator, or directly on a Mac through `Package.swift`. `ClimbPulseUITests` launches the app. The shared scheme includes both.
 
 `-ClimbPulseUITestIsolatedStorage` points the store at a temporary directory. `-ClimbPulseShowFixtureResults` shows `ResultsView` for a synthetic 72 BPM measurement. Neither argument is set by a normal launch.

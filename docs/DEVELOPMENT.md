@@ -16,20 +16,14 @@ The app target's deployment target is iOS 18.5. The project-level setting is iOS
 
 Marketing version is `1.0`. Build number is `1`.
 
-## Simulator command
+## Tests
 
 ```bash
-xcodebuild \
-  -project ClimbPulse.xcodeproj \
-  -scheme ClimbPulse \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  CODE_SIGNING_ALLOWED=NO \
-  CODE_SIGNING_REQUIRED=NO \
-  CODE_SIGN_IDENTITY= \
-  test
+scripts/test.sh core   # unit tests without a simulator, for quick feedback
+scripts/test.sh        # everything, before you open a pull request
 ```
 
-What CI runs for each kind of change is in [TESTING.md](TESTING.md#continuous-integration).
+What runs on GitHub is in [TESTING.md](TESTING.md#continuous-integration).
 
 ## Updating GitHub Actions
 
@@ -41,7 +35,7 @@ To update an action, find the commit of the release tag, then replace the SHA an
 gh api repos/actions/checkout/git/ref/tags/v7.0.1 --jq .object.sha
 ```
 
-A change to `ci.yml` runs the full iOS job on the pull request.
+A change to `ci.yml` runs the macOS job on the pull request.
 
 ## Signing
 
