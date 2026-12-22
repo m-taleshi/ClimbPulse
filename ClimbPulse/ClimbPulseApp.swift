@@ -23,10 +23,7 @@ struct ClimbPulseApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-<<<<<<< HEAD
                 .environment(store)
-=======
->>>>>>> origin/main
         }
     }
 }

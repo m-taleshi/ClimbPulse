@@ -6,7 +6,6 @@
 //
 
 import AVFoundation
-<<<<<<< HEAD
 import Observation
 
 /// Every value is separate and only changes when it is different. So thirty times a second only
@@ -30,29 +29,14 @@ final class RecordingSession {
     @ObservationIgnored private var recorder = PulseRecorder(userId: RecordingSession.userId)
     @ObservationIgnored private var beatTracker = BeatTracker()
     @ObservationIgnored private var recording: Task<Void, Never>?
-=======
-import Combine
-import UIKit
-
-final class RecordingSession: ObservableObject {
-    
-    @Published private(set) var recorder = PulseRecorder(userId: RecordingSession.userId)
-    /// The running camera, for the live preview.
-    @Published private(set) var preview: AVCaptureSession?
-    
-    private var recording: Task<Void, Never>?
->>>>>>> origin/main
     
     /// Starts a new recording. Also used to try again.
     func start() {
         let previous = recording
         previous?.cancel()
         recorder = PulseRecorder(userId: Self.userId)
-<<<<<<< HEAD
         beatTracker = BeatTracker()
         publish()
-=======
->>>>>>> origin/main
         recording = Task {
             await previous?.value
             await record()
@@ -67,15 +51,11 @@ final class RecordingSession: ObservableObject {
     /// Ends the measurement with what has been recorded so far.
     func finishEarly() {
         recorder.finish()
-<<<<<<< HEAD
         publish()
-=======
->>>>>>> origin/main
     }
     
     private func record() async {
         guard !Task.isCancelled else { return }
-<<<<<<< HEAD
         guard let source = await openSource() else {
             recorder.fail(.accessDenied)
             return publish()
@@ -90,45 +70,20 @@ final class RecordingSession: ObservableObject {
         
         source.start()
         for await event in source.events {
-=======
-        guard await AVCaptureDevice.requestAccess(for: .video) else { return recorder.fail(.accessDenied) }
-        guard !Task.isCancelled else { return }
-        
-        let camera = PulseCamera()
-        preview = camera.session
-        // Nothing touches the screen for 30 seconds. It must not lock.
-        UIApplication.shared.isIdleTimerDisabled = true
-        defer {
-            camera.stop()
-            preview = nil
-            UIApplication.shared.isIdleTimerDisabled = false
-        }
-        
-        camera.start()
-        for await event in camera.events {
->>>>>>> origin/main
             switch event {
             case .frame(let frame):
                 let wasMeasuring = recorder.phase == .measuring
                 recorder.add(frame)
                 let isMeasuring = recorder.phase == .measuring
-<<<<<<< HEAD
                 if isMeasuring != wasMeasuring { source.setExposure(locked: isMeasuring) }
             case .failed(let problem):
                 recorder.fail(problem)
             }
             publish()
-=======
-                if isMeasuring != wasMeasuring { camera.setExposure(locked: isMeasuring) }
-            case .failed(let problem):
-                recorder.fail(problem)
-            }
->>>>>>> origin/main
             if recorder.isOver { return }
         }
     }
     
-<<<<<<< HEAD
     /// Asks for the camera. Nil without permission.
     private func openSource() async -> (any FrameSource)? {
         #if DEBUG
@@ -154,8 +109,6 @@ final class RecordingSession: ObservableObject {
         if self[keyPath: property] != value { self[keyPath: property] = value }
     }
     
-=======
->>>>>>> origin/main
     /// A random id for this installation. It does not identify the person.
     private static var userId: String {
         let key = "climbpulse_user_id"

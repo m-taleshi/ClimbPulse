@@ -62,7 +62,6 @@ final class MeasurementStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.measurements.map(\.id), [first.id])
     }
 
-<<<<<<< HEAD
     func testUpdateChangesOnlyThatMeasurementAndIsSaved() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
         var first = sample(bpm: 60)
@@ -108,10 +107,6 @@ final class MeasurementStoreTests: XCTestCase {
 
     func testClearAllRemovesPersistedFileContents() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
-=======
-    func testClearAllRemovesPersistedFileContents() throws {
-        let store = ClimbPulse.MeasurementStore(directory: directory)
->>>>>>> origin/main
         try store.save(sample(bpm: 66))
         try store.clearAll()
         XCTAssertTrue(ClimbPulse.MeasurementStore(directory: directory).measurements.isEmpty)
