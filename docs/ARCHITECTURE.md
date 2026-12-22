@@ -6,7 +6,7 @@ ClimbPulse is one iOS app target with no package dependencies. `Package.swift` i
 ClimbPulse/
 ├── API/APIClient.swift          Placeholder upload client
 ├── Capture/CameraManager.swift  Rear camera, torch, frame samples
-├── Capture/PPGProcessor.swift   Filter, peaks, BPM, quality
+├── Capture/PPGProcessor.swift   Filter, period, beats, BPM, quality
 ├── Models/                      Measurement and PPGSample
 ├── Storage/MeasurementStore.swift
 ├── Views/                       SwiftUI screens
@@ -26,11 +26,9 @@ The torch is set to `min(0.6, maxAvailableTorchLevel)` while recording and turne
 
 Samples are smoothed with an exponential blend. The blend weight is 0.18 when the new value jumps by more than 60, otherwise 0.32. Consecutive stored samples are then limited to a change of 18. Timestamps come from the frame presentation time, relative to the first frame.
 
-Until two samples exist, the estimated sample rate is 30 Hz. After that it is `sampleCount / (lastTimestamp - firstTimestamp)`.
-
 ## Processing
 
-`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). Live BPM uses the raw sample buffer. The saved measurement uses `cleanedSignal` before the final BPM and quality call.
+`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one the whole recording after the countdown started.
 
 ## Storage
 

@@ -336,20 +336,6 @@ class CameraManager: NSObject, ObservableObject {
         }
     }
     
-    /// Calculate estimated sample rate from collected samples.
-    private func estimatedSampleRate() -> Double {
-        guard samples.count > 1,
-              let first = samples.first?.timestamp,
-              let last = samples.last?.timestamp else {
-            return 30.0  // Default assumption
-        }
-        
-        let duration = last - first
-        guard duration > 0 else { return 30.0 }
-        
-        return Double(samples.count) / duration
-    }
-    
     /// Process collected samples and create measurement.
     private func processAndSaveMeasurement() {
         guard samples.count > 50 else {
@@ -357,8 +343,6 @@ class CameraManager: NSObject, ObservableObject {
             onRecordingComplete?(nil)
             return
         }
-        
-        let sampleRate = estimatedSampleRate()
         
         // Trim to post-detection window if available to avoid early noisy jump
         let trimmed: [PPGSample]
@@ -374,29 +358,17 @@ class CameraManager: NSObject, ObservableObject {
             return
         }
         
-        // Clean signal for BPM/quality/storage
-        let cleaned = ppgProcessor.cleanedSignal(samples: trimmed, sampleRate: sampleRate)
-        
-        // Calculate final BPM
-        let finalBPM = ppgProcessor.calculateBPM(from: cleaned, sampleRate: sampleRate) ?? currentBPM ?? 0
-        
-        // Assess quality
-        let quality = ppgProcessor.assessQuality(samples: cleaned, sampleRate: sampleRate)
-        
-        // Downsample for storage (use cleaned values)
-        let downsampledPPG = ppgProcessor.downsample(samples: cleaned)
-        
-        // Calculate actual duration
-        let duration = cleaned.last!.timestamp - cleaned.first!.timestamp
+        let reading = ppgProcessor.reading(of: trimmed)
+        let duration = trimmed.last!.timestamp - trimmed.first!.timestamp
         
         // Create measurement
         let measurement = Measurement(
             userId: Self.getUserId(),
             duration: duration,
-            sampleRate: sampleRate,
-            bpm: finalBPM,
-            quality: quality,
-            ppgData: downsampledPPG
+            sampleRate: Double(trimmed.count - 1) / duration,
+            bpm: reading.map { Int($0.bpm.rounded()) } ?? currentBPM ?? 0,
+            quality: reading?.quality ?? .noisy,
+            ppgData: ppgProcessor.storedWaveform(of: trimmed)
         )
         
         onRecordingComplete?(measurement)
@@ -419,19 +391,12 @@ class CameraManager: NSObject, ObservableObject {
         guard now.timeIntervalSince(lastBPMUpdate) >= bpmUpdateInterval else { return }
         lastBPMUpdate = now
         
-        let sampleRate = estimatedSampleRate()
-        
-        // Compute BPM
-        let bpm = ppgProcessor.calculateBPM(from: samples, sampleRate: sampleRate)
-        self.currentBPM = bpm
-        
-        // Refresh signal quality alongside BPM updates
-        if !samples.isEmpty {
-            self.signalQuality = ppgProcessor.assessQuality(samples: samples, sampleRate: sampleRate)
-        }
+        let reading = ppgProcessor.reading(of: samples, lastSeconds: 10)
+        currentBPM = reading.map { Int($0.bpm.rounded()) }
+        signalQuality = reading?.quality ?? .noisy
         
         // Start countdown only when BPM is first detected.
-        if !countdownStarted, bpm != nil {
+        if !countdownStarted, reading != nil {
             beginCountdownFromNow()
         }
     }
@@ -491,12 +456,7 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         let sample = PPGSample(timestamp: timestamp, value: limited)
         samples.append(sample)
         
-        // Refresh filtered copy for UI and quality estimate
-        let sampleRate = estimatedSampleRate()
-        filteredSamples = ppgProcessor.filteredForDisplay(
-            samples: samples,
-            sampleRate: sampleRate
-        )
+        filteredSamples = ppgProcessor.waveform(of: samples, lastSeconds: 6)
         updateBPMIfNeeded()
     }
     

@@ -8,7 +8,7 @@
 import Foundation
 
 /// Quality assessment of the PPG signal
-enum SignalQuality: String, Codable {
+nonisolated enum SignalQuality: String, Codable, Sendable {
     case good = "Good"
     case noisy = "Noisy"
 }

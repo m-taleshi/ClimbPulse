@@ -2,198 +2,168 @@
 //  PPGProcessorTests.swift
 //  ClimbPulseTests
 //
-//  Baseline regression tests for the current peak-interval BPM estimator.
-//  A passing test means the current algorithm reproduced its baseline.
-//  It does not mean the measurement is clinically accurate.
+//  Regression tests for the heart-rate estimator on synthetic signals.
+//  A passing test does not mean a measurement on a person is accurate.
 //
 
 import XCTest
 @testable import ClimbPulse
 
-@MainActor
 final class PPGProcessorTests: XCTestCase {
     private let processor = PPGProcessor()
-    private let cleanRates = [45.0, 60.0, 75.0, 90.0, 120.0, 150.0, 180.0]
 
-    func testCleanSineWavesStayWithinOneSampleOfTheReference() {
-        for bpm in cleanRates {
-            let samples = SyntheticPPG.samples(bpm: bpm, sampleRate: 30, duration: 20)
-            assertBaseline(samples: samples, referenceBPM: bpm, sampleRate: 30)
+    // MARK: - Clean signals
+
+    func testEveryWholeRateIsWithinOneBPM() {
+        // Most of these beats do not last a whole number of frames.
+        for bpm in stride(from: 45.0, through: 190, by: 1) {
+            let samples = SyntheticPPG.samples(bpm: bpm, sampleRate: 30, duration: 30)
+            assertReading(of: samples, is: bpm)
+            assertReading(of: samples, is: bpm, lastSeconds: 10)
+            XCTAssertEqual(processor.reading(of: samples)?.quality, .good)
         }
     }
 
-    func testCleanSignalAtAlternateSampleRates() {
-        for sampleRate in [20.0, 60.0] {
-            let samples = SyntheticPPG.samples(bpm: 75, sampleRate: sampleRate, duration: 20)
-            assertBaseline(samples: samples, referenceBPM: 75, sampleRate: sampleRate)
+    func testOtherSampleRates() {
+        for sampleRate in [20.0, 24, 60] {
+            for bpm in [52.0, 75, 110, 170] {
+                assertReading(of: SyntheticPPG.samples(bpm: bpm, sampleRate: sampleRate, duration: 20), is: bpm)
+            }
         }
     }
 
-    func testAmplitudeDoesNotChangeTheCleanEstimate() {
-        for amplitude in [5.0, 40.0, 80.0] {
-            let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20, amplitude: amplitude)
-            assertBaseline(samples: samples, referenceBPM: 60, sampleRate: 30)
+    func testAmplitudeDoesNotMatter() {
+        // The green channel of a lit fingertip stays below 1 of 255 on an iPhone 14 Pro.
+        for amplitude in [0.05, 5, 80] {
+            assertReading(
+                of: SyntheticPPG.samples(bpm: 63, sampleRate: 30, duration: 20, amplitude: amplitude, baseline: 100),
+                is: 63
+            )
         }
     }
 
-    func testSlowBaselineDriftStaysWithinOneSample() {
-        let samples = SyntheticPPG.samples(
-            bpm: 75,
-            sampleRate: 30,
-            duration: 20,
-            driftPerSecond: 2
-        )
-        assertBaseline(samples: samples, referenceBPM: 75, sampleRate: 30)
+    func testDriftNoiseClippingAndSpikes() {
+        let signals = [
+            SyntheticPPG.samples(bpm: 77, sampleRate: 30, duration: 20, driftPerSecond: 2),
+            SyntheticPPG.samples(bpm: 77, sampleRate: 30, duration: 20, noiseAmplitude: 1.5, seed: 42),
+            SyntheticPPG.samples(bpm: 77, sampleRate: 30, duration: 20, amplitude: 40, clip: 110...146),
+            SyntheticPPG.samples(bpm: 77, sampleRate: 30, duration: 20, seed: 3, spikeEvery: 45, spikeAmplitude: 80)
+        ]
+        for samples in signals {
+            assertReading(of: samples, is: 77)
+        }
     }
 
-    func testSmallHighFrequencyNoiseStaysWithinOneSample() {
-        let samples = SyntheticPPG.samples(
-            bpm: 75,
-            sampleRate: 30,
-            duration: 20,
-            noiseAmplitude: 1.5,
-            seed: 42
-        )
-        assertBaseline(samples: samples, referenceBPM: 75, sampleRate: 30)
+    // MARK: - Lifelike pulses
+
+    func testLifelikePulsesMatchTheirMeanRate() {
+        // At rest the second wave can be more than half as high as the first.
+        for secondWave in [0, 0.3, 0.6] {
+            for bpm in stride(from: 42.0, through: 186, by: 6) {
+                for seed in 1...3 as ClosedRange<UInt64> {
+                    let pulse = SyntheticPPG.pulse(bpm: bpm, secondWave: secondWave, seed: seed)
+                    assertReading(of: pulse.samples, is: pulse.bpm)
+                }
+            }
+        }
     }
 
-    func testClippedCleanSignalStaysWithinOneSample() {
-        let samples = SyntheticPPG.samples(
-            bpm: 60,
-            sampleRate: 30,
-            duration: 20,
-            amplitude: 40,
-            clip: 110...146
-        )
-        assertBaseline(samples: samples, referenceBPM: 60, sampleRate: 30)
+    func testAFastNoisyPulseIsNotReadAsHalfItsRate() {
+        for bpm in stride(from: 130.0, through: 186, by: 4) {
+            for seed in 1...5 as ClosedRange<UInt64> {
+                let pulse = SyntheticPPG.pulse(bpm: bpm, duration: 10, secondWave: 0.1, noise: 0.5, seed: seed)
+                guard let reading = processor.reading(of: pulse.samples) else { continue }
+                XCTAssertGreaterThan(reading.bpm, 0.8 * pulse.bpm)
+            }
+        }
     }
 
-    func testDroppedSamplesAreAKnownGapLimitation() {
-        // The estimator counts array indexes and divides by the supplied sample rate.
-        // Dropping samples shortens the array, so the estimate rises even though the
-        // remaining timestamps still describe 60 BPM. That limitation is tracked separately.
-        let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20, dropEvery: 10)
-        let estimate = processor.calculateBPM(from: samples, sampleRate: 30)
-        XCTAssertNotNil(estimate)
-        XCTAssertGreaterThan(estimate ?? 0, 64)
+    func testAHeartbeatIsAPeakInTheWaveform() throws {
+        // One beat per second. The brightness is lowest 0.18 seconds into each beat.
+        let samples = SyntheticPPG.pulse(bpm: 60, duration: 12, noise: 0, beatVariation: 0).samples
+        let waveform = processor.waveform(of: samples)
+        for second in 3..<11 {
+            let beat = waveform.filter { $0.timestamp >= Double(second) - 0.3 && $0.timestamp < Double(second) + 0.7 }
+            let top = try XCTUnwrap(beat.max { $0.value < $1.value })
+            XCTAssertEqual(top.timestamp, Double(second) + 0.18, accuracy: 0.15)
+        }
     }
 
-    func testZeroTimestampsAreNotRejected() {
-        // Tracked in https://github.com/m-taleshi/ClimbPulse/issues/6
-        XCTExpectFailure("The processor does not validate timestamps. Indexed samples still produce a BPM. See issue 6.")
-        var samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20)
-        samples = samples.map { PPGSample(timestamp: 0, value: $0.value) }
-        XCTAssertNil(processor.calculateBPM(from: samples, sampleRate: 30))
+    func testOnlyTheRequestedSecondsAreUsed() {
+        let slow = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20)
+        let fast = SyntheticPPG.samples(bpm: 120, sampleRate: 30, duration: 20)
+            .map { PPGSample(timestamp: $0.timestamp + 20, value: $0.value) }
+        assertReading(of: slow + fast, is: 120, lastSeconds: 10)
     }
 
-    func testNonPositiveSampleRatesProduceNoBPM() {
-        // Intervals are sample-count divided by the supplied rate. A non-positive rate
-        // cannot produce an interval inside 0.3-1.5 seconds, so the estimate is nil.
-        // The filter itself still substitutes 1 Hz internally and does not report an error.
+    // MARK: - Time base
+
+    func testDroppedFramesDoNotChangeTheRate() {
+        for dropEvery in [10, 5, 3] {
+            assertReading(of: SyntheticPPG.samples(bpm: 72, sampleRate: 30, duration: 20, dropEvery: dropEvery), is: 72)
+        }
+    }
+
+    func testOnlyTheSamplesAfterALongGapAreUsed() {
+        let samples = SyntheticPPG.samples(bpm: 72, sampleRate: 30, duration: 30)
+            .filter { $0.timestamp < 5 || $0.timestamp > 15 }
+        assertReading(of: samples, is: 72)
+        XCTAssertGreaterThan(processor.waveform(of: samples).first?.timestamp ?? 0, 15)
+    }
+
+    func testTimestampsThatDoNotAdvanceGiveNoReading() {
         let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20)
-        XCTAssertNil(processor.calculateBPM(from: samples, sampleRate: 0))
-        XCTAssertNil(processor.calculateBPM(from: samples, sampleRate: -30))
+        XCTAssertNil(processor.reading(of: samples.map { PPGSample(timestamp: 0, value: $0.value) }))
+        XCTAssertNil(processor.reading(of: samples.map { PPGSample(timestamp: -$0.timestamp, value: $0.value) }))
     }
 
-    func testOccasionalMotionSpikesStayWithinOneSample() {
-        let samples = SyntheticPPG.samples(
-            bpm: 75,
-            sampleRate: 30,
-            duration: 20,
-            seed: 3,
-            spikeEvery: 45,
-            spikeAmplitude: 80
-        )
-        assertBaseline(samples: samples, referenceBPM: 75, sampleRate: 30)
+    // MARK: - No pulse
+
+    func testShortEmptyAndFlatSignalsGiveNoReading() {
+        XCTAssertNil(processor.reading(of: []))
+        XCTAssertNil(processor.reading(of: SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 2)))
+        XCTAssertNil(processor.reading(of: SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20, amplitude: 0)))
+        XCTAssertTrue(processor.waveform(of: []).isEmpty)
+        XCTAssertTrue(processor.storedWaveform(of: []).isEmpty)
     }
 
-    func testInsufficientDurationReturnsNil() {
-        let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 2)
-        XCTAssertLessThan(samples.count, 100)
-        XCTAssertNil(processor.calculateBPM(from: samples, sampleRate: 30))
+    func testRatesOutsideTheRangeGiveNoReading() {
+        for bpm in [20.0, 30, 38, 205, 220, 240, 280] {
+            XCTAssertNil(processor.reading(of: SyntheticPPG.samples(bpm: bpm, sampleRate: 30, duration: 30)), "\(bpm) BPM")
+        }
     }
 
-    func testEmptyAndFlatSignalsReturnNil() {
-        XCTAssertNil(processor.calculateBPM(from: [], sampleRate: 30))
-        let flat = (0..<600).map { PPGSample(timestamp: Double($0) / 30.0, value: 128) }
-        XCTAssertNil(processor.calculateBPM(from: flat, sampleRate: 30))
+    func testACameraWithoutAFingerGivesNoReading() {
+        for (wander, noise) in [(0.0, 3.0), (0.8, 0.5), (2.0, 0.1)] {
+            let readings = (1...200).compactMap { seed in
+                processor.reading(of: SyntheticPPG.scene(wander: wander, noise: noise, duration: 30, seed: UInt64(seed)))
+            }
+            XCTAssertLessThanOrEqual(readings.count, 2, "wander \(wander), noise \(noise)")
+            XCTAssertFalse(readings.contains { $0.quality == .good })
+        }
     }
 
-    func testOutOfRangeRatesReturnNil() {
-        let slow = SyntheticPPG.samples(bpm: 20, sampleRate: 30, duration: 30)
-        let fast = SyntheticPPG.samples(bpm: 240, sampleRate: 30, duration: 20)
-        XCTAssertNil(processor.calculateBPM(from: slow, sampleRate: 30))
-        XCTAssertNil(processor.calculateBPM(from: fast, sampleRate: 30))
+    // MARK: - Saved waveform
+
+    func testTheSavedWaveformKeepsEveryBeat() {
+        for bpm in [45.0, 90, 120, 150, 190] {
+            let stored = processor.storedWaveform(of: SyntheticPPG.samples(bpm: bpm, sampleRate: 30, duration: 30))
+            let beats = zip(stored, stored.dropFirst()).filter { $0 < 0 && $1 >= 0 }.count
+            XCTAssertEqual(Double(beats), bpm / 2, accuracy: 1.5, "\(bpm) BPM")
+            XCTAssertEqual(stored.count, 450)
+        }
     }
 
-    func testCleanSignalIsClassifiedGoodAndFlatSignalIsNoisy() {
-        let clean = SyntheticPPG.samples(bpm: 75, sampleRate: 30, duration: 20)
-        XCTAssertEqual(processor.assessQuality(samples: clean, sampleRate: 30), .good)
-
-        let flat = (0..<600).map { PPGSample(timestamp: Double($0) / 30.0, value: 128) }
-        XCTAssertEqual(processor.assessQuality(samples: flat, sampleRate: 30), .noisy)
-        XCTAssertEqual(processor.assessQuality(samples: [], sampleRate: 30), .noisy)
-    }
-
-    func testNoiseWithoutAPulseIsClassifiedNoisy() {
-        let noise = SyntheticPPG.samples(
-            bpm: 0.01,
-            sampleRate: 30,
-            duration: 20,
-            amplitude: 0,
-            noiseAmplitude: 15,
-            seed: 7
-        )
-        XCTAssertEqual(processor.assessQuality(samples: noise, sampleRate: 30), .noisy)
-    }
-
-    func testDownsampleReducesLongSignalsToTheRequestedCount() {
-        let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 20)
-        let downsampled = processor.downsample(samples: samples, targetCount: 100)
-        XCTAssertEqual(downsampled.count, 100)
-        XCTAssertEqual(downsampled.first ?? -1, samples.first?.value ?? -2, accuracy: 0.0001)
-
-        let short = processor.downsample(samples: Array(samples.prefix(10)), targetCount: 100)
-        XCTAssertEqual(short.count, 10)
-    }
-
-    func testFilteredDisplayAndCleanedSignalKeepTimestamps() {
-        let samples = SyntheticPPG.samples(bpm: 60, sampleRate: 30, duration: 12)
-        let display = processor.filteredForDisplay(samples: samples, sampleRate: 30, windowSeconds: 6)
-        XCTAssertFalse(display.isEmpty)
-        XCTAssertEqual(display.last?.timestamp ?? -1, samples.last?.timestamp ?? -2, accuracy: 0.0001)
-        XCTAssertLessThanOrEqual(display.count, samples.count)
-
-        let cleaned = processor.cleanedSignal(samples: samples, sampleRate: 30)
-        XCTAssertEqual(cleaned.count, samples.count)
-        XCTAssertEqual(cleaned.first?.timestamp ?? -1, samples.first?.timestamp ?? -2, accuracy: 0.0001)
-        XCTAssertTrue(processor.cleanedSignal(samples: [], sampleRate: 30).isEmpty)
-        XCTAssertTrue(processor.filteredForDisplay(samples: [], sampleRate: 30).isEmpty)
-    }
-
-    private func assertBaseline(
-        samples: [PPGSample],
-        referenceBPM: Double,
-        sampleRate: Double,
+    private func assertReading(
+        of samples: [PPGSample],
+        is bpm: Double,
+        lastSeconds: Double = .infinity,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let estimate = processor.calculateBPM(from: samples, sampleRate: sampleRate)
-        let tolerance = SyntheticPPG.oneSampleTolerance(bpm: referenceBPM, sampleRate: sampleRate) + 0.5
-        XCTAssertNotNil(
-            estimate,
-            "No BPM for a \(referenceBPM) BPM synthetic signal at \(sampleRate) Hz",
-            file: file,
-            line: line
-        )
-        guard let estimate else { return }
-        XCTAssertEqual(
-            Double(estimate),
-            referenceBPM,
-            accuracy: tolerance,
-            "Estimate \(estimate) BPM is outside the one-sample tolerance \(tolerance) for \(referenceBPM) BPM at \(sampleRate) Hz",
-            file: file,
-            line: line
-        )
+        guard let reading = processor.reading(of: samples, lastSeconds: lastSeconds) else {
+            return XCTFail("No reading at \(bpm) BPM", file: file, line: line)
+        }
+        XCTAssertEqual(reading.bpm, bpm, accuracy: 1, file: file, line: line)
     }
 }

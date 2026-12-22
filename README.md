@@ -24,8 +24,8 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 
 1. **Capture.** The rear camera records 30 frames per second with the flash on. Each 640×480 frame becomes one number, the mean of its green channel.
 2. **Clean.** The series is detrended, median-filtered, and band-passed to the heart-rate range (about 0.6 to 4 Hz).
-3. **Count.** Peaks are found in the last 10 seconds. The heart rate is 60 divided by the median interval between peaks.
-4. **Judge.** The signal is labelled Good or Noisy from the peak rate and how regular the intervals are.
+3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
+4. **Judge.** A signal that does not repeat like a pulse gives no heart rate. The others are labelled Good or Noisy by how regular the beats are.
 
 The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
 
@@ -39,9 +39,9 @@ Every constant and limit is in [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md).
 
 ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
 
-- Unit tests check the estimator against synthetic pulses from 45 to 180 BPM and run on every pull request that changes the app.
+- Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
-- Open method questions: timestamps and dropped frames ([#6](https://github.com/m-taleshi/ClimbPulse/issues/6)) and which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
+- Open method question: which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
 
 ## Run it
 

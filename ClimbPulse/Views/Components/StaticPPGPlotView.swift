@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-/// Displays a static plot of recorded PPG data (downsampled).
+/// Displays a static plot of the saved PPG waveform.
 struct StaticPPGPlotView: View {
     let data: [Double]
+    /// Length of the recording in seconds.
+    let duration: TimeInterval
     
     @Environment(\.colorScheme) private var colorScheme
     // JYU-inspired colors
@@ -99,8 +101,8 @@ struct StaticPPGPlotView: View {
         let startText = Text("0s").font(.caption2).foregroundColor(textColor)
         context.draw(startText, at: CGPoint(x: 15, y: size.height - 10))
         
-        // End label (assuming 30s recording)
-        let endText = Text("30s").font(.caption2).foregroundColor(textColor)
+        // End label
+        let endText = Text("\(Int(duration.rounded()))s").font(.caption2).foregroundColor(textColor)
         context.draw(endText, at: CGPoint(x: size.width - 15, y: size.height - 10))
     }
 }
@@ -112,7 +114,7 @@ struct StaticPPGPlotView: View {
         return 120 + 15 * sin(t * 2 * .pi * 1.2) + Double.random(in: -3...3)
     }
     
-    return StaticPPGPlotView(data: data)
+    return StaticPPGPlotView(data: data, duration: 30)
         .frame(height: 150)
         .padding()
 }

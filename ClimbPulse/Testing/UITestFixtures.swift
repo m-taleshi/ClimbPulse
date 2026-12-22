@@ -24,8 +24,16 @@ enum UITestFixtures {
             sampleRate: 30,
             bpm: sampleBPM,
             quality: .good,
-            ppgData: [0.1, 0.5, 1.0, 0.5, 0.1, 0.5, 1.0]
+            ppgData: waveform(bpm: sampleBPM, duration: 30)
         )
+    }
+
+    /// A pulse with a small second wave, at 15 points per second like a saved recording.
+    private static func waveform(bpm: Int, duration: Double) -> [Double] {
+        (0..<Int(duration * 15)).map { index in
+            let beat = (Double(index) / 15 * Double(bpm) / 60).truncatingRemainder(dividingBy: 1)
+            return exp(-pow((beat - 0.25) / 0.1, 2)) + 0.35 * exp(-pow((beat - 0.55) / 0.12, 2))
+        }
     }
 }
 #endif
