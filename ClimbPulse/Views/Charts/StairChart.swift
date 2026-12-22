@@ -22,7 +22,7 @@ struct StairChart: View {
     var maximumHeight: CGFloat = 300
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 38
     @State private var isDrawn = false
     @State private var heartHasLanded = false
     @State private var beats = 0
