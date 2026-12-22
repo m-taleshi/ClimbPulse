@@ -11,19 +11,13 @@ import AVFoundation
 ///
 /// The session and the device are only used on `sessionQueue`. A `stop()` during a slow start
 /// therefore runs after it, and always leaves the camera and the flash off.
-nonisolated final class PulseCamera: NSObject, @unchecked Sendable {
+nonisolated final class PulseCamera: NSObject, FrameSource, @unchecked Sendable {
     
-    enum Event: Sendable {
-        case frame(PulseRecorder.Frame)
-        case failed(RecordingProblem)
-    }
+    let events: AsyncStream<FrameEvent>
+    var preview: AVCaptureSession? { session }
     
-    /// For the live preview.
-    let session = AVCaptureSession()
-    /// Frames and problems, until `stop()`.
-    let events: AsyncStream<Event>
-    
-    private let eventSource: AsyncStream<Event>.Continuation
+    private let session = AVCaptureSession()
+    private let eventSource: AsyncStream<FrameEvent>.Continuation
     private let sessionQueue = DispatchQueue(label: "jyu.ClimbPulse.camera.session")
     private let frameQueue = DispatchQueue(label: "jyu.ClimbPulse.camera.frames")
     private let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)

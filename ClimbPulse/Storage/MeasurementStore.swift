@@ -6,19 +6,19 @@
 //
 
 import Foundation
-import SwiftUI
-import Combine
+import Observation
 
 /// Manages local persistence of measurements.
 @MainActor
-class MeasurementStore: ObservableObject {
+@Observable
+final class MeasurementStore {
     
     /// Newest first. Changes only after the file has been written.
-    @Published private(set) var measurements: [Measurement] = []
+    private(set) var measurements: [Measurement] = []
     /// Set when the saved file, or a part of it, could not be read at launch.
-    @Published private(set) var loadProblem: String?
+    private(set) var loadProblem: String?
     
-    private let fileName = "measurements.json"
+    @ObservationIgnored private let fileName = "measurements.json"
     private let unreadableCopyPrefix = "measurements-unreadable-"
     /// The file on disk holds entries that are missing from `measurements`.
     private var fileHasUnreadableEntries = false
@@ -43,12 +43,17 @@ class MeasurementStore: ObservableObject {
     }
 
     #if DEBUG
-    /// Temporary directory used only when a UI test passes an isolation launch argument.
-    /// It is emptied first, so every launch starts without measurements.
+    /// Temporary directory used only when a UI test passes one of these launch arguments.
+    /// It is emptied first, so every launch starts without measurements, and synthetic ones
+    /// never end up between real ones.
     static func launchIsolatedDirectory() -> URL? {
         let arguments = ProcessInfo.processInfo.arguments
-        let wantsIsolation = arguments.contains("-ClimbPulseUITestIsolatedStorage")
-            || arguments.contains("-ClimbPulseShowFixtureResults")
+        let wantsIsolation = [
+            "-ClimbPulseUITestIsolatedStorage",
+            "-ClimbPulseShowFixtureResults",
+            "-ClimbPulseSyntheticPulse",
+            "-ClimbPulseSampleHistory"
+        ].contains(where: arguments.contains)
         guard wantsIsolation else { return nil }
 
         let url = FileManager.default.temporaryDirectory
@@ -70,9 +75,15 @@ class MeasurementStore: ObservableObject {
         try write([measurement] + measurements)
     }
     
-    /// Delete a measurement by ID.
-    func delete(_ measurement: Measurement) throws {
-        try write(measurements.filter { $0.id != measurement.id })
+    /// Save changes to a stored measurement, such as another label.
+    func update(_ measurement: Measurement) throws {
+        try write(measurements.map { $0.id == measurement.id ? measurement : $0 })
+    }
+    
+    /// Delete one or more measurements.
+    func delete(_ removed: Measurement...) throws {
+        let ids = Set(removed.map(\.id))
+        try write(measurements.filter { !ids.contains($0.id) })
     }
     
     /// Delete all measurements, and the copies of files that could not be read.

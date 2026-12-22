@@ -62,6 +62,30 @@ final class MeasurementStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.measurements.map(\.id), [first.id])
     }
 
+    func testUpdateChangesOnlyThatMeasurementAndIsSaved() throws {
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        var first = sample(bpm: 60)
+        try store.save(first)
+        try store.save(sample(bpm: 70))
+
+        first.label = .recovery
+        first.note = "Third floor"
+        try store.update(first)
+
+        let reloaded = ClimbPulse.MeasurementStore(directory: directory).measurements
+        XCTAssertEqual(reloaded.map(\.bpm), [70, 60])
+        XCTAssertEqual(reloaded.map(\.label), [nil, .recovery])
+        XCTAssertEqual(reloaded.last?.note, "Third floor")
+    }
+
+    func testDeleteSeveralAtOnce() throws {
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        let all = [60, 70, 80].map(sample)
+        for measurement in all { try store.save(measurement) }
+        try store.delete(all[0], all[2])
+        XCTAssertEqual(ClimbPulse.MeasurementStore(directory: directory).measurements.map(\.bpm), [70])
+    }
+
     func testClearAllRemovesPersistedFileContents() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
         try store.save(sample(bpm: 66))

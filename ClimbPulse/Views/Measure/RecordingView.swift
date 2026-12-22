@@ -1,0 +1,196 @@
+//
+//  RecordingView.swift
+//  ClimbPulse
+//
+//  The screen during a recording. First it shows where the finger goes, then the heart rate
+//  and how much time is left. It is dark in both appearances: only the light of the camera counts.
+//
+
+import SwiftUI
+
+struct RecordingView: View {
+    /// The stage of a guided test. Nil for a single measurement.
+    var title: String?
+    let onFinish: (Measurement) -> Void
+    let onCancel: () -> Void
+    
+    @State private var recording = RecordingSession()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    
+    private var isMeasuring: Bool {
+        switch recording.phase {
+        case .measuring, .finished: true
+        case .waitingForFinger, .findingPulse, .failed: false
+        }
+    }
+    
+    var body: some View {
+        Group {
+            if case .failed(let problem) = recording.phase {
+                RecordingProblemView(problem: problem, onRetry: recording.start, onClose: onCancel)
+            } else {
+                page
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.paper.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .keepsScreenAwake()
+        .onAppear(perform: recording.start)
+        .onDisappear(perform: recording.cancel)
+        .onChange(of: recording.phase) { _, phase in
+            if case .finished(let measurement) = phase { onFinish(measurement) }
+        }
+        .onChange(of: guidance.title) { _, title in
+            AccessibilityNotification.Announcement(title).post()
+        }
+    }
+    
+    private var page: some View {
+        VStack(spacing: 0) {
+            topBar
+            GeometryReader { screen in
+                ScrollView {
+                    Group {
+                        if verticalSizeClass == .compact {
+                            HStack(spacing: 40) {
+                                VStack(alignment: .leading, spacing: 20) {
+                                    headline
+                                    countdown
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                VStack(spacing: 8) {
+                                    stage
+                                    pulse.frame(height: 56)
+                                }
+                            }
+                        } else {
+                            VStack(alignment: .leading, spacing: 16) {
+                                headline
+                                stage
+                                pulse.frame(height: 88)
+                                countdown
+                            }
+                        }
+                    }
+                    .readableColumn()
+                    .padding(.vertical, 12)
+                    .frame(minHeight: screen.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+    }
+    
+    // MARK: - Parts
+    
+    private var topBar: some View {
+        ZStack {
+            if let title {
+                Text(title)
+                    .font(.display(.headline))
+                    .foregroundStyle(Color.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            SymbolButton(title: "Cancel", symbol: "xmark", action: onCancel)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+    
+    /// Room for the large number and for two lines of help, so that nothing jumps.
+    private var headline: some View {
+        ZStack(alignment: .leading) {
+            if isMeasuring {
+                VStack(alignment: .leading, spacing: 0) {
+                    HeartRateText(bpm: recording.bpm)
+                    help
+                }
+                .transition(.nextStep(reduceMotion: reduceMotion))
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(guidance.title)
+                        .font(.display(.title))
+                        .fixedSize(horizontal: false, vertical: true)
+                    help
+                }
+                .transition(.nextStep(reduceMotion: reduceMotion))
+            }
+        }
+        .foregroundStyle(Color.ink)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
+        .animation(.settle, value: isMeasuring)
+    }
+    
+    private var help: some View {
+        Text(guidance.detail)
+            .font(.title3)
+            .foregroundStyle(Color.inkSoft)
+            .lineLimit(3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+    
+    private var stage: some View {
+        CountdownStairs(
+            progress: isMeasuring ? 1 - Double(recording.secondsLeft) / PulseRecorder.duration : nil,
+            heartSize: 52
+        ) {
+            BeatingHeart(beats: recording.beats, camera: isMeasuring ? nil : recording.preview)
+        }
+        .frame(minHeight: 170)
+    }
+    
+    private var pulse: some View {
+        PulseLine(recording: recording)
+            .opacity(recording.phase == .waitingForFinger ? 0 : 1)
+            .animation(.settle, value: recording.phase == .waitingForFinger)
+    }
+    
+    private var countdown: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 16))
+        return layout {
+            Text("\(recording.secondsLeft) seconds left")
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.settle, value: recording.secondsLeft)
+                .foregroundStyle(Color.ink)
+                .opacity(isMeasuring ? 1 : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Finish Now", action: recording.finishEarly)
+                .font(.headline)
+                .foregroundStyle(Color.ink)
+                .glassButton()
+                .controlSize(.large)
+                .opacity(recording.canFinishEarly ? 1 : 0)
+                .disabled(!recording.canFinishEarly)
+                .animation(.settle, value: recording.canFinishEarly)
+        }
+        .frame(minHeight: 52)
+    }
+    
+    private var guidance: (title: String, detail: String) {
+        switch recording.phase {
+        case .waitingForFinger:
+            ("Cover the Camera and Flash", "Rest the pad of your index finger lightly on the main camera and the flash.")
+        case .findingPulse:
+            ("Finding Your Pulse…", "Press lightly and hold still.")
+        case .measuring, .finished, .failed:
+            ("Hold Still", recording.quality == .noisy
+                ? "The signal is noisy. Press more lightly."
+                : "Hold still. The signal looks good.")
+        }
+    }
+}
+
+#Preview {
+    RecordingView(title: "Before", onFinish: { _ in }, onCancel: {})
+}

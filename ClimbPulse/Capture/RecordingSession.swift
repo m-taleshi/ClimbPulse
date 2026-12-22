@@ -6,22 +6,37 @@
 //
 
 import AVFoundation
-import Combine
-import UIKit
+import Observation
 
-final class RecordingSession: ObservableObject {
+/// Every value is separate and only changes when it is different. So thirty times a second only
+/// the pulse line is drawn again, and not the whole screen.
+@Observable
+final class RecordingSession {
     
-    @Published private(set) var recorder = PulseRecorder(userId: RecordingSession.userId)
+    private(set) var phase = PulseRecorder.Phase.waitingForFinger
+    /// The heart rate over the last 10 seconds.
+    private(set) var bpm: Int?
+    private(set) var quality: SignalQuality?
+    private(set) var secondsLeft = Int(PulseRecorder.duration)
+    private(set) var canFinishEarly = false
+    /// The filtered signal of the last seconds.
+    private(set) var waveform: [PPGSample] = []
+    /// Goes up with every heartbeat.
+    private(set) var beats = 0
     /// The running camera, for the live preview.
-    @Published private(set) var preview: AVCaptureSession?
+    private(set) var preview: AVCaptureSession?
     
-    private var recording: Task<Void, Never>?
+    @ObservationIgnored private var recorder = PulseRecorder(userId: RecordingSession.userId)
+    @ObservationIgnored private var beatTracker = BeatTracker()
+    @ObservationIgnored private var recording: Task<Void, Never>?
     
     /// Starts a new recording. Also used to try again.
     func start() {
         let previous = recording
         previous?.cancel()
         recorder = PulseRecorder(userId: Self.userId)
+        beatTracker = BeatTracker()
+        publish()
         recording = Task {
             await previous?.value
             await record()
@@ -36,36 +51,62 @@ final class RecordingSession: ObservableObject {
     /// Ends the measurement with what has been recorded so far.
     func finishEarly() {
         recorder.finish()
+        publish()
     }
     
     private func record() async {
         guard !Task.isCancelled else { return }
-        guard await AVCaptureDevice.requestAccess(for: .video) else { return recorder.fail(.accessDenied) }
+        guard let source = await openSource() else {
+            recorder.fail(.accessDenied)
+            return publish()
+        }
         guard !Task.isCancelled else { return }
         
-        let camera = PulseCamera()
-        preview = camera.session
-        // Nothing touches the screen for 30 seconds. It must not lock.
-        UIApplication.shared.isIdleTimerDisabled = true
+        preview = source.preview
         defer {
-            camera.stop()
+            source.stop()
             preview = nil
-            UIApplication.shared.isIdleTimerDisabled = false
         }
         
-        camera.start()
-        for await event in camera.events {
+        source.start()
+        for await event in source.events {
             switch event {
             case .frame(let frame):
                 let wasMeasuring = recorder.phase == .measuring
                 recorder.add(frame)
                 let isMeasuring = recorder.phase == .measuring
-                if isMeasuring != wasMeasuring { camera.setExposure(locked: isMeasuring) }
+                if isMeasuring != wasMeasuring { source.setExposure(locked: isMeasuring) }
             case .failed(let problem):
                 recorder.fail(problem)
             }
+            publish()
             if recorder.isOver { return }
         }
+    }
+    
+    /// Asks for the camera. Nil without permission.
+    private func openSource() async -> (any FrameSource)? {
+        #if DEBUG
+        if let synthetic = SyntheticCamera.next() { return synthetic }
+        #endif
+        guard await AVCaptureDevice.requestAccess(for: .video) else { return nil }
+        return PulseCamera()
+    }
+    
+    private func publish() {
+        waveform = recorder.waveform
+        if let reading = recorder.liveReading, beatTracker.hasNewBeat(in: recorder.waveform, bpm: reading.bpm) {
+            beats += 1
+        }
+        set(\.phase, to: recorder.phase)
+        set(\.bpm, to: recorder.liveReading.map { Int($0.bpm.rounded()) })
+        set(\.quality, to: recorder.liveReading?.quality)
+        set(\.secondsLeft, to: recorder.secondsLeft)
+        set(\.canFinishEarly, to: recorder.canFinishEarly)
+    }
+    
+    private func set<Value: Equatable>(_ property: ReferenceWritableKeyPath<RecordingSession, Value>, to value: Value) {
+        if self[keyPath: property] != value { self[keyPath: property] = value }
     }
     
     /// A random id for this installation. It does not identify the person.

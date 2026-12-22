@@ -15,6 +15,8 @@ let package = Package(
             // These need iOS. Everything else in the folder is tested here.
             exclude: [
                 "Assets.xcassets",
+                "Capture/ClimbMeter.swift",
+                "Capture/FrameSource.swift",
                 "Capture/PulseCamera.swift",
                 "Capture/RecordingSession.swift",
                 "ClimbPulseApp.swift",

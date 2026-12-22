@@ -25,6 +25,19 @@ struct Measurement: Codable, Equatable, Identifiable {
     let quality: SignalQuality   // Signal quality assessment
     let ppgData: [Double]        // Downsampled PPG values for storage
     
+    // Added later. Missing in older files, so all of them are optional.
+    
+    /// The heart rate over the last 10 seconds, for every second of the recording.
+    let heartRates: [Double?]?
+    /// What the measurement was taken for.
+    var label: RecordingLabel?
+    var note: String?
+    /// The activity right before this measurement. Only on the After of a guided test.
+    var activity: Activity?
+    
+    /// When the recording began. `timestamp` is its end.
+    var start: Date { timestamp.addingTimeInterval(-duration) }
+    
     init(
         userId: String,
         timestamp: Date = Date(),
@@ -32,7 +45,11 @@ struct Measurement: Codable, Equatable, Identifiable {
         sampleRate: Double,
         bpm: Int,
         quality: SignalQuality,
-        ppgData: [Double]
+        ppgData: [Double],
+        heartRates: [Double?]? = nil,
+        label: RecordingLabel? = nil,
+        note: String? = nil,
+        activity: Activity? = nil
     ) {
         self.id = UUID()
         self.userId = userId
@@ -43,6 +60,10 @@ struct Measurement: Codable, Equatable, Identifiable {
         self.bpm = bpm
         self.quality = quality
         self.ppgData = ppgData
+        self.heartRates = heartRates
+        self.label = label
+        self.note = note
+        self.activity = activity
     }
     
     /// Get device model name
@@ -57,34 +78,55 @@ struct Measurement: Codable, Equatable, Identifiable {
         return marketingName(for: identifier)
     }
     
-    /// Map hardware identifier to marketing name (partial list, extend as needed).
+    /// The names of all iPhones that run iOS 18, as Xcode lists them. Other devices keep their identifier.
     private static func marketingName(for identifier: String) -> String {
         let map: [String: String] = [
-            // iPhone 14 family
+            "iPhone11,2": "iPhone XS",
+            "iPhone11,4": "iPhone XS Max",
+            "iPhone11,6": "iPhone XS Max",
+            "iPhone11,8": "iPhone XR",
+            "iPhone12,1": "iPhone 11",
+            "iPhone12,3": "iPhone 11 Pro",
+            "iPhone12,5": "iPhone 11 Pro Max",
+            "iPhone12,8": "iPhone SE (2nd generation)",
+            "iPhone13,1": "iPhone 12 mini",
+            "iPhone13,2": "iPhone 12",
+            "iPhone13,3": "iPhone 12 Pro",
+            "iPhone13,4": "iPhone 12 Pro Max",
+            "iPhone14,2": "iPhone 13 Pro",
+            "iPhone14,3": "iPhone 13 Pro Max",
+            "iPhone14,4": "iPhone 13 mini",
+            "iPhone14,5": "iPhone 13",
+            "iPhone14,6": "iPhone SE (3rd generation)",
             "iPhone14,7": "iPhone 14",
             "iPhone14,8": "iPhone 14 Plus",
             "iPhone15,2": "iPhone 14 Pro",
             "iPhone15,3": "iPhone 14 Pro Max",
-            // iPhone 13 family
-            "iPhone14,5": "iPhone 13",
-            "iPhone14,2": "iPhone 13 Pro",
-            "iPhone14,3": "iPhone 13 Pro Max",
-            "iPhone14,4": "iPhone 13 mini",
-            // iPhone 12 family
-            "iPhone13,4": "iPhone 12 Pro Max",
-            "iPhone13,3": "iPhone 12 Pro",
-            "iPhone13,2": "iPhone 12",
-            "iPhone13,1": "iPhone 12 mini"
+            "iPhone15,4": "iPhone 15",
+            "iPhone15,5": "iPhone 15 Plus",
+            "iPhone16,1": "iPhone 15 Pro",
+            "iPhone16,2": "iPhone 15 Pro Max",
+            "iPhone17,1": "iPhone 16 Pro",
+            "iPhone17,2": "iPhone 16 Pro Max",
+            "iPhone17,3": "iPhone 16",
+            "iPhone17,4": "iPhone 16 Plus",
+            "iPhone17,5": "iPhone 16e",
+            "iPhone18,1": "iPhone 17 Pro",
+            "iPhone18,2": "iPhone 17 Pro Max",
+            "iPhone18,3": "iPhone 17",
+            "iPhone18,4": "iPhone Air",
+            "iPhone18,5": "iPhone 17e",
+            "iPhone19,2": "iPhone 18 Pro",
+            "iPhone19,3": "iPhone 18 Pro Max",
+            "iPhone19,4": "iPhone Duo",
+            "iPhone19,7": "iPhone 18 Pro Max"
         ]
         return map[identifier] ?? identifier
     }
     
     /// Formatted date string for display
     var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        return formatter.string(from: timestamp)
+        timestamp.formatted(date: .abbreviated, time: .shortened)
     }
     
     /// Convert to JSON Data for API upload
@@ -94,5 +136,3 @@ struct Measurement: Codable, Equatable, Identifiable {
         return try? encoder.encode(self)
     }
 }
-
-

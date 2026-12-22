@@ -2,47 +2,30 @@
 //  ContentView.swift
 //  ClimbPulse
 //
-//  Main content view - entry point for the app UI.
+//  The four tabs.
 //
 
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var measurementStore = MeasurementStore()
-    @State private var selectedTab = 1
+    private enum Page {
+        case measure, compare, history, profile
+    }
+    
+    @State private var page = Page.measure
     
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack {
-                HistoryView()
-            }
-            .tabItem {
-                Label("History", systemImage: "clock.arrow.circlepath")
-            }
-            .tag(0)
-            .environmentObject(measurementStore)
-            
-            NavigationStack {
-                HomeView()
-            }
-            .tabItem {
-                Image(systemName: "plus.circle.fill")
-                Text("Record")
-            }
-            .tag(1)
-            .environmentObject(measurementStore)
-            
-            NavigationStack {
-                ProfileView()
-            }
-            .tabItem {
-                Label("Profile", systemImage: "person.crop.circle")
-            }
-            .tag(2)
+        TabView(selection: $page) {
+            Tab("Measure", systemImage: "heart.fill", value: .measure) { MeasureView() }
+            Tab("Compare", systemImage: "stairs", value: .compare) { CompareView() }
+            Tab("History", systemImage: "calendar", value: .history) { HistoryView() }
+            Tab("Profile", systemImage: "person.crop.circle", value: .profile) { ProfileView() }
         }
+        .tint(.ink)
     }
 }
 
 #Preview {
     ContentView()
+        .environment(MeasurementStore())
 }
