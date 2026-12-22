@@ -1,0 +1,79 @@
+//
+//  HowItWorksView.swift
+//  ClimbPulse
+//
+
+import SwiftUI
+
+/// The method, its limits, and where the data goes, in plain words.
+struct HowItWorksView: View {
+    /// True in a sheet, which needs its own way out.
+    var showsClose = false
+    
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                topic("Light through a finger", """
+                    The flash shines into your fingertip, and the camera measures its brightness about 30 times a \
+                    second. With each heartbeat more blood flows in and lets a little less light through.
+                    """)
+                topic("From light to heart rate", """
+                    ClimbPulse filters the brightness, finds every beat, and measures the time between beats. The \
+                    result is the average over the whole recording. The number you see while measuring covers the \
+                    last 10 seconds.
+                    """)
+                topic("Good or noisy signal", """
+                    A signal is good when at least four of five beats come at a regular distance. It tells how clean \
+                    the recording was, and not how close the number is to your true heart rate.
+                    """)
+                topic("Before and after", """
+                    A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \
+                    the heart rate falls quickly. To compare tests with each other, do the same activity at the \
+                    same pace, such as four to six floors of the same stairs. If you go up during a short activity, \
+                    the barometer in your iPhone measures the height.
+                    """)
+                topic("What it cannot do", """
+                    ClimbPulse is a research app and not a medical device. It has not been compared with an ECG in a \
+                    study. Movement, cold fingers, pressing too hard, and an irregular heartbeat can all give a wrong \
+                    number. Do not use it for a diagnosis or a treatment. Talk to a doctor about your health, and get \
+                    help at once if you have chest pain, faint, or cannot breathe well.
+                    """)
+                topic("Your data", """
+                    Your measurements are stored on this iPhone, and in its backup if you make one. ClimbPulse has no \
+                    account and sends nothing. A result leaves the phone only when you share or export it yourself. \
+                    The camera picture is never saved.
+                    """)
+                Link("Read the full method", destination: AppLink.website)
+                    .font(.headline)
+                    .underline()
+            }
+            .foregroundStyle(Color.ink)
+            .readableColumn()
+            .padding(.vertical, 16)
+        }
+        .pageBackground()
+        .pageTitle("How It Works")
+        .toolbar {
+            if showsClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark") { dismiss() }
+                }
+            }
+        }
+        .tint(.ink)
+    }
+    
+    private func topic(_ title: String, _ text: String) -> some View {
+        PageSection(title: title) {
+            Text(text)
+                .foregroundStyle(Color.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack { HowItWorksView(showsClose: true) }
+}

@@ -39,6 +39,16 @@ More blood in the fingertip lets less light through, so a heartbeat is a dip in 
 
 Why the period comes first: at rest, a pulse often has a second, smaller wave after the main one. Counting peaks alone can take it for a beat. A second wave repeats the signal less than half as well as a full beat does, which is what the 55% is for. After two beats the signal repeats too, so the first good match is used and not the best one. Otherwise a fast, noisy pulse can be read as half its rate.
 
+## Heart rate during the recording
+
+The app saves the live BPM once per second. Each value covers the 10 seconds before it, so the curve is smooth and shows a change some seconds late. The first values also use samples from before the countdown. A second without a pulse stays empty.
+
+## Height and climbing power
+
+In a Before & After test, `ClimbMeter` reads the relative altitude of the phone's barometer. The height is the difference between Start and the end of the After recording, because the barometer lags a few seconds behind. It is kept only when it is at least 2 meters up and the activity took at most 10 minutes: air pressure also changes with the weather. It is the height from start to end, not the sum of all climbs, and it has not been compared with a measured staircase.
+
+Climbing power is body weight × 9.807 × height ÷ time, in watts. It needs the weight from the profile and a climb of at least 0.1 meters per second. It is the mean power that lifts the body, without the work of walking, so it is not the power of the muscles. A [stair ascent study](https://doi.org/10.1111/cpf.70073) used the same formula. The app derives no fitness score or VO2max from it.
+
 ## Regression baseline
 
 The synthetic signals listed in [TESTING.md](TESTING.md) stay within 1 BPM of their true rate: every whole rate from 45 to 190 BPM, other frame rates, dropped frames, drift, light noise, clipping, spikes, and lifelike pulses with a second wave and uneven beats. Signals without a pulse give no BPM, apart from at most 2 of 200 random ones.
@@ -50,7 +60,7 @@ The first version of the estimator counted peaks on whole frames, cut off the de
 ## Known limits
 
 - There is no reference-device comparison in this repository.
-- A rate that changes during the recording, such as in the first minute after exercise, is saved as its mean over the 30 seconds.
+- A rate that changes during the recording, such as in the first minute after exercise, is saved as its mean over the 30 seconds. The curve shows how it changed.
 - The estimator looks for a regular rhythm. An irregular heartbeat can give no BPM or a Noisy one.
 - The signal is the green channel, which is very dark behind a lit fingertip. [Issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23).
 

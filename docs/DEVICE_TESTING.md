@@ -6,7 +6,7 @@ Do not commit the recording, a screen capture that shows personal profile data, 
 
 ## Placing the finger
 
-Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the ring turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is found, which takes at least 4 seconds. It starts over when the finger is lifted.
+Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the heart turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is found, which takes at least 4 seconds. It starts over when the finger is lifted.
 
 To install a build on a connected iPhone from the command line:
 
@@ -38,7 +38,7 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | Check | Result | Note |
 | --- | --- | --- |
 | Camera permission granted | | |
-| Camera permission denied: Start Measurement explains it and opens Settings | | |
+| Camera permission denied: Measure Once explains it and opens Settings | | |
 | Camera session starts | | |
 | An interruption ends the recording with a message, and Try Again works | | |
 | No finger for 45 seconds ends with a message, and the flashlight turns off | | |
@@ -59,6 +59,13 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | The waveform is visible during and after the measurement | | |
 | The measurement appears in History after it is saved | | |
 | The result can be shared as text | | |
+| Before & After: the whole test, on stairs | | |
+| Motion access is asked for before the activity, and the test works without it | | |
+| The meters climbed are close to the real height of the stairs | | |
+| The clock is right after the phone was locked during the activity | | |
+| The clock is still running after the app was closed during the activity | | |
+| The After finds a pulse with a fast heart and heavy breathing | | |
+| Compare shows the test | | |
 | Backgrounding and foregrounding during a measurement | | |
 | Repeated measurements do not show an obvious thermal problem | | |
 | Another supported iPhone model, if one is available | | |

@@ -62,6 +62,49 @@ final class MeasurementStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.measurements.map(\.id), [first.id])
     }
 
+    func testUpdateChangesOnlyThatMeasurementAndIsSaved() throws {
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        var first = sample(bpm: 60)
+        try store.save(first)
+        try store.save(sample(bpm: 70))
+
+        first.label = .recovery
+        first.note = "Third floor"
+        try store.update(first)
+
+        let reloaded = ClimbPulse.MeasurementStore(directory: directory).measurements
+        XCTAssertEqual(reloaded.map(\.bpm), [70, 60])
+        XCTAssertEqual(reloaded.map(\.label), [nil, .recovery])
+        XCTAssertEqual(reloaded.last?.note, "Third floor")
+    }
+
+    /// A guided test saves everything it has each time, so that an earlier failure is made good.
+    func testSaveSeveralAddsUpdatesAndReplaces() throws {
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        let old = sample(bpm: 75)
+        try store.save(old)
+        try store.save(sample(bpm: 58))
+
+        var before = ClimbPulse.Measurement.sample(62, .before)
+        let after = ClimbPulse.Measurement.sample(128, .after, minute: 3)
+        try store.save([before], replacing: [old.id])
+        XCTAssertEqual(store.measurements.map(\.bpm), [62, 58])
+
+        before.note = "Changed"
+        try store.save([before, after], replacing: [old.id])
+        let reloaded = ClimbPulse.MeasurementStore(directory: directory).measurements
+        XCTAssertEqual(reloaded.map(\.bpm), [128, 62, 58])
+        XCTAssertEqual(reloaded[1].note, "Changed")
+    }
+
+    func testDeleteSeveralAtOnce() throws {
+        let store = ClimbPulse.MeasurementStore(directory: directory)
+        let all = [60, 70, 80].map(sample)
+        for measurement in all { try store.save(measurement) }
+        try store.delete(all[0], all[2])
+        XCTAssertEqual(ClimbPulse.MeasurementStore(directory: directory).measurements.map(\.bpm), [70])
+    }
+
     func testClearAllRemovesPersistedFileContents() throws {
         let store = ClimbPulse.MeasurementStore(directory: directory)
         try store.save(sample(bpm: 66))
