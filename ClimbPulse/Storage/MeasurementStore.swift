@@ -38,6 +38,7 @@ class MeasurementStore: ObservableObject {
 
     #if DEBUG
     /// Temporary directory used only when a UI test passes an isolation launch argument.
+    /// It is emptied first, so every launch starts without measurements.
     static func launchIsolatedDirectory() -> URL? {
         let arguments = ProcessInfo.processInfo.arguments
         let wantsIsolation = arguments.contains("-ClimbPulseUITestIsolatedStorage")
@@ -46,6 +47,7 @@ class MeasurementStore: ObservableObject {
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("ClimbPulseUITests", isDirectory: true)
+        try? FileManager.default.removeItem(at: url)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

@@ -12,6 +12,10 @@ import Foundation
 enum UITestFixtures {
     static let sampleBPM = 72
 
+    /// The result to open the app with, when a UI test asks for it.
+    static let launchResult: Measurement? =
+        ProcessInfo.processInfo.arguments.contains("-ClimbPulseShowFixtureResults") ? sampleMeasurement : nil
+
     static var sampleMeasurement: Measurement {
         Measurement(
             userId: "uitest-fixture",

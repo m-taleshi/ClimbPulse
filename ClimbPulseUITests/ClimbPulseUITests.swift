@@ -68,16 +68,43 @@ final class ClimbPulseUITests: XCTestCase {
         alert.buttons["OK"].tap()
     }
 
-    func testFixtureResultsScreenShowsTheSyntheticMeasurement() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-ClimbPulseShowFixtureResults", "-ClimbPulseUITestIsolatedStorage"]
-        app.launch()
-
-        XCTAssertTrue(app.staticTexts["Measurement Complete"].waitForExistence(timeout: 8))
+    func testResultScreenShowsTheMeasurementAndASaveButton() {
+        let app = launchWithResult()
         XCTAssertTrue(app.staticTexts["72"].exists)
         XCTAssertTrue(app.staticTexts["Signal Quality: Good"].exists)
         XCTAssertTrue(app.staticTexts["PPG Recording"].exists)
-        XCTAssertTrue(app.buttons["Done"].exists)
+        XCTAssertTrue(app.buttons["Save Result"].isHittable, "Save must be visible without scrolling")
+        XCTAssertFalse(app.buttons["Done"].exists)
+    }
+
+    func testSaveResultSavesAndReturnsToTheRecordScreen() {
+        let app = launchWithResult()
+        app.buttons["Save Result"].tap()
+
+        XCTAssertTrue(app.staticTexts["Last Measurement"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Measurement Complete"].exists)
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["72"].waitForExistence(timeout: 5))
+    }
+
+    func testDiscardAsksFirstAndSavesNothing() {
+        let app = launchWithResult()
+        app.buttons["Discard"].tap()
+        let confirm = app.buttons["Discard Measurement"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        XCTAssertTrue(app.buttons["Start Measurement"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["No Measurements Yet"].waitForExistence(timeout: 5))
+    }
+
+    /// Opens the app on the result of a synthetic 72 BPM measurement.
+    private func launchWithResult() -> XCUIApplication {
+        let app = launch(extraArguments: ["-ClimbPulseShowFixtureResults"])
+        dismissSystemCameraPromptIfNeeded(allow: true)
+        XCTAssertTrue(app.staticTexts["Measurement Complete"].waitForExistence(timeout: 8))
+        return app
     }
 
     private func launch(extraArguments: [String] = []) -> XCUIApplication {
