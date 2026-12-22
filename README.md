@@ -87,7 +87,9 @@ Bug reports and ideas are welcome as [issues](https://github.com/m-taleshi/Climb
 
 ## Cite
 
-If you use ClimbPulse or its code in your work, please cite it. GitHub shows the reference under "Cite this repository", from [CITATION.cff](CITATION.cff).
+The article on our heart-rate method is not published yet. Its reference will be added here when it is, and the details at [smartphone-ppg-stair-test](https://github.com/m-taleshi/smartphone-ppg-stair-test).
+
+Until then, if you use ClimbPulse or its code in your work, please cite the app. GitHub shows the reference under "Cite this repository", from [CITATION.cff](CITATION.cff).
 
 ## License
 
