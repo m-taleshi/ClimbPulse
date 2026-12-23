@@ -24,7 +24,7 @@ struct TestResultView: View {
                         isSaved: isSaved, saved: "Before and After are saved", notSaved: "This test is not saved yet"
                     )
                     ComparisonPage(comparison: comparison) {
-                        PageSection(title: "How hard was it?") {
+                        PageSection(title: "How hard did it feel?") {
                             EffortScale(effort: $effort)
                         }
                         PageSection(title: "Note") {
@@ -44,7 +44,7 @@ struct TestResultView: View {
                 }
             }
             .pageTitle("Your Test")
-            .toolbar { ShareLink(item: comparison.shareText) }
+            .toolbar { ShareReportButton(report: Report(Comparison(comparison.first, comparison.second.with(note: note)))) }
         }
         .onChange(of: effort) { _, effort in onEdit { $0.activity?.effort = effort } }
         // iOS can close an app in the background at any time.

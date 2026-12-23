@@ -2,7 +2,7 @@
 //  PulseRecorder.swift
 //  ClimbPulse
 //
-//  The rules of one recording: wait for a finger, find its pulse, measure for 30 seconds.
+//  The rules of one recording: wait for a finger, find its pulse, measure for the chosen time.
 //  It only sees numbers, so it is tested without a camera.
 //
 
@@ -28,18 +28,21 @@ struct PulseRecorder {
         case failed(RecordingProblem)
     }
     
-    /// Seconds that are measured once the pulse is found.
-    static let duration: TimeInterval = 30
     /// Seconds after which a measurement can be ended early.
     static let shortestDuration: TimeInterval = 10
     /// Seconds after which the recording gives up on finding a finger, and then on finding its pulse.
     static let searchLimit: TimeInterval = 45
     /// Seconds without a finger, or without a frame, after which the recording starts over.
     static let longestGap: TimeInterval = 0.5
+    /// Seconds that are read at once. The beat count expects one steady rate, and a heart that slows
+    /// down after an activity does not keep one for much longer.
+    static let stretch: TimeInterval = 30
     
     let userId: String
     /// The stage of a guided test. Nil for a single measurement.
     let stage: ActivityTest.Stage?
+    /// Seconds to measure once the pulse is found.
+    let duration: TimeInterval
     
     private(set) var phase = Phase.waitingForFinger
     /// The heart rate over the last 10 seconds.
@@ -59,9 +62,10 @@ struct PulseRecorder {
     /// The live heart rate at every second of the measurement.
     private var heartRates: [Double?] = []
     
-    init(userId: String, stage: ActivityTest.Stage? = nil) {
+    init(userId: String, stage: ActivityTest.Stage? = nil, duration: TimeInterval = RecordingLength.usual.seconds) {
         self.userId = userId
         self.stage = stage
+        self.duration = duration
     }
     
     var isOver: Bool {
@@ -77,7 +81,7 @@ struct PulseRecorder {
         return last.timestamp - measuringStart
     }
     
-    var secondsLeft: Int { Int((Self.duration - elapsed).rounded(.up)) }
+    var secondsLeft: Int { Int((duration - elapsed).rounded(.up)) }
     var canFinishEarly: Bool { elapsed >= Self.shortestDuration }
     
     mutating func add(_ frame: Frame) {
@@ -87,7 +91,7 @@ struct PulseRecorder {
         let gaps = [frames.last?.timestamp, lastFrame].compactMap { $0 }.map { frame.timestamp - $0 }
         if gaps.contains(where: { $0 < 0 || $0 > Self.longestGap }) {
             // Nothing measured so far can be used.
-            self = PulseRecorder(userId: userId, stage: stage)
+            self = PulseRecorder(userId: userId, stage: stage, duration: duration)
         }
         lastFrame = frame.timestamp
         
@@ -109,7 +113,7 @@ struct PulseRecorder {
     mutating func finish() {
         guard phase == .measuring else { return }
         let measured = frames.filter { $0.timestamp >= measuringStart }
-        guard let reading = reader.reading(of: measured, trying: settings), elapsed > 0 else { return fail(.noPulse) }
+        guard elapsed > 0, let reading = reading(of: measured) else { return fail(.noPulse) }
         phase = .finished(Measurement(
             userId: userId,
             duration: elapsed,
@@ -126,11 +130,29 @@ struct PulseRecorder {
         phase = .failed(problem)
     }
     
+    /// The mean heart rate of the measured frames, read in stretches of about 30 seconds. At least
+    /// half of them must show a pulse. The signal is good when four of five stretches are.
+    private func reading(of measured: [Frame]) -> PulseReader.Reading? {
+        let count = max(Int((elapsed / Self.stretch).rounded()), 1)
+        let readings = (0..<count).compactMap { index in
+            let stretch = measured[(measured.count * index / count)..<(measured.count * (index + 1) / count)]
+            return reader.reading(of: Array(stretch), trying: settings)
+        }
+        guard !readings.isEmpty, 2 * readings.count >= count else { return nil }
+        let good = readings.filter { $0.quality == .good }.count
+        let green = readings.filter { $0.light == .green }.count
+        return PulseReader.Reading(
+            bpm: readings.map(\.bpm).reduce(0, +) / Double(readings.count),
+            quality: Double(good) >= 0.8 * Double(count) ? .good : .noisy,
+            light: 2 * green >= readings.count ? .green : .red
+        )
+    }
+    
     private mutating func read(_ frame: Frame) {
         frames.append(frame)
         waveform = reader.waveform(of: frames, in: light, lastSeconds: 6)
         
-        if phase == .measuring, elapsed >= Self.duration { return finish() }
+        if phase == .measuring, elapsed >= duration { return finish() }
         guard frame.timestamp >= nextReading else { return }
         nextReading = frame.timestamp + 1
         liveReading = reader.reading(of: frames, trying: settings, lastSeconds: 10)
@@ -175,7 +197,7 @@ nonisolated enum RecordingProblem: Equatable, Sendable {
         case .accessDenied: "ClimbPulse reads your pulse with the camera. Allow the camera in Settings, then try again."
         case .noCamera: "This device has no rear camera that ClimbPulse can use."
         case .cameraFailed: "Close other apps that use the camera, then try again."
-        case .interrupted: "Keep ClimbPulse open until the 30 seconds are over."
+        case .interrupted: "Keep ClimbPulse open until the recording is over."
         case .noFinger: "Rest the pad of your index finger on the main camera and the flash. Both must be covered."
         case .noPulse: "Press lightly and hold still. Pressing hard stops the blood flow, and cold fingers have a weak pulse."
         }

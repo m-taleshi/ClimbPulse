@@ -2,7 +2,7 @@
 //  HistoryUITests.swift
 //  ClimbPulseUITests
 //
-//  Saved measurements: filter, change, delete, and compare them. Uses synthetic sample data.
+//  Saved measurements: filter, change, and delete them. Uses synthetic sample data.
 //
 
 import XCTest
@@ -66,21 +66,5 @@ final class HistoryUITests: UITestCase {
         tap(app.buttons["Save Result"])
         openTab("History")
         expect(element(containing: "No label"))
-    }
-
-    func testCompareAnyTwoMeasurements() {
-        launch("-ClimbPulseSampleHistory")
-        openTab("Compare")
-        expect(app.staticTexts["Your 6 tests"])
-        let choose = app.buttons["Compare Any Two"]
-        while !choose.isHittable { app.swipeUp() }
-        choose.tap()
-        XCTAssertFalse(app.buttons["Choose Two"].isEnabled)
-        app.cells.element(boundBy: 0).tap()
-        app.cells.element(boundBy: 2).tap()
-        // The tab behind the sheet has the same name.
-        app.buttons.matching(identifier: "Compare").allElementsBoundByIndex.last?.tap()
-        expect(element(containing: "Before to Resting"))
-        expect(element(containing: "from the end of the first recording to the start of the second"))
     }
 }

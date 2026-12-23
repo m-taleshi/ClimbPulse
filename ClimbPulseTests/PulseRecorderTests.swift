@@ -119,6 +119,52 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(measurement.duration, 30, accuracy: 0.05)
     }
 
+    func testTheChosenTimeCountsAlsoAfterLiftingTheFinger() throws {
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.oneMinute.seconds)
+        addPulse(bpm: 72, seconds: 20)
+        addScene(seconds: 1)
+        XCTAssertEqual(recorder.secondsLeft, 60)
+        addPulse(bpm: 72, seconds: 70)
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(measurement.duration, 60, accuracy: 0.05)
+        XCTAssertEqual(try XCTUnwrap(measurement.heartRates).count, 60, accuracy: 1)
+        XCTAssertEqual(measurement.bpm, 72)
+        XCTAssertEqual(measurement.quality, .good)
+    }
+
+    /// Read in one piece, this recording gives 6 BPM less.
+    func testALongRecordingOfAHeartThatSlowsDown() throws {
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.threeMinutes.seconds)
+        let (samples, beats) = SyntheticPPG.slowingPulse(from: 160, to: 95, duration: 200)
+        var start: TimeInterval?
+        for sample in samples {
+            recorder.add(.init(timestamp: sample.timestamp, red: 150, green: sample.value / 5))
+            if start == nil, recorder.phase == .measuring { start = sample.timestamp }
+        }
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        func rate(from begin: Double, for seconds: Double) throws -> Double {
+            let inside = beats.filter { $0 >= begin && $0 < begin + seconds }
+            return 60 * Double(inside.count - 1) / (try XCTUnwrap(inside.last) - inside[0])
+        }
+        XCTAssertEqual(Double(measurement.bpm), try rate(from: XCTUnwrap(start), for: 180), accuracy: 1)
+        XCTAssertEqual(Double(measurement.bpmAtStart), try rate(from: XCTUnwrap(start), for: 30), accuracy: 2)
+        XCTAssertEqual(measurement.quality, .good)
+    }
+
+    func testALongRecordingNeedsAPulseInHalfOfIt() throws {
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.twoMinutes.seconds)
+        addPulse(bpm: 72, seconds: 70)
+        addNoise(seconds: 70)
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(measurement.bpm, 72, accuracy: 1)
+        XCTAssertEqual(measurement.quality, .noisy)
+
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.twoMinutes.seconds)
+        addPulse(bpm: 72, seconds: 36)
+        addNoise(seconds: 100)
+        XCTAssertEqual(recorder.phase, .failed(.noPulse))
+    }
+
     func testAShortFlickerDoesNotStartOver() throws {
         addPulse(bpm: 72, seconds: 15)
         addScene(seconds: 0.3)
@@ -190,6 +236,12 @@ final class PulseRecorderTests: XCTestCase {
     /// A gray surface instead of a finger.
     private func addScene(seconds: Double) {
         add(seconds: seconds) { _ in (98, 95) }
+    }
+
+    /// The finger is there, and its light says nothing about the pulse.
+    private func addNoise(seconds: Double) {
+        var generator = SeededGenerator(state: 3)
+        add(seconds: seconds) { _ in (150, 20 + generator.nextSignedUnit()) }
     }
 
     private func add(seconds: Double, color: (Double) -> (red: Double, green: Double)) {

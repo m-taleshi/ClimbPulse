@@ -18,12 +18,23 @@ extension Font {
     }
 }
 
-/// Gives navigation bar titles the same type. SwiftUI has no modifier for it.
-enum NavigationTitleStyle {
+/// Gives navigation bars the type and the color of the pages. SwiftUI has no modifier for the type.
+enum NavigationBarStyle {
     static func apply() {
         let bar = UINavigationBar.appearance()
-        bar.largeTitleTextAttributes = attributes(size: 34, style: .largeTitle)
-        bar.titleTextAttributes = attributes(size: 17, style: .headline)
+        bar.scrollEdgeAppearance = appearance(background: .clear)
+        // Text that scrolls under the bar does not show through its title. The hard scroll edge of
+        // iOS 26 does this too, but then the bar keeps its colors when the phone switches to dark mode.
+        bar.standardAppearance = appearance(background: .paper)
+    }
+    
+    private static func appearance(background: UIColor) -> UINavigationBarAppearance {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundColor = background
+        appearance.largeTitleTextAttributes = attributes(size: 34, style: .largeTitle)
+        appearance.titleTextAttributes = attributes(size: 17, style: .headline)
+        return appearance
     }
     
     private static func attributes(size: CGFloat, style: UIFont.TextStyle) -> [NSAttributedString.Key: Any] {

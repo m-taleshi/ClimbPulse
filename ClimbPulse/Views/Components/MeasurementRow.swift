@@ -59,7 +59,8 @@ struct MeasurementRow: View {
     
     private var details: String {
         let time = showsDay ? measurement.timestamp.relativeDayAndTime : measurement.timestamp.formatted(date: .omitted, time: .shortened)
-        return [time, measurement.quality == .noisy ? "Noisy signal" : nil, measurement.note]
+        let length = measurement.isLong ? measurement.duration.inWords : nil
+        return [time, length, measurement.quality == .noisy ? "Noisy signal" : nil, measurement.note]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

@@ -37,7 +37,7 @@ struct ResultView: View {
                     }
                     .animation(.settle, value: measurement.label)
                     PageSection(title: "Heart rate") { HeartRateCurves(measurement) }
-                    PageSection(title: "Pulse") { PulseStrip(measurement) }
+                    PageSection(title: "Pulse") { PulsePaper(measurement) }
                     PageSection(title: "Note") { NoteField(note: $note) }
                     PageSection(title: "Recording") { RecordingFacts(measurement: measurement) }
                 }
@@ -64,7 +64,7 @@ struct ResultView: View {
                         }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: measurement.shareText)
+                    ShareReportButton(report: Report(measurement.with(note: note)))
                 }
             }
         }
@@ -87,10 +87,8 @@ struct ResultView: View {
     }
     
     private func save() {
-        var measurement = measurement
-        measurement.note = note.trimmedOrNil
         do {
-            try store.save(measurement)
+            try store.save(measurement.with(note: note))
             onClose()
         } catch {
             saveError = error.localizedDescription
@@ -130,15 +128,10 @@ struct MeasurementHeadline: View {
 private extension Comparison {
     /// What a new After has to do with the Before.
     var link: String {
-        let difference = change == 0 ? "The same as" : change > 0 ? "\(change) BPM more than" : "\(-change) BPM less than"
-        return "\(difference) your Before of \(first.bpm) BPM, \(timeBetween.inWords) later."
-    }
-}
-
-extension Measurement {
-    var shareText: String {
-        let lines = ["ClimbPulse, \(formattedDate)", "\(label?.name ?? "Heart rate"): \(bpm) BPM", "\(quality.rawValue) signal", note]
-        return lines.compactMap { $0 }.joined(separator: "\n")
+        let part = isAboutTheStart ? "In the first 30 seconds " : ""
+        let difference = change == 0 ? "the same as" : change > 0 ? "\(change) BPM more than" : "\(-change) BPM less than"
+        let start = first.label == .before ? "your Before" : "your measurement at rest"
+        return "\(part)\(difference) \(start) of \(first.bpmAtStart) BPM, \(timeBetween.inWords) later.".capitalizedFirst
     }
 }
 

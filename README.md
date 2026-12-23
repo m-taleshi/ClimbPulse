@@ -5,7 +5,7 @@ Take your pulse, take the stairs, take it again. ClimbPulse measures heart rate 
 <p align="center">
   <img src="docs/media/app-start.png" width="200" alt="Start screen: the last test as a staircase from 61 up to 128 beats per minute, with the buttons Before &amp; After and Measure Once">
   <img src="docs/media/app-recording.png" width="200" alt="Recording: 62 BPM, the pulse line, 11 seconds left, and a heart that climbs one stair after the other">
-  <img src="docs/media/app-comparison.png" width="200" alt="Comparison: 67 beats per minute more after 1 minute 12 seconds of stairs, and the heart rate during both recordings">
+  <img src="docs/media/app-comparison.png" width="200" alt="A test: a staircase from 61 up to 128 beats per minute with a pale step at 180, the highest expected, and the words Moderate to vigorous">
   <img src="docs/media/app-trend.png" width="200" alt="Compare tab: six tests over five weeks, each a line from Before up to After">
 </p>
 <p align="center"><sub>Screenshots from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</sub></p>
@@ -27,9 +27,9 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
 4. **Judge.** Regular beats are labelled Good. When a signal is too noisy to count them, the app uses the method of our stair-test research and labels the result Noisy. Here too the signal has to repeat like a pulse. Without a pulse there is no heart rate.
 
-In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional.
+In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional. The result shows the heart rate from beat to beat, before and after. With your birth month, it also tells how hard the activity was for your heart, as a rough estimate. A test fits on one page, which you can share as a PDF.
 
-The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
+The countdown starts once a pulse is found. It takes 30 seconds, or up to 3 minutes if you choose so. Results stay in a JSON file on the phone; nothing is uploaded.
 
 </td>
 </tr>
@@ -37,13 +37,19 @@ The 30-second countdown starts once a pulse is found. Results stay in a JSON fil
 
 [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md) describes every step and its limits. The article about the stair-test method is not published yet, so its settings are only in the code. The details will follow at [smartphone-ppg-stair-test](https://github.com/m-taleshi/smartphone-ppg-stair-test).
 
+## The original app
+
+The idea of the stair test comes from [Porrastesti](https://www.jyu.fi/fi/hankkeet/porrastesti), an app and research project of the University of Jyväskylä (JYU) in Finland. The original app is free for [iPhone](https://apps.apple.com/fi/app/porrastesti-rfjm/id6746146061) and [Android](https://play.google.com/store/apps/details?id=fi.jyu.app.porrastesti&hl=fi), and estimates your endurance fitness.
+
+ClimbPulse is a separate, open-source version by Mansour Taleshi. It is not the version developed by JYU, and it may differ from it.
+
 ## Status
 
 ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
 
 - Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). The app has not been validated against a reference device.
-- There is no fitness score. The app shows what it measured and does not grade it.
+- There is no fitness score. The app describes how hard an activity was and does not grade the person.
 - Open method question: which colour channel to read first ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)). Movement of the finger can be taken for a pulse, see [the known limits](docs/PPG_VALIDATION.md#known-limits).
 
 ## Run it
@@ -70,11 +76,12 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | Path | What it is |
 | --- | --- |
 | `ClimbPulse/Capture/PulseCamera.swift` | Camera, flash, and the mean color of each frame |
-| `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, 30 seconds |
+| `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, countdown |
 | `ClimbPulse/Capture/PulseReader.swift` | Chooses the heart rate, and checks a noisy one |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Clear signals: filtering, peak detection, BPM, quality label |
 | `ClimbPulse/Capture/StairTestMethod.swift` | Noisy signals: the method of our stair-test research |
 | `ClimbPulse/Models/ActivityTest.swift` | The order of a test: Before, activity, After |
+| `ClimbPulse/Models/BeatRates.swift`, `Intensity.swift` | The heart rate from beat to beat, and how hard an activity was |
 | `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
 | `ClimbPulse/Views/` | The SwiftUI screens |
 | `ClimbPulseTests/`, `ClimbPulseUITests/` | Unit tests with synthetic pulses, and UI tests |

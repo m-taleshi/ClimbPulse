@@ -84,31 +84,23 @@ extension View {
     }
     
     /// Buttons that stay at the bottom while the page scrolls under them.
-    @ViewBuilder
     func bottomActions(@ViewBuilder _ actions: () -> some View) -> some View {
-        let bar = actions()
-            .readableColumn()
-            .padding(.vertical, 10)
-        if #available(iOS 26, *) {
-            safeAreaBar(edge: .bottom) { bar }
-                .scrollEdgeEffectStyle(.hard, for: .bottom)
-        } else {
-            safeAreaInset(edge: .bottom, spacing: 0) { bar.background(Color.paper) }
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            actions()
+                .readableColumn()
+                .padding(.vertical, 10)
+                .background(Color.paper)
         }
     }
     
     /// A close button at the top left while the page scrolls under it.
-    @ViewBuilder
     func closeBar(title: String = "Close", onClose: @escaping () -> Void) -> some View {
-        let bar = SymbolButton(title: title, symbol: "xmark", action: onClose)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-        if #available(iOS 26, *) {
-            safeAreaBar(edge: .top) { bar }
-                .scrollEdgeEffectStyle(.hard, for: .top)
-        } else {
-            safeAreaInset(edge: .top, spacing: 0) { bar.padding(.bottom, 8).background(Color.paper) }
+        safeAreaInset(edge: .top, spacing: 0) {
+            SymbolButton(title: title, symbol: "xmark", action: onClose)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(Color.paper)
         }
     }
 }

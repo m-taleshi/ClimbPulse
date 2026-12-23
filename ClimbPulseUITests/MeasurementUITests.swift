@@ -16,6 +16,7 @@ final class MeasurementUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["Take your pulse.\nGet moving.\nTake it again."].exists)
         tap(app.buttons["How It Works"])
         expect(app.staticTexts["What it cannot do"])
+        XCTAssertTrue(app.staticTexts["The original app"].exists)
         tap(app.buttons["Close"])
 
         openTab("Compare")
@@ -64,6 +65,23 @@ final class MeasurementUITests: UITestCase {
         finish.tap()
         expect(app.buttons["Save Result"])
         XCTAssertEqual(element("Heart rate").value as? String, "75 beats per minute")
+    }
+
+    func testARecordingCanTakeLonger() {
+        launch(pulse: "95-150", speed: 20)
+        let length = app.buttons["Recording length"]
+        expect(length)
+        XCTAssertEqual(length.value as? String, "30 seconds")
+        length.tap()
+        tap(app.buttons["Record 3 minutes"])
+        expect(app.buttons.matching(NSPredicate(format: "label == 'Recording length' AND value == '3 minutes'")).firstMatch)
+
+        tap(app.buttons["Measure Once"])
+        expect(element(containing: "2 minutes"), "The countdown begins at three minutes")
+        XCTAssertTrue(app.buttons["Save Result"].waitForExistence(timeout: 30))
+        let pulse = element("Recorded pulse, 180 seconds")
+        for _ in 0..<8 where !pulse.exists { app.swipeUp() }
+        XCTAssertTrue(pulse.exists, "The result shows all three minutes")
     }
 
     func testWithoutCameraAccessItExplainsWhatToDo() {

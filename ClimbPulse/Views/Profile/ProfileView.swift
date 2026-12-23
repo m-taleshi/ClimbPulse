@@ -42,7 +42,11 @@ struct ProfileView: View {
                 } header: {
                     Text("Body")
                 } footer: {
-                    Text("Your weight is used for the climbing power on stairs. Everything here is optional and stays on this iPhone.")
+                    Text("""
+                        Your birth month is used to estimate how hard an activity was for your heart, and your weight for \
+                        the climbing power on stairs. Everything here is optional and stays on this iPhone. Only your \
+                        weight is also in the CSV file, if you export one.
+                        """)
                 }
                 .listRowBackground(Color.raised)
                 
@@ -81,6 +85,8 @@ enum AppLink {
     static let website = URL(string: "https://m-taleshi.github.io/ClimbPulse/")!
     static let sourceCode = URL(string: "https://github.com/m-taleshi/ClimbPulse")!
     static let stairTestMethod = URL(string: "https://github.com/m-taleshi/smartphone-ppg-stair-test")!
+    /// The project page of the original app, in Finnish.
+    static let originalApp = URL(string: "https://www.jyu.fi/fi/hankkeet/porrastesti")!
 }
 
 private extension Bundle {

@@ -39,7 +39,7 @@ nonisolated struct RecordingLabel: RawRepresentable, Codable, Hashable, Sendable
     }
     
     /// After exercise, when a Before exercise still waits for it.
-    static func suggested(after measurements: [Measurement], now: Date = .now) -> RecordingLabel? {
+    @MainActor static func suggested(after measurements: [Measurement], now: Date = .now) -> RecordingLabel? {
         Comparison.openBefore(in: measurements, now: now).map { _ in after }
     }
     

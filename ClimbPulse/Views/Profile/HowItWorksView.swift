@@ -33,11 +33,21 @@ struct HowItWorksView: View {
                     The result is shown only when the signal repeats like a pulse. The article about this method is \
                     not published yet.
                     """)
+                topic("30 seconds or longer", """
+                    A recording takes 30 seconds. With the timer on the Measure tab you can make it up to 3 minutes \
+                    long, for example to see how your heart slows down after an activity. Compare always uses the \
+                    first 30 seconds, so that a long recording and a short one can be compared.
+                    """)
                 topic("Before and after", """
                     A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \
                     the heart rate falls quickly. To compare tests with each other, do the same activity at the \
                     same pace, such as four to six floors of the same stairs. If you go up during a short activity, \
                     the barometer in your iPhone measures the height.
+                    """)
+                topic("How hard it was", """
+                    With the birth month in your profile, Compare tells how hard an activity was for your heart, from \
+                    very light to near maximal. It looks at how far your heart rate went on its way from before the \
+                    activity to the highest one expected at your age. This is a rough estimate.
                     """)
                 topic("What it cannot do", """
                     ClimbPulse is a research app and not a medical device. It has not been compared with an ECG in a \
@@ -50,9 +60,15 @@ struct HowItWorksView: View {
                     account and sends nothing. A result leaves the phone only when you share or export it yourself. \
                     The camera picture is never saved.
                     """)
+                topic("The original app", """
+                    The idea of the stair test comes from Porrastesti, an app and research project of the University \
+                    of Jyväskylä (JYU) in Finland. ClimbPulse is a separate, open-source version by Mansour Taleshi. \
+                    It is not the version developed by JYU, and it may differ from it.
+                    """)
                 VStack(alignment: .leading, spacing: 16) {
                     Link("Read the full method", destination: AppLink.website)
                     Link("Stair-test method on GitHub", destination: AppLink.stairTestMethod)
+                    Link("About Porrastesti, in Finnish", destination: AppLink.originalApp)
                 }
                 .font(.headline)
                 .underline()

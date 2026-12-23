@@ -15,8 +15,16 @@ final class ComparisonTests: XCTestCase {
         let test = Comparison(.sample(130, .after, minute: 12), .sample(60, .before))
         XCTAssertEqual(test.measurements.map(\.bpm), [60, 130], "In the order they were taken")
         XCTAssertEqual(test.change, 70)
-        XCTAssertEqual(test.changeShare, 70.0 / 60, accuracy: 0.0001)
         XCTAssertEqual(test.timeBetween, 11.5 * 60, accuracy: 0.001)
+    }
+
+    func testALongAfterCountsWithItsStart() {
+        let falling = (0..<180).map { Double?(max(150 - Double($0), 90)) }
+        let test = Comparison(.sample(60, .before), .sample(101, .after, minute: 9, duration: 180, heartRates: falling))
+        XCTAssertEqual(test.change, 70, "130 BPM in the first 30 seconds")
+        XCTAssertTrue(test.isAboutTheStart)
+        XCTAssertEqual(test.timeBetween, 6 * 60, accuracy: 0.001, "It began 3 minutes before it ended")
+        XCTAssertFalse(Comparison(.sample(60, .before), .sample(130, .after, minute: 9)).isAboutTheStart)
     }
 
     func testEveryAfterGetsTheLatestBefore() {
@@ -28,9 +36,28 @@ final class ComparisonTests: XCTestCase {
         XCTAssertEqual(tests.map { $0.measurements.map(\.bpm) }, [[64, 120], [62, 128]], "The newest test is first")
     }
 
+    func testAMeasurementAtRestIsAlsoABefore() {
+        XCTAssertEqual(
+            Comparison.tests(in: [.sample(61, .resting), .sample(124, .after, minute: 5)]).map(\.change), [63]
+        )
+        XCTAssertEqual(
+            Comparison.tests(in: [.sample(64, .before), .sample(60, .resting, minute: 2), .sample(124, .after, minute: 9)]).map(\.first.bpm),
+            [60], "The latest one"
+        )
+        let guided = Activity(start: Sample.sampleDay, duration: 60)
+        XCTAssertEqual(
+            Comparison.tests(in: [
+                .sample(64, .before), .sample(60, .resting, minute: 2), .sample(124, .after, minute: 9, activity: guided)
+            ]).map(\.first.bpm),
+            [64], "A guided test has its own Before"
+        )
+        XCTAssertTrue(Comparison.tests(in: [.sample(60), .sample(124, .after, minute: 5)]).isEmpty, "Without a label nobody knows")
+    }
+
     func testMeasurementsThatDoNotBelongTogether() {
         XCTAssertTrue(Comparison.tests(in: [.sample(128, .after)]).isEmpty, "No Before")
         XCTAssertTrue(Comparison.tests(in: [.sample(62, .before), .sample(128, .after, minute: 361)]).isEmpty, "Another occasion")
+        XCTAssertTrue(Comparison.tests(in: [.sample(62, .resting), .sample(128, .after, minute: 361)]).isEmpty, "Another occasion")
         XCTAssertEqual(
             Comparison.tests(in: [.sample(62, .before), .sample(128, .after, minute: 3), .sample(110, .after, minute: 5)]).map(\.second.bpm),
             [128], "A Before counts once"

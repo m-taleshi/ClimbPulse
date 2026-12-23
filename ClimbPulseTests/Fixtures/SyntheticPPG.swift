@@ -74,11 +74,35 @@ enum SyntheticPPG {
         while beats[beats.count - 1] < duration + 3 {
             beats.append(beats[beats.count - 1] + 60 / bpm * (1 + beatVariation * generator.nextSignedUnit()))
         }
+        let samples = brightness(of: beats, duration: duration, secondWave: secondWave, noise: noise, generator: &generator)
+        let inside = beats.filter { $0 >= 0 && $0 < duration }
+        return (samples, 60 * Double(inside.count - 1) / (inside[inside.count - 1] - inside[0]))
+    }
 
-        let samples = (0..<Int(duration * 30)).map { index -> PPGSample in
+    /// The same after an activity: the heart rate falls, at first quickly.
+    /// - Returns: The samples, and the times of the beats in them.
+    static func slowingPulse(
+        from first: Double, to last: Double, duration: Double, seed: UInt64 = 1
+    ) -> (samples: [PPGSample], beats: [Double]) {
+        var generator = SeededGenerator(state: seed)
+        var beats = [-60 / first]
+        while let beat = beats.last, beat < duration + 3 {
+            let bpm = last + (first - last) * exp(-max(beat, 0) / 36)
+            beats.append(beat + 60 / bpm * (1 + 0.03 * generator.nextSignedUnit()))
+        }
+        let samples = brightness(of: beats, duration: duration, secondWave: 0.4, noise: 0.1, generator: &generator)
+        return (samples, beats)
+    }
+
+    private static func brightness(
+        of beats: [Double], duration: Double, secondWave: Double, noise: Double, generator: inout SeededGenerator
+    ) -> [PPGSample] {
+        var first = 0
+        return (0..<Int(duration * 30)).map { index in
             let time = Double(index) / 30
             var blood = 0.3 * sin(2 * .pi * 0.25 * time) + noise * generator.nextSignedUnit()
-            for (beat, next) in zip(beats, beats.dropFirst()) where abs(beat - time) < 3 {
+            while beats[first] <= time - 3 { first += 1 }
+            for (beat, next) in zip(beats[first...], beats[(first + 1)...]).prefix(while: { $0.0 < time + 3 }) {
                 // Pulses get narrower as beats get closer, by about the square root.
                 let scale = (next - beat).squareRoot()
                 blood += exp(-pow((time - beat - 0.18 * scale) / (0.15 * scale), 2))
@@ -86,8 +110,6 @@ enum SyntheticPPG {
             }
             return PPGSample(timestamp: time, value: 100 - 4 * blood)
         }
-        let inside = beats.filter { $0 >= 0 && $0 < duration }
-        return (samples, 60 * Double(inside.count - 1) / (inside[inside.count - 1] - inside[0]))
     }
 
     /// A lifelike pulse on a brightness that wanders, as when the pressure of the finger changes.

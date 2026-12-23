@@ -63,6 +63,7 @@ struct MeasureView: View {
             }
             .pageTitle("ClimbPulse")
             .toolbar {
+                RecordingLengthMenu()
                 Button("How It Works", systemImage: "info.circle") { showsHelp = true }
             }
             .sheet(isPresented: $showsHelp) {
@@ -102,13 +103,18 @@ struct MeasureView: View {
 
 /// Before the first test: what the app is for.
 private struct Welcome: View {
+    @AppStorage(RecordingLength.key) private var length = RecordingLength.usual
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Take your pulse.\nGet moving.\nTake it again.")
                 .font(.display(.title))
                 .fixedSize(horizontal: false, vertical: true)
             StairChart.example(height: 230)
-            Text("Rest a fingertip on the camera for 30 seconds before stairs, a run, or any other activity, and again right after it. ClimbPulse shows both heart rates side by side.")
+            Text("""
+                Rest a fingertip on the camera for \(length.name) before stairs, a run, or any other activity, and again \
+                right after it. ClimbPulse shows both heart rates side by side.
+                """)
                 .foregroundStyle(Color.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }

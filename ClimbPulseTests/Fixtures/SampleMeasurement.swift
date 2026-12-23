@@ -14,14 +14,16 @@ extension ClimbPulse.Measurement {
         _ bpm: Int,
         _ label: RecordingLabel? = nil,
         minute: Double = 0,
+        duration: TimeInterval = 30,
+        heartRates: [Double?]? = nil,
         quality: SignalQuality = .good,
         note: String? = nil,
         activity: Activity? = nil
     ) -> ClimbPulse.Measurement {
         ClimbPulse.Measurement(
             userId: "test", timestamp: sampleDay.addingTimeInterval(minute * 60),
-            duration: 30, sampleRate: 30, bpm: bpm, quality: quality, ppgData: [0.1, 0.2, 0.3],
-            label: label, note: note, activity: activity
+            duration: duration, sampleRate: 30, bpm: bpm, quality: quality, ppgData: [0.1, 0.2, 0.3],
+            heartRates: heartRates, label: label, note: note, activity: activity
         )
     }
 }

@@ -153,13 +153,26 @@
       <p class="intro">Choose Before &amp; After. The app keeps the time between the two measurements, and the barometer adds the height when you climb. There is nothing to type in.</p>
       <ol class="three">
         <li><div class="phone"><img src="media/app-recording.png" width="600" height="1304" alt="Recording screen: 62 BPM, the pulse line, 11 seconds left, and a heart climbing a staircase." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></svg>Before</h3><p>Rest a fingertip on the camera for 30 seconds. The heart climbs one stair after the other.</p></div></li>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></svg>Before</h3><p>Rest a fingertip on the camera for 30 seconds, or up to 3 minutes if you like. The heart climbs one stair after the other.</p></div></li>
         <li><div class="phone"><img src="media/app-activity.png" width="600" height="1304" alt="Activity screen: a clock at 21 seconds and a large button, I'm Done, Measure After." loading="lazy"></div>
           <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 12.5H5V8H9V3.5H13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Your activity</h3><p>Stairs, a walk, a training session. The clock runs, even when the phone is locked.</p></div></li>
-        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Comparison screen: from 61 before to 128 after, 67 beats per minute more in 1 minute 12 seconds." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose.</p></div></li>
+        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Test page: a staircase from 61 before up to 128 after, and a pale step at 180, the highest heart rate expected. The activity was moderate to vigorous." loading="lazy"></div>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose. The pale step is the highest heart rate expected at your age.</p></div></li>
       </ol>
       <p class="note">All pictures on this page come from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</p>
+    </section>
+
+    <section class="wrap split" aria-labelledby="beats-title">
+      <div class="phone"><img src="media/app-beats.png" width="600" height="1304" alt="Two violin plots side by side, with one dot per beat: around 61 beats per minute before and around 128 after. Dashed lines mark where light, moderate, and vigorous begin." loading="lazy"></div>
+      <div>
+        <h2 id="beats-title">How hard was it?</h2>
+        <p class="intro">Each dot is the heart rate from one beat to the next. With your birth month, dashed lines show how hard that is for your heart, from light to near maximal.</p>
+        <ul class="plain">
+          <li>It is a rough estimate from your age and your heart rate before and after.</li>
+          <li>The words describe the activity. There is no fitness score, and nothing grades you.</li>
+          <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#how-hard-an-activity-was">How the estimate works</a>, with its sources and limits.</li>
+        </ul>
+      </div>
     </section>
 
     <section class="wrap split" aria-labelledby="time-title">
@@ -169,8 +182,8 @@
         <ul class="plain">
           <li>Compare any two measurements, not only a test.</li>
           <li>Add a label, a note, and how hard it felt, if you like.</li>
+          <li>Share a test as a PDF on one page.</li>
           <li>Export everything as a CSV file for your own analysis.</li>
-          <li>No fitness score. The app shows what it measured and does not grade you.</li>
         </ul>
       </div>
       <div class="phone"><img src="media/app-trend.png" width="600" height="1304" alt="Compare screen: six tests over five weeks, each a vertical line from Before up to After." loading="lazy"></div>
@@ -207,6 +220,11 @@
         <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/23">Which color channel</a> to read first is an open question.</li>
         <li>Movement of the finger <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#known-limits">can be taken for a pulse</a>. Hold still.</li>
       </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="origin-title">
+      <h2 id="origin-title">Where the stair test comes from</h2>
+      <p class="intro">The idea comes from <a href="https://www.jyu.fi/fi/hankkeet/porrastesti" hreflang="fi">Porrastesti</a>, an app and research project of the University of Jyväskylä (JYU) in Finland. The original app is free for <a href="https://apps.apple.com/fi/app/porrastesti-rfjm/id6746146061">iPhone</a> and <a href="https://play.google.com/store/apps/details?id=fi.jyu.app.porrastesti&amp;hl=fi" hreflang="fi">Android</a>, and estimates your endurance fitness. ClimbPulse is a separate, open-source version by Mansour Taleshi. It is not the version developed by JYU, and it may differ from it.</p>
     </section>
 
     <section id="install" class="wrap split" aria-labelledby="install-title">

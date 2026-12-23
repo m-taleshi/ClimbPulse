@@ -17,7 +17,7 @@ final class RecordingSession {
     /// The heart rate over the last 10 seconds.
     private(set) var bpm: Int?
     private(set) var quality: SignalQuality?
-    private(set) var secondsLeft = Int(PulseRecorder.duration)
+    private(set) var secondsLeft = 0
     private(set) var canFinishEarly = false
     /// The filtered signal of the last seconds.
     private(set) var waveform: [PPGSample] = []
@@ -32,10 +32,10 @@ final class RecordingSession {
     
     /// Starts a new recording. Also used to try again.
     /// - Parameter stage: The stage of a guided test. Nil for a single measurement.
-    func start(for stage: ActivityTest.Stage?) {
+    func start(for stage: ActivityTest.Stage?, lasting length: RecordingLength) {
         let previous = recording
         previous?.cancel()
-        recorder = PulseRecorder(userId: Self.userId, stage: stage)
+        recorder = PulseRecorder(userId: Self.userId, stage: stage, duration: length.seconds)
         beatTracker = BeatTracker()
         publish()
         recording = Task {

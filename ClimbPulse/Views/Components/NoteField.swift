@@ -13,6 +13,15 @@ extension String {
     }
 }
 
+extension Measurement {
+    /// A copy with the note as it stands in the text field, saved or not.
+    func with(note: String) -> Measurement {
+        var copy = self
+        copy.note = note.trimmedOrNil
+        return copy
+    }
+}
+
 /// Free text for one measurement, such as the activity or the place.
 struct NoteField: View {
     @Binding var note: String
