@@ -80,6 +80,8 @@ struct ProfileView: View {
 enum AppLink {
     static let website = URL(string: "https://m-taleshi.github.io/ClimbPulse/")!
     static let sourceCode = URL(string: "https://github.com/m-taleshi/ClimbPulse")!
+    /// The project page of the original app, in Finnish.
+    static let originalApp = URL(string: "https://www.jyu.fi/fi/hankkeet/porrastesti")!
 }
 
 private extension Bundle {

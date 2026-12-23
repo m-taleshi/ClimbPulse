@@ -16,6 +16,7 @@ final class MeasurementUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["Take your pulse.\nGet moving.\nTake it again."].exists)
         tap(app.buttons["How It Works"])
         expect(app.staticTexts["What it cannot do"])
+        XCTAssertTrue(app.staticTexts["The original app"].exists)
         tap(app.buttons["Close"])
 
         openTab("Compare")

@@ -37,6 +37,12 @@ The 30-second countdown starts once a pulse is found. Results stay in a JSON fil
 
 Every constant and limit is in [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md).
 
+## The original app
+
+The idea of the stair test comes from [Porrastesti](https://www.jyu.fi/fi/hankkeet/porrastesti), an app and research project of the University of Jyväskylä (JYU) in Finland. The original app is free for [iPhone](https://apps.apple.com/fi/app/porrastesti-rfjm/id6746146061) and [Android](https://play.google.com/store/apps/details?id=fi.jyu.app.porrastesti&hl=fi), and estimates your endurance fitness.
+
+ClimbPulse is a separate, open-source version by Mansour Taleshi. It is not the version developed by JYU, and it may differ from it.
+
 ## Status
 
 ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
