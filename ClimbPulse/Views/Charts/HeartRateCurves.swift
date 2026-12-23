@@ -14,6 +14,8 @@ struct HeartRateCurves: View {
         let color: Color
         /// Tells two measurements with the same label, and so the same color, apart.
         var isDashed = false
+        /// Seconds.
+        let duration: TimeInterval
         let points: [Point]
         
         /// "61 to 63 BPM"
@@ -31,6 +33,7 @@ struct HeartRateCurves: View {
     }
     
     private(set) var curves: [Curve]
+    private let height: ClosedRange<CGFloat>
     
     @State private var selection: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -86,9 +89,9 @@ struct HeartRateCurves: View {
             }
             if curves.count > 1 {
                 ForEach(curves) { curve in
-                    PointMark(x: .value("Time", timeRange.upperBound), y: .value("Heart rate", curve.points.last?.rate ?? 0))
+                    PointMark(x: .value("Time", axis.duration), y: .value("Heart rate", curve.points.last?.rate ?? 0))
                         .symbolSize(0)
-                        .annotation(position: isHighest(curve) ? .top : .bottom, alignment: .trailing, spacing: 8) {
+                        .annotation(position: isNameAbove(curve) ? .top : .bottom, alignment: .trailing, spacing: 8) {
                             Text(curve.title)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.ink)
@@ -108,17 +111,23 @@ struct HeartRateCurves: View {
             }
         }
         .chartYScale(domain: rateRange)
-        .chartXScale(domain: timeRange)
+        .chartXScale(domain: 0...axis.duration)
         .chartXSelection(value: $selection)
         .chartXAxis {
-            AxisMarks(values: .stride(by: 10)) { value in
+            AxisMarks(values: axis.marks) { value in
                 AxisGridLine().foregroundStyle(Color.hairline)
-                AxisValueLabel {
+                AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
                     if let second = value.as(Double.self) {
-                        Text("\(Int(second)) s").foregroundStyle(Color.inkSoft)
+                        Text("\(Int(second))").foregroundStyle(Color.inkSoft)
                     }
                 }
             }
+        }
+        .chartXAxisLabel(position: .bottom, alignment: .center) {
+            Text("Seconds").foregroundStyle(Color.inkSoft)
+        }
+        .chartYAxisLabel(position: .topLeading, spacing: 6) {
+            Text("BPM").foregroundStyle(Color.inkSoft)
         }
         .chartYAxis {
             AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
@@ -130,7 +139,7 @@ struct HeartRateCurves: View {
                 }
             }
         }
-        .frame(height: 220)
+        .frame(minHeight: height.lowerBound, idealHeight: height.upperBound, maxHeight: height.upperBound)
         .chartTextSize()
         .sensoryFeedback(.selection, trigger: touched.first?.point.second)
     }
@@ -147,9 +156,12 @@ struct HeartRateCurves: View {
         }
     }
     
-    /// The name of the upper curve stands above it, the name of the lower one below.
-    private func isHighest(_ curve: Curve) -> Bool {
-        curve.id == curves.max { ($0.points.last?.rate ?? 0) < ($1.points.last?.rate ?? 0) }?.id
+    /// Each name stands above its curve. When the two are close, the lower one gets its name below.
+    private func isNameAbove(_ curve: Curve) -> Bool {
+        let ends = curves.map { $0.points.last?.rate ?? 0 }
+        guard let highest = ends.max(), let lowest = ends.min() else { return true }
+        let areApart = highest - lowest > (rateRange.upperBound - rateRange.lowerBound) * 0.35
+        return areApart || curve.id == zip(curves, ends).first { $0.1 == highest }?.0.id
     }
     
     /// With room for the names of the curves.
@@ -160,29 +172,33 @@ struct HeartRateCurves: View {
         return ((low - room) / 10).rounded(.down) * 10...((high + room) / 10).rounded(.up) * 10
     }
     
-    private var timeRange: ClosedRange<Double> {
-        0...max(allPoints.map(\.second).max() ?? 30, 1)
+    private var axis: TimeAxis {
+        TimeAxis(duration: curves.map(\.duration).max() ?? 30)
     }
 }
 
 extension HeartRateCurves {
     /// Both recordings on top of each other, each from its first second.
-    init(_ comparison: Comparison) {
+    /// - Parameter height: On a page of paper it depends on the other content.
+    init(_ comparison: Comparison, height: ClosedRange<CGFloat> = 220...220) {
+        self.height = height
         curves = comparison.measurements.map { Curve($0, title: comparison.name(of: $0)) }
         curves[1].isDashed = comparison.first.color == comparison.second.color
     }
     
-    init(_ measurement: Measurement) {
+    init(_ measurement: Measurement, height: ClosedRange<CGFloat> = 220...220) {
+        self.height = height
         curves = [Curve(measurement, title: "Heart rate")]
     }
 }
 
 private extension HeartRateCurves.Curve {
-    /// Measurements from version 1.0 only have their average. It is drawn as a flat line.
+    /// Measurements from early versions of the app only have their average. It is drawn as a flat line.
     init(_ measurement: Measurement, title: String) {
         id = measurement.id
         self.title = title
         color = measurement.color
+        duration = measurement.duration
         let rates = (measurement.heartRates ?? []).enumerated().compactMap { second, rate in
             rate.map { HeartRateCurves.Point(second: Double(second), rate: $0) }
         }

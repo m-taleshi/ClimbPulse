@@ -16,6 +16,8 @@ nonisolated struct StairProfile {
     
     /// The corners of the line.
     let corners: [CGPoint]
+    /// How many of them it has up to the end of each landing.
+    private let ends: [Int]
     /// The middle of each landing.
     let landings: [CGPoint]
     let landingWidth: CGFloat
@@ -23,7 +25,7 @@ nonisolated struct StairProfile {
     init(values: [Int], in rect: CGRect, stepWidth: CGFloat) {
         let values = values.map(Double.init)
         guard let lowest = values.min(), let highest = values.max(), !values.isEmpty else {
-            (corners, landings, landingWidth) = ([], [], 0)
+            (corners, ends, landings, landingWidth) = ([], [], [], 0)
             return
         }
         let scale = min(rect.height / max(highest - lowest, 1), Self.largestScale * stepWidth / 24)
@@ -35,6 +37,7 @@ nonisolated struct StairProfile {
         let landing = (rect.width - step * CGFloat(smallSteps)) / CGFloat(values.count)
         
         var corners: [CGPoint] = []
+        var ends: [Int] = []
         var landings: [CGPoint] = []
         var x = rect.minX
         func y(_ value: Double) -> CGFloat { rect.maxY - (value - lowest) * scale }
@@ -49,12 +52,19 @@ nonisolated struct StairProfile {
                 }
             }
             corners += [CGPoint(x: x, y: y(value)), CGPoint(x: x + landing, y: y(value))]
+            ends.append(corners.count)
             landings.append(CGPoint(x: x + landing / 2, y: y(value)))
             x += landing
         }
         self.corners = corners
+        self.ends = ends
         self.landings = landings
         landingWidth = landing
+    }
+    
+    /// The corners up to the end of a landing.
+    func corners(through landing: Int) -> [CGPoint] {
+        ends.indices.contains(landing) ? Array(corners.prefix(ends[landing])) : corners
     }
 }
 

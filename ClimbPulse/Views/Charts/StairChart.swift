@@ -13,6 +13,8 @@ struct StairChart: View {
         /// The marks of the other charts, so that a measurement is recognised there.
         let label: RecordingLabel?
         let value: Int
+        /// A landing that was not reached. The stairs up to it are pale.
+        var isAhead = false
     }
     
     let landings: [Landing]
@@ -36,9 +38,12 @@ struct StairChart: View {
             let area = drawingArea(in: geometry.size)
             let profile = StairProfile(values: landings.map(\.value), in: area, stepWidth: stepWidth)
             
-            StairLineBetweenEdges(values: landings.map(\.value), area: area, stepWidth: stepWidth)
+            if climbed.count < landings.count {
+                line(through: landings.count - 1, in: area).stroke(Color.hairline, style: lineStyle)
+            }
+            line(through: climbed.count - 1, in: area)
                 .trim(from: 0, to: isDrawn ? 1 : 0)
-                .stroke(Color.ink, style: StrokeStyle(lineWidth: lineWidth, lineJoin: .miter))
+                .stroke(Color.ink, style: lineStyle)
             
             ForEach(Array(zip(landings, profile.landings)), id: \.0.id) { landing, point in
                 texts(landing, width: profile.landingWidth)
@@ -65,10 +70,26 @@ struct StairChart: View {
         .accessibilityLabel(accessibilityText)
     }
     
-    private var highest: Landing? { landings.max { $0.value < $1.value } }
+    private var climbed: [Landing] { landings.filter { !$0.isAhead } }
+    private var highest: Landing? { climbed.max { $0.value < $1.value } }
+    private var lineStyle: StrokeStyle { StrokeStyle(lineWidth: lineWidth, lineJoin: .miter) }
+    
+    private func line(through landing: Int, in area: CGRect) -> StairLineBetweenEdges {
+        StairLineBetweenEdges(values: landings.map(\.value), lastLanding: landing, area: area, stepWidth: stepWidth)
+    }
+    
     private var numberHeight: CGFloat { numberSize * 1.05 }
-    /// For the heart and a number above the line.
-    private var roomAbove: CGFloat { heartSize + 12 + (showsValues ? numberHeight : 0) + lineWidth }
+    /// For a number above the highest line, and for the heart when it stands there or close below.
+    private var roomAbove: CGFloat {
+        (showsValues ? numberHeight : 0) + lineWidth + (heartIsNearTheTop ? heartSize + 12 : 0)
+    }
+    
+    private var heartIsNearTheTop: Bool {
+        let values = landings.map(\.value)
+        guard let top = values.max(), let bottom = values.min(), let highest else { return true }
+        return Double(top - highest.value) < 0.35 * Double(top - bottom) || top == bottom
+    }
+    
     /// For a title below the line.
     private let roomBelow: CGFloat = 40
     
@@ -98,12 +119,13 @@ struct StairChart: View {
                 }
                 Text(landing.title)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(landing.isAhead ? 2 : 1)
                     .minimumScaleFactor(0.7)
             }
             .frame(height: numberHeight, alignment: .top)
         }
-        .foregroundStyle(Color.ink)
+        .foregroundStyle(landing.isAhead ? Color.inkSoft : Color.ink)
         .frame(width: max(width - 8, 0))
     }
     
@@ -125,24 +147,29 @@ struct StairChart: View {
     
     private var accessibilityText: String {
         guard showsValues else { return "A test has two measurements: before and after an activity." }
-        return landings.map { "\($0.title), \($0.value) beats per minute" }.joined(separator: ". ")
+        return landings
+            .map { "\($0.title), \($0.isAhead ? "about " : "")\($0.value) beats per minute" }
+            .joined(separator: ". ")
     }
 }
 
-/// The stair line inside a part of the view.
+/// The stair line inside a part of the view, up to the end of one landing.
 private nonisolated struct StairLineBetweenEdges: Shape {
     let values: [Int]
+    let lastLanding: Int
     let area: CGRect
     let stepWidth: CGFloat
     
     func path(in rect: CGRect) -> Path {
-        StairLine(values: values, stepWidth: stepWidth).path(in: area)
+        let profile = StairProfile(values: values, in: area, stepWidth: stepWidth)
+        return Path { $0.addLines(profile.corners(through: lastLanding)) }
     }
 }
 
 extension StairChart {
-    init(_ comparison: Comparison) {
-        landings = comparison.measurements.enumerated().map { index, measurement in
+    /// - Parameter highest: The highest heart rate expected at this age. The stairs go on up to it.
+    init(_ comparison: Comparison, highest: Int? = nil) {
+        let measured = comparison.measurements.enumerated().map { index, measurement in
             Landing(
                 id: index,
                 title: comparison.name(of: measurement),
@@ -150,6 +177,8 @@ extension StairChart {
                 value: measurement.bpm
             )
         }
+        let ahead = highest.map { Landing(id: measured.count, title: "Expected max", label: nil, value: $0, isAhead: true) }
+        landings = measured + [ahead].compactMap { $0 }.filter { $0.value > comparison.second.bpm }
     }
     
     /// Before and After without numbers, for a time when there is no test yet.

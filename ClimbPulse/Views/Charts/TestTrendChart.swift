@@ -10,7 +10,8 @@ import SwiftUI
 struct TestTrendChart: View {
     /// The newest first, as `Comparison.tests` returns them.
     let tests: [Comparison]
-    @Binding var selection: Comparison?
+    /// The test that is touched, or was touched last.
+    @Binding var selection: UUID?
     
     @State private var selectedNumber: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -58,9 +59,12 @@ struct TestTrendChart: View {
         .chartTextSize()
         .onChange(of: selectedNumber) { _, number in
             guard let number else { return }
-            selection = numbered.min { abs(Double($0.number) - number) < abs(Double($1.number) - number) }?.test
+            selection = numbered.min { abs(Double($0.number) - number) < abs(Double($1.number) - number) }?.test.id
         }
-        .sensoryFeedback(.selection, trigger: selection?.id)
+        .sensoryFeedback(.selection, trigger: selection)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Chart of your tests")
+        .accessibilityValue("\(tests.count) tests, with every value in the list below")
     }
     
     // In small pieces. As one expression, the chart takes the compiler of Xcode 26 too long.
@@ -76,22 +80,19 @@ struct TestTrendChart: View {
     }
     
     private func points(of test: Comparison, at place: Double) -> some ChartContent {
-        let opacity: Double = selection == nil || selection?.id == test.id ? 1 : 0.35
+        let isPale: Bool = selection != test.id && tests.contains { $0.id == selection }
         return ForEach(test.measurements) { measurement in
-            point(of: measurement, at: place).opacity(opacity)
+            // A Resting measurement that a test begins with is its Before.
+            point(of: measurement, as: measurement.id == test.first.id ? .before : .after, at: place)
+                .opacity(isPale ? 0.35 : 1)
         }
     }
     
-    private func point(of measurement: Measurement, at place: Double) -> some ChartContent {
-        let name: String = measurement.label?.shortName ?? ""
-        let day: String = measurement.timestamp.formatted(date: .abbreviated, time: .omitted)
-        let label: RecordingLabel = measurement.label ?? .resting
-        return PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpm))
+    private func point(of measurement: Measurement, as label: RecordingLabel, at place: Double) -> some ChartContent {
+        PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpm))
             .symbol(label.chartShape)
             .symbolSize(130)
-            .foregroundStyle(measurement.color)
-            .accessibilityLabel("\(name), \(day)")
-            .accessibilityValue("\(measurement.bpm) beats per minute")
+            .foregroundStyle(label.color)
     }
     
     private var lastPlace: Double { Double(max(tests.count, 3)) + 0.5 }

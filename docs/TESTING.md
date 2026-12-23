@@ -15,6 +15,10 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
 - Pairing Before and After, labels, the CSV export, and the beats of the heart on the screen.
+- Single beats: their times within 16 ms up to 130 BPM and 30 ms up to 185 BPM on smooth computed pulses without noise, a missed beat, a second wave, and signals that are too noisy to show.
+- How hard an activity was: every limit, two words when the highest heart rate is uncertain, and each reason to give no estimate.
+- The time marks and pulse rows of recordings from a few seconds to many minutes.
+- The report, on a simulator only: one page of A4 and of US Letter, also with long notes and long recordings, and without the age or a number that would tell it.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
@@ -32,7 +36,8 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 
 - `MeasurementUITests`: one measurement from start to finish, labels, Discard, and a recording without camera access or without a camera.
 - `ActivityTestUITests`: a whole Before & After test, cancelling at each step, the effort scale, a test that cannot be saved at first, and two single measurements that become a test.
-- `HistoryUITests`: filters, own labels, deleting, Clear All, and comparing any two measurements.
+- `HistoryUITests`: filters, own labels, deleting, and Clear All.
+- `CompareUITests`: how hard a test was and its explanation, the same without a birth month, and comparing any two measurements.
 - `AccessibilityUITests`: Apple's accessibility audit for missing descriptions, small touch areas, and wrong traits.
 
 They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works, and no test compares colors or pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, and Reduce Motion.
@@ -63,7 +68,7 @@ scripts/test.sh ui      # UI tests on an iPhone simulator
 
 The script picks the first iPhone simulator of the newest installed iOS. Set `SIMULATOR` to a simulator id to use another one. It builds outside the repository and prints how many tests passed and failed.
 
-`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the same unit tests in seconds. Use it while you work, and the full suite before you open a pull request that changes the app.
+`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the unit tests in seconds, without those that need iOS, such as the report. Use it while you work, and the full suite before you open a pull request that changes the app.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
 

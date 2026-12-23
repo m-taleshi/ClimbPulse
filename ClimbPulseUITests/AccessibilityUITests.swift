@@ -21,6 +21,17 @@ final class AccessibilityUITests: UITestCase {
         }
     }
 
+    func testATestAndItsEstimate() throws {
+        launch("-ClimbPulseSampleHistory", "-profile_birthdate", Self.birthMonth)
+        openTab("Compare")
+        tap(app.buttons["Yesterday"].firstMatch)
+        expect(app.buttons["How is this estimated?"])
+        try audit()
+        app.buttons["How is this estimated?"].tap()
+        expect(app.staticTexts["How Hard It Was"])
+        try audit()
+    }
+
     func testTheGuidedTest() throws {
         launch(pulse: "62,134-112", speed: 6)
         tap(app.buttons["Before & After"])

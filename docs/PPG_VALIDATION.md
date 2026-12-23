@@ -1,6 +1,6 @@
 # PPG processing and validation
 
-This page describes the code in `PulseCamera.swift`, `PulseRecorder.swift`, and `PPGProcessor.swift`. It is not a clinical validation report.
+This page describes the code in `PulseCamera.swift`, `PulseRecorder.swift`, `PPGProcessor.swift`, `BeatRates.swift`, and `Intensity.swift`. It is not a clinical validation report.
 
 Software regression tests and scientific accuracy are separate. The unit tests check deterministic synthetic series. They do not measure agreement with a pulse oximeter or an ECG.
 
@@ -42,6 +42,56 @@ Why the period comes first: at rest, a pulse often has a second, smaller wave af
 ## Heart rate during the recording
 
 The app saves the live BPM once per second. Each value covers the 10 seconds before it, so the curve is smooth and shows a change some seconds late. The first values also use samples from before the countdown. A second without a pulse stays empty.
+
+## From beat to beat
+
+Compare shows the heart rate from each beat to the next, 60 divided by the time between them, as one dot per beat with a violin around the dots. `BeatRates` reads the beats from the saved waveform, so older measurements have the plot too. It does not change the saved BPM.
+
+| Step | What it does |
+| --- | --- |
+| Signal | At least 10 points per second. Early versions saved 100 points for the whole recording, which are too few to time a beat |
+| Beats | The steepest rises of the signal, at least 60% of the usual time between beats apart. The usual time comes from the heart rate at that second. A rise below 35% of the median of those around it does not count |
+| Time of a beat | Half way up from its foot to its top, on a straight line between two points. Foot and top are looked for within 28% of the usual time between beats. The top of a pulse is flat, and noise moves it further |
+| Unclear intervals | An interval that differs by more than 30% from the median of those around it is left out. A beat was missed there, or a movement looked like one |
+| Shown or not | At least 8 intervals, and at most 10% of them unclear. Otherwise only the BPM of the whole recording is shown |
+| Violin | A Gaussian density of all dots. Its bandwidth follows Silverman's rule and is at least 1 BPM. The shape ends 2.2 bandwidths beyond the last dots. Each violin is equally wide at its widest place, so its area does not tell the number of beats |
+
+"Around" means up to four on each side.
+
+On computed pulses from 55 to 175 BPM that went through the filters above, the error of one interval had a standard deviation of 4 to 8 ms without noise, 7 to 14 ms with noise of 5%, and 12 to 21 ms with 10%. Noise of 5% means that its standard deviation in each frame is 5% of the pulse's height. For a fast heart this is a lot: at 175 BPM, 10 ms are 5 BPM. Noise therefore widens the violin, most of all when the heart is fast and steady. This table has the spread of the shown beats divided by the true one, with noise of 10%, as the median of 30 computed pulses each:
+
+| Beats vary by (standard deviation) | 60 BPM | 100 BPM | 130 BPM | 150 BPM | 175 BPM |
+| --- | --- | --- | --- | --- | --- |
+| 5% | 1.0 | 1.0 | 1.3 | 1.4 | 1.3 |
+| 3% | 1.1 | 1.2 | 1.8 | 1.9 | 1.7 |
+| 1.5% | 1.7 | 1.8 | 2.9 | 3.4 | 3.1 |
+
+With noise of 20%, the same values are 1.3 to 6.0. Right after exercise the heart beats fast and evenly, so the violin of the After mostly shows noise and how far the heart rate fell during the recording. The violin shows the range of the beats and is not a measure of heart-rate variability.
+
+## How hard an activity was
+
+For a test, Compare tells in words how hard the activity was for the heart. `Intensity` uses the share of the heart-rate reserve: how far the heart rate went on its way from the Before to the highest one expected at this age.
+
+`share = (After - Before) / (highest - Before)`, with `highest = 208 - 0.7 * age` and at most 100%
+
+| Share | Word |
+| --- | --- |
+| Under 30% | Very light |
+| 30 to 39% | Light |
+| 40 to 59% | Moderate |
+| 60 to 89% | Vigorous |
+| 90% or more | Near maximal |
+
+The formula for the highest heart rate is from [Tanaka et al. (2001)](https://doi.org/10.1016/S0735-1097%2800%2901054-8), the limits are those of the American College of Sports Medicine ([Garber et al. 2011](https://doi.org/10.1249/MSS.0b013e318213fefb), Table 5). This is a rough estimate:
+
+- The app shows the highest heart rate and the share rounded to 5, because more digits would look more exact than they are.
+- The highest heart rate of a person can be far from the formula. The standard error of such formulas is about 11 BPM ([Nes et al. 2013](https://doi.org/10.1111/j.1600-0838.2012.01445.x), [Sarzynski et al. 2013](https://doi.org/10.1002/ajhb.22431)). The app also calculates with 10 BPM more and 10 BPM less, and shows two words when that changes the word. Beta blockers lower the highest heart rate much further.
+- The Before is not always a true resting heart rate. When it is taken standing or soon after moving, it is higher, and the word can be too low.
+- The heart slows down as soon as the activity ends. Even in the first 15 seconds, an ECG showed 7 to 9 BPM less than during the exercise, and a pulse counted by hand 20 to 27 BPM less ([DeVan et al. 2005](https://doi.org/10.1111/j.1600-0838.2004.409.x)). The After is a mean of 30 seconds, so it is lower still. When it began more than 30 seconds after the end, or the app does not know the end, the app shows only the lower word, with "At least" before it.
+- After a very short activity the heart has not caught up yet, and the word is too low.
+- The BPM right after exercise has not been compared with a reference device. A wrong BPM gives a wrong word.
+
+There is no estimate under 18 years, without a birth month in the profile, with a Before above 100 BPM, when the heart rate did not rise, or when only "At least very light" would be left. The page then shows the change in BPM. The words describe the activity and not the person. They are calculated when the page opens and are not saved. A shared report has the words, but neither the age nor the numbers that would tell it.
 
 ## Height and climbing power
 
