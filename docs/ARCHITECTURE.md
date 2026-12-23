@@ -10,7 +10,10 @@ ClimbPulse/
 │   ├── PulseCamera.swift        Rear camera, torch, mean color of each frame
 │   ├── PulseRecorder.swift      Rules of a recording: finger, pulse, countdown, end
 │   ├── RecordingSession.swift   Connects the two for the screens
-│   ├── PPGProcessor.swift       Filter, period, beats, BPM, quality
+│   ├── PulseReader.swift        Chooses the heart rate, and checks a noisy one
+│   ├── PPGProcessor.swift       Clear signals: filter, period, beats, BPM, quality
+│   ├── StairTestMethod.swift    Noisy signals: the method of our stair-test research
+│   ├── ButterworthFilter.swift  The filter of that method
 │   ├── BeatTracker.swift        Beats for the heart on the screen, not for the result
 │   └── ClimbMeter.swift         Meters climbed, from the barometer
 ├── Models/                      Measurement, labels, ActivityTest, Comparison, CSV export
@@ -55,7 +58,7 @@ The staircase of the app icon carries the data: landings are as high as the hear
 
 A recording has three parts, so that its rules can be tested without a camera.
 
-`PulseCamera` runs the hardware for one recording. It opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on. Everything happens on one serial queue. A cancel during a slow start therefore runs after it, and the torch is always off at the end. An interruption, a camera error, or five seconds without a frame is reported.
+`PulseCamera` runs the hardware for one recording. It opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on. The screen keeps the preview attached for the same reason and only covers it while measuring. Everything happens on one serial queue. A cancel during a slow start therefore runs after it, and the torch is always off at the end. An interruption, a camera error, or five seconds without a frame is reported.
 
 Each frame is read across its whole area, every second pixel of every second row. The camera reports the mean red, the mean green, and the presentation time.
 
@@ -71,7 +74,7 @@ When the finger is gone for more than half a second, or the timestamps jump, it 
 
 ## Processing
 
-`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one the 30 seconds that were measured.
+`PulseReader` gives `PulseRecorder` the heart rate. In a clear signal `PPGProcessor` counts the beats. A noisy one is read with `StairTestMethod`, and the result has to pass a check. [PPG_VALIDATION.md](PPG_VALIDATION.md) describes the steps and the current constants. The live BPM uses the last 10 seconds, the saved one the 30 seconds that were measured.
 
 ## Storage
 

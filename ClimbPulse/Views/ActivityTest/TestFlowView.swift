@@ -59,7 +59,7 @@ struct TestFlowView: View {
         case .overview:
             TestOverview(onBegin: { go { $0.begin() } }, onClose: onClose)
         case .measuring(let stage):
-            RecordingView(title: stage.label.shortName, onFinish: record, onCancel: { go { $0.goBack() } })
+            RecordingView(stage: stage, onFinish: record, onCancel: { go { $0.goBack() } })
                 .id(stage)
         case .ready:
             ReadyView(before: test.before, isSaved: isSaved, onStart: start, onMeasureAgain: measureBeforeAgain, onClose: onClose)

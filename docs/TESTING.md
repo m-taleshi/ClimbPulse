@@ -12,13 +12,15 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Dropped frames, a 10-second gap, and timestamps that do not advance.
 - Empty, flat, short, and out-of-range inputs, and 600 random scenes without a finger.
 - The saved waveform keeps every beat up to 190 BPM.
+- The stair-test method gives the same results as its original code in Python, and its filter the same as SciPy.
+- The choice between the two: clear pulses are read by the beat count, fast pulses in noise are found, a slow pulse is not read as two or three beats, a count of every second beat is not used, noise gives no BPM, and neither does most irregular movement at 110 swings a minute.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
 - Pairing Before and After, labels, the CSV export, and the beats of the heart on the screen.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
-The BPM must be within 1 BPM of the true rate. That is a statement about computed signals, not an accuracy claim for people.
+The BPM of a clear pulse must be within 1 BPM of the true rate. The noisy pulses in these tests must be within 5, but others are further off. `scripts/test.sh noise` prints how far, for the [table of noisy signals](PPG_VALIDATION.md#regression-baseline). These are statements about computed signals, not accuracy claims for people.
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 

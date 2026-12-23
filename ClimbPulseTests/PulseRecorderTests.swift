@@ -72,6 +72,38 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(recorder.phase, .failed(.noPulse))
     }
 
+    func testANoisyFastPulseAfterAnActivity() throws {
+        recorder = PulseRecorder(userId: "test", stage: .after)
+        // The finger is lifted once. The recording still knows that it comes after an activity.
+        addPulse(bpm: 72, seconds: 3)
+        addScene(seconds: 1)
+        XCTAssertEqual(recorder.stage, .after)
+
+        let pulse = SyntheticPPG.noisyPulse(bpm: 150, wander: 0.8, duration: 60, seed: 3)
+        for sample in pulse.samples {
+            recorder.add(.init(timestamp: clock + sample.timestamp, red: 50 + sample.value, green: 5))
+        }
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(Double(measurement.bpm), pulse.bpm, accuracy: 5)
+        XCTAssertEqual(measurement.quality, .noisy)
+        XCTAssertEqual(measurement.duration, 30, accuracy: 0.05)
+        XCTAssertGreaterThan(try XCTUnwrap(recorder.waveform.map(\.value).max()), 0, "The live wave shows the light with the pulse")
+        XCTAssertGreaterThan(try XCTUnwrap(measurement.ppgData.max()), 0, "The saved wave too")
+    }
+
+    /// After an activity, the settings for a fast pulse come first. They fit this one better.
+    func testTheStageChoosesTheSettings() throws {
+        let pulse = SyntheticPPG.noisyPulse(bpm: 150, wander: 0.6, duration: 50, seed: 2)
+        let saved = try [ActivityTest.Stage.after, .before, nil].map { stage in
+            recorder = PulseRecorder(userId: "test", stage: stage)
+            for sample in pulse.samples {
+                recorder.add(.init(timestamp: clock + sample.timestamp, red: 50 + sample.value, green: 5))
+            }
+            return try XCTUnwrap(finishedMeasurement).bpm
+        }
+        XCTAssertEqual(saved, [150, 145, 145])
+    }
+
     func testLiftingTheFingerStartsOver() throws {
         addPulse(bpm: 100, seconds: 20)
         XCTAssertEqual(recorder.phase, .measuring)

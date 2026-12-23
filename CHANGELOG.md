@@ -9,6 +9,7 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - Before & After: a guided test for any activity. It measures, keeps the time of the activity, measures again, and shows both heart rates side by side. The barometer adds the height of a climb. Effort and a note are optional. [Issue 42](https://github.com/m-taleshi/ClimbPulse/issues/42).
 - Every measurement can have a label and a note, and any two can be compared. [Issue 22](https://github.com/m-taleshi/ClimbPulse/issues/22).
 - A Compare tab with all tests over time, the heart rate during each recording, filters in History, and a CSV export that only you start.
+- A recording that is too noisy to count the beats is read with the method of our stair-test research. The result is shown only when the signal repeats like a pulse, with the label Noisy. The app also reads the red light now, not only the green, and no longer shows half the heart rate when it can count only every second beat. Apart from that, a recording that is labelled Good keeps its heart rate. [Issue 53](https://github.com/m-taleshi/ClimbPulse/issues/53).
 - How It Works explains the method, its limits, and where the data stays.
 - Shared Xcode scheme, unit tests, and simulator UI tests.
 - GitHub Actions build and secret scan.
@@ -18,6 +19,7 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 
 - `MeasurementStore`, `APIClient`, `PreviewView`, and the recording classes use a nonisolated deinit. An isolated deinit aborted in `swift_task_deinitOnExecutor` on the iOS 26.1 simulator, and `MeasurementStore` did the same on the iOS 26.2 simulator in CI. `PPGProcessor` is now a struct, which has no deinit. [Issue 16](https://github.com/m-taleshi/ClimbPulse/issues/16).
 - The torch stays on for the whole recording. Attaching the live preview to the running session switched it off within half a second, so recordings ran without illumination. The preview now attaches once, and the torch is switched back on if the camera turns it off.
+- The flash no longer goes off for about a second when the measurement starts. The live preview stays attached and is only covered. [Issue 54](https://github.com/m-taleshi/ClimbPulse/issues/54).
 - Recordings run at 30 fps. The frame-rate setting was applied before the camera input was added to the session, which resets it, so an iPhone 14 Pro recorded at 24 fps. Exposure and white balance now lock when the pulse is found, instead of at the camera's default before the session started.
 - Save Result saves the measurement and closes the screen in one tap. It stays visible while the page scrolls. The Done button is gone, and leaving without saving is a Discard that asks first. [Issue 31](https://github.com/m-taleshi/ClimbPulse/issues/31).
 - Saved measurements are protected. One damaged entry no longer hides the others, an unreadable file is copied before the next save instead of overwritten, a failed save says so and keeps the result on screen, and Clear All asks first. [Issue 32](https://github.com/m-taleshi/ClimbPulse/issues/32).

@@ -10,7 +10,7 @@ import SwiftUI
 
 struct RecordingView: View {
     /// The stage of a guided test. Nil for a single measurement.
-    var title: String?
+    var stage: ActivityTest.Stage?
     let onFinish: (Measurement) -> Void
     let onCancel: () -> Void
     
@@ -33,7 +33,7 @@ struct RecordingView: View {
     var body: some View {
         Group {
             if case .failed(let problem) = recording.phase {
-                RecordingProblemView(problem: problem, onRetry: recording.start, onClose: onCancel)
+                RecordingProblemView(problem: problem, onRetry: start, onClose: onCancel)
             } else {
                 page
             }
@@ -43,7 +43,7 @@ struct RecordingView: View {
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .keepsScreenAwake(!hasFailed)
-        .onAppear(perform: recording.start)
+        .onAppear(perform: start)
         .onDisappear(perform: recording.cancel)
         .onChange(of: recording.phase) { _, phase in
             if case .finished(let measurement) = phase { onFinish(measurement) }
@@ -53,32 +53,31 @@ struct RecordingView: View {
         }
     }
     
+    private func start() {
+        recording.start(for: stage)
+    }
+    
     private var page: some View {
-        VStack(spacing: 0) {
+        let isCompact = verticalSizeClass == .compact
+        // One layout that changes. With two, turning the phone would replace the camera image.
+        let layout = isCompact
+            ? AnyLayout(HStackLayout(spacing: 40))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+        return VStack(spacing: 0) {
             topBar
             GeometryReader { screen in
                 ScrollView {
-                    Group {
-                        if verticalSizeClass == .compact {
-                            HStack(spacing: 40) {
-                                VStack(alignment: .leading, spacing: 20) {
-                                    headline
-                                    countdown
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                VStack(spacing: 8) {
-                                    stage
-                                    pulse.frame(height: 56)
-                                }
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 16) {
-                                headline
-                                stage
-                                pulse.frame(height: 88)
-                                countdown
-                            }
+                    layout {
+                        VStack(alignment: .leading, spacing: 20) {
+                            headline
+                            if isCompact { countdown }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(spacing: isCompact ? 8 : 16) {
+                            stairs
+                            pulse.frame(height: isCompact ? 56 : 88)
+                        }
+                        if !isCompact { countdown }
                     }
                     .readableColumn()
                     .padding(.vertical, 12)
@@ -93,8 +92,8 @@ struct RecordingView: View {
     
     private var topBar: some View {
         ZStack {
-            if let title {
-                Text(title)
+            if let stage {
+                Text(stage.label.shortName)
                     .font(.display(.headline))
                     .foregroundStyle(Color.ink)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -140,12 +139,12 @@ struct RecordingView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
     
-    private var stage: some View {
+    private var stairs: some View {
         CountdownStairs(
             progress: isMeasuring ? 1 - Double(recording.secondsLeft) / PulseRecorder.duration : nil,
             heartSize: 52
         ) {
-            BeatingHeart(beats: recording.beats, camera: isMeasuring ? nil : recording.preview)
+            BeatingHeart(beats: recording.beats, camera: recording.preview, showsCamera: !isMeasuring)
         }
         .frame(minHeight: 170)
     }
@@ -196,5 +195,5 @@ struct RecordingView: View {
 }
 
 #Preview {
-    RecordingView(title: "Before", onFinish: { _ in }, onCancel: {})
+    RecordingView(stage: .before, onFinish: { _ in }, onCancel: {})
 }

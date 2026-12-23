@@ -5,6 +5,7 @@
 #   scripts/test.sh core    unit tests without a simulator, as on GitHub
 #   scripts/test.sh unit    unit tests on an iPhone simulator
 #   scripts/test.sh ui      UI tests on an iPhone simulator
+#   scripts/test.sh noise   prints the table of noisy signals in docs/PPG_VALIDATION.md
 #
 # Uses the first iPhone simulator of the newest installed iOS.
 # Set SIMULATOR to a simulator id to use another one.
@@ -19,10 +20,14 @@ mkdir -p "$build"
 mode="${1:-all}"
 case "$mode" in
   core) exec swift test --scratch-path "$build/core" ;;
+  noise)
+    export NOISE_TABLE=1
+    swift test -c release -Xswiftc -enable-testing --scratch-path "$build/noise" --filter NoiseTableTests | grep "^|"
+    exit ;;
   all)  bundles=(-only-testing:ClimbPulseTests -only-testing:ClimbPulseUITests) ;;
   unit) bundles=(-only-testing:ClimbPulseTests) ;;
   ui)   bundles=(-only-testing:ClimbPulseUITests) ;;
-  *)    sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2 ;;
+  *)    sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac
 
 # simctl lists the runtimes from oldest to newest.

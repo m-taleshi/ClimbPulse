@@ -25,8 +25,13 @@ struct HowItWorksView: View {
                     last 10 seconds.
                     """)
                 topic("Good or noisy signal", """
-                    A signal is good when at least four of five beats come at a regular distance. It tells how clean \
-                    the recording was, and not how close the number is to your true heart rate.
+                    A signal is good when at least four of five beats come at a regular distance. The label tells how \
+                    clean the recording was, and not how close the number is to your true heart rate.
+                    
+                    When a signal is too noisy to count the beats, ClimbPulse uses the method of our stair-test \
+                    research. It reads many short pieces of the recording and takes the middle of their heart rates. \
+                    The result is shown only when the signal repeats like a pulse. The article about this method is \
+                    not published yet.
                     """)
                 topic("Before and after", """
                     A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \
@@ -45,9 +50,12 @@ struct HowItWorksView: View {
                     account and sends nothing. A result leaves the phone only when you share or export it yourself. \
                     The camera picture is never saved.
                     """)
-                Link("Read the full method", destination: AppLink.website)
-                    .font(.headline)
-                    .underline()
+                VStack(alignment: .leading, spacing: 16) {
+                    Link("Read the full method", destination: AppLink.website)
+                    Link("Stair-test method on GitHub", destination: AppLink.stairTestMethod)
+                }
+                .font(.headline)
+                .underline()
             }
             .foregroundStyle(Color.ink)
             .readableColumn()

@@ -46,7 +46,13 @@ nonisolated struct PPGProcessor: Sendable {
     func reading(of samples: [PPGSample], lastSeconds: Double = .infinity) -> Reading? {
         guard let signal = pulseSignal(from: samples, lastSeconds: lastSeconds),
               let period = period(of: signal) else { return nil }
-        
+        return reading(of: signal, period: period)
+    }
+    
+    /// Counts the beats in a filtered signal. Nil with fewer than three intervals of about one
+    /// period, or when the rate is not between 40 and 200 BPM.
+    /// - Parameter period: Seconds between two beats.
+    func reading(of signal: Signal, period: Double) -> Reading? {
         let beats = beatTimes(in: signal, period: period)
         let intervals = zip(beats.dropFirst(), beats).map { $0 - $1 }
         // A missed or an extra beat makes an interval that is far from the period. Leave it out.
@@ -80,7 +86,7 @@ nonisolated struct PPGProcessor: Sendable {
     // MARK: - Signal
     
     /// Evenly spaced values.
-    private struct Signal {
+    struct Signal {
         let start: TimeInterval
         let sampleRate: Double
         let values: [Double]
@@ -89,15 +95,16 @@ nonisolated struct PPGProcessor: Sendable {
     /// Filters the samples for beat detection. More blood lets less light through, so a
     /// heartbeat is a dip in brightness. The signal is turned over to make it a peak.
     private func pulseSignal(from samples: [PPGSample], lastSeconds: Double, minSamples: Int? = nil) -> Signal? {
-        guard let raw = evenlySpaced(samples, lastSeconds: lastSeconds, minSamples: minSamples ?? self.minSamples) else {
-            return nil
-        }
+        guard let raw = evenlySpaced(samples, lastSeconds: lastSeconds),
+              raw.values.count >= minSamples ?? self.minSamples else { return nil }
         let filtered = bandPassFilter(signal: preprocess(signal: raw.values.map { -$0 }), sampleRate: raw.sampleRate)
         return Signal(start: raw.start, sampleRate: raw.sampleRate, values: filtered)
     }
     
     /// Puts the samples on an even time grid, using their timestamps. Frames can be dropped or late.
-    private func evenlySpaced(_ samples: [PPGSample], lastSeconds: Double, minSamples: Int) -> Signal? {
+    /// - Parameter sampleRate: Values per second, one for every whole step between the first and the
+    ///   last sample. The default gives as many values as there are samples.
+    func evenlySpaced(_ samples: [PPGSample], lastSeconds: Double, sampleRate: Double? = nil) -> Signal? {
         guard let end = samples.last?.timestamp else { return nil }
         
         // Go back from the newest sample until the window ends or the time base breaks.
@@ -108,11 +115,13 @@ nonisolated struct PPGProcessor: Sendable {
             first -= 1
         }
         let window = samples[first...]
-        guard window.count >= minSamples, let start = window.first?.timestamp else { return nil }
+        guard window.count > 1, let start = window.first?.timestamp else { return nil }
         
-        let sampleRate = Double(window.count - 1) / (end - start)
+        // Rounding can make the duration a hair too short. The 1e-6 keeps the value that would be lost.
+        let count = sampleRate.map { Int((end - start) * $0 + 1e-6) } ?? window.count
+        let sampleRate = sampleRate ?? Double(window.count - 1) / (end - start)
         var right = window.startIndex + 1
-        let values = (0..<window.count).map { index -> Double in
+        let values = (0..<count).map { index -> Double in
             let time = start + Double(index) / sampleRate
             while right < window.endIndex - 1, window[right].timestamp < time { right += 1 }
             let (a, b) = (window[right - 1], window[right])
@@ -186,27 +195,9 @@ nonisolated struct PPGProcessor: Sendable {
     
     /// Remove drift and spikes, then scale to zero mean and unit variance.
     private func preprocess(signal: [Double]) -> [Double] {
-        let detrended = removeLinearTrend(signal)
-        let medianSmoothed = medianFilter(signal: detrended, windowSize: 5)
+        let medianSmoothed = medianFilter(signal: signal.withoutLinearTrend(), windowSize: 5)
         let clipped = softClip(signal: medianSmoothed, limitStd: 3.5)
         return normalize(signal: clipped)
-    }
-    
-    private func removeLinearTrend(_ signal: [Double]) -> [Double] {
-        guard signal.count > 2 else { return signal }
-        let n = Double(signal.count)
-        let meanX = (n - 1) / 2.0
-        let meanY = signal.reduce(0, +) / n
-        
-        var numerator = 0.0
-        var denominator = 0.0
-        for (i, y) in signal.enumerated() {
-            let x = Double(i) - meanX
-            numerator += x * (y - meanY)
-            denominator += x * x
-        }
-        let slope = numerator / denominator
-        return signal.enumerated().map { i, y in y - meanY - slope * (Double(i) - meanX) }
     }
     
     /// One-pole high-pass and low-pass filters around the heart-rate band, then light smoothing.

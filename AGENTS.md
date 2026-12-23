@@ -11,7 +11,9 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulse/Capture/PulseCamera.swift` | Rear wide camera, torch, 30 fps, mean color of each frame |
 | `ClimbPulse/Capture/PulseRecorder.swift` | Rules of a recording, without a camera: finger, pulse, 30 seconds, how it ends |
 | `ClimbPulse/Capture/RecordingSession.swift` | Connects the two for the screens |
-| `ClimbPulse/Capture/PPGProcessor.swift` | Detrend, filter, peaks, BPM, quality. Do not retune it to make a test pass |
+| `ClimbPulse/Capture/PulseReader.swift` | Chooses the heart rate: the beat count of a clear signal, or the stair-test method and a check |
+| `ClimbPulse/Capture/PPGProcessor.swift` | Beat count: detrend, filter, peaks, BPM, quality. Do not retune it to make a test pass |
+| `ClimbPulse/Capture/StairTestMethod.swift` | The method of our stair-test research. It must keep the results of the original code, so do not change it here |
 | `ClimbPulse/Capture/ClimbMeter.swift` | Meters climbed, from the barometer |
 | `ClimbPulse/Models/` | `Measurement`, labels, `ActivityTest` (the order of a test), `Comparison` (which measurements belong together) |
 | `ClimbPulse/Storage/MeasurementStore.swift` | `measurements.json` in the app documents directory |
@@ -42,6 +44,7 @@ The app target is iOS 18.5, Swift 5, SwiftUI, bundle id `jyu.ClimbPulse`. The sh
 ```bash
 scripts/test.sh core   # unit tests without a simulator, the same as on GitHub
 scripts/test.sh        # everything, with the UI tests, on an iPhone simulator
+scripts/test.sh noise  # prints the table of noisy signals in docs/PPG_VALIDATION.md
 ```
 
 GitHub only builds the app and runs the core tests, so run the full suite here before a pull request that changes the app. Report the command and whether it passed. Do not report a test as passed unless it ran.

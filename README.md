@@ -22,10 +22,10 @@ Take your pulse, take the stairs, take it again. ClimbPulse measures heart rate 
 
 Light from the flash passes through the fingertip. With each heartbeat the blood volume in the tissue changes, and so does the light that reaches the camera. This is photoplethysmography (PPG).
 
-1. **Capture.** The rear camera records 30 frames per second with the flash on. Each 640×480 frame becomes one number, the mean of its green channel.
+1. **Capture.** The rear camera records 30 frames per second with the flash on. Each 640×480 frame becomes two numbers, the mean of its green and of its red channel.
 2. **Clean.** The series is detrended, median-filtered, and band-passed to the heart-rate range (about 0.6 to 4 Hz).
 3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
-4. **Judge.** A signal that does not repeat like a pulse gives no heart rate. The others are labelled Good or Noisy by how regular the beats are.
+4. **Judge.** Regular beats are labelled Good. When a signal is too noisy to count them, the app uses the method of our stair-test research and labels the result Noisy. Here too the signal has to repeat like a pulse. Without a pulse there is no heart rate.
 
 In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional.
 
@@ -35,16 +35,16 @@ The 30-second countdown starts once a pulse is found. Results stay in a JSON fil
 </tr>
 </table>
 
-Every constant and limit is in [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md).
+[docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md) describes every step and its limits. The article about the stair-test method is not published yet, so its settings are only in the code. The details will follow at [smartphone-ppg-stair-test](https://github.com/m-taleshi/smartphone-ppg-stair-test).
 
 ## Status
 
 ClimbPulse is research software, not a medical device. It makes no claim of clinical accuracy or a validated error rate.
 
 - Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
-- A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). No comparison with a reference device exists yet.
+- A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). The app has not been validated against a reference device.
 - There is no fitness score. The app shows what it measured and does not grade it.
-- Open method question: which colour channel to use ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)).
+- Open method question: which colour channel to read first ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)). Movement of the finger can be taken for a pulse, see [the known limits](docs/PPG_VALIDATION.md#known-limits).
 
 ## Run it
 
@@ -71,7 +71,9 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | --- | --- |
 | `ClimbPulse/Capture/PulseCamera.swift` | Camera, flash, and the mean color of each frame |
 | `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, 30 seconds |
-| `ClimbPulse/Capture/PPGProcessor.swift` | Filtering, peak detection, BPM, quality label |
+| `ClimbPulse/Capture/PulseReader.swift` | Chooses the heart rate, and checks a noisy one |
+| `ClimbPulse/Capture/PPGProcessor.swift` | Clear signals: filtering, peak detection, BPM, quality label |
+| `ClimbPulse/Capture/StairTestMethod.swift` | Noisy signals: the method of our stair-test research |
 | `ClimbPulse/Models/ActivityTest.swift` | The order of a test: Before, activity, After |
 | `ClimbPulse/Storage/MeasurementStore.swift` | Measurements saved as JSON on the phone |
 | `ClimbPulse/Views/` | The SwiftUI screens |

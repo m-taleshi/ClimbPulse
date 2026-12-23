@@ -3,7 +3,7 @@
 //  ClimbPulse
 //
 //  Notices each heartbeat in the live pulse line, so that the heart on the screen beats along.
-//  Only for the animation. The heart rate comes from PPGProcessor.
+//  Only for the animation. The heart rate comes from PulseReader.
 //
 
 import Foundation

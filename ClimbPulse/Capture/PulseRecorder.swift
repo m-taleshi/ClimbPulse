@@ -38,16 +38,20 @@ struct PulseRecorder {
     static let longestGap: TimeInterval = 0.5
     
     let userId: String
+    /// The stage of a guided test. Nil for a single measurement.
+    let stage: ActivityTest.Stage?
     
     private(set) var phase = Phase.waitingForFinger
     /// The heart rate over the last 10 seconds.
-    private(set) var liveReading: PPGProcessor.Reading?
+    private(set) var liveReading: PulseReader.Reading?
     /// The filtered signal of the last 6 seconds.
     private(set) var waveform: [PPGSample] = []
     
-    private let processor = PPGProcessor()
-    /// Times are camera timestamps in seconds.
-    private var samples: [PPGSample] = []
+    private let reader = PulseReader()
+    /// The light in which the pulse was last found.
+    private var light = Light.green
+    /// The frames with the finger. Times are camera timestamps in seconds.
+    private var frames: [Frame] = []
     private var lastFrame: TimeInterval?
     private var searchStart: TimeInterval?
     private var measuringStart: TimeInterval = 0
@@ -55,8 +59,9 @@ struct PulseRecorder {
     /// The live heart rate at every second of the measurement.
     private var heartRates: [Double?] = []
     
-    init(userId: String) {
+    init(userId: String, stage: ActivityTest.Stage? = nil) {
         self.userId = userId
+        self.stage = stage
     }
     
     var isOver: Bool {
@@ -68,7 +73,7 @@ struct PulseRecorder {
     
     /// Seconds measured so far. 0 until the pulse is found.
     var elapsed: TimeInterval {
-        guard phase == .measuring, let last = samples.last else { return 0 }
+        guard phase == .measuring, let last = frames.last else { return 0 }
         return last.timestamp - measuringStart
     }
     
@@ -79,10 +84,10 @@ struct PulseRecorder {
         guard !isOver else { return }
         
         // Seconds since the camera last saw the finger, and since its last frame.
-        let gaps = [samples.last?.timestamp, lastFrame].compactMap { $0 }.map { frame.timestamp - $0 }
+        let gaps = [frames.last?.timestamp, lastFrame].compactMap { $0 }.map { frame.timestamp - $0 }
         if gaps.contains(where: { $0 < 0 || $0 > Self.longestGap }) {
             // Nothing measured so far can be used.
-            self = PulseRecorder(userId: userId)
+            self = PulseRecorder(userId: userId, stage: stage)
         }
         lastFrame = frame.timestamp
         
@@ -91,7 +96,7 @@ struct PulseRecorder {
                 phase = .findingPulse
                 searchStart = nil
             }
-            add(PPGSample(timestamp: frame.timestamp, value: frame.green))
+            read(frame)
         }
         let start = searchStart ?? frame.timestamp
         searchStart = start
@@ -100,18 +105,18 @@ struct PulseRecorder {
         }
     }
     
-    /// Ends the measurement with the samples so far.
+    /// Ends the measurement with the frames so far.
     mutating func finish() {
         guard phase == .measuring else { return }
-        let measured = samples.filter { $0.timestamp >= measuringStart }
-        guard let reading = processor.reading(of: measured), elapsed > 0 else { return fail(.noPulse) }
+        let measured = frames.filter { $0.timestamp >= measuringStart }
+        guard let reading = reader.reading(of: measured, trying: settings), elapsed > 0 else { return fail(.noPulse) }
         phase = .finished(Measurement(
             userId: userId,
             duration: elapsed,
             sampleRate: Double(measured.count - 1) / elapsed,
             bpm: Int(reading.bpm.rounded()),
             quality: reading.quality,
-            ppgData: processor.storedWaveform(of: measured),
+            ppgData: reader.storedWaveform(of: measured, in: reading.light),
             heartRates: heartRates
         ))
     }
@@ -121,21 +126,27 @@ struct PulseRecorder {
         phase = .failed(problem)
     }
     
-    private mutating func add(_ sample: PPGSample) {
-        samples.append(sample)
-        waveform = processor.waveform(of: samples, lastSeconds: 6)
+    private mutating func read(_ frame: Frame) {
+        frames.append(frame)
+        waveform = reader.waveform(of: frames, in: light, lastSeconds: 6)
         
         if phase == .measuring, elapsed >= Self.duration { return finish() }
-        guard sample.timestamp >= nextReading else { return }
-        nextReading = sample.timestamp + 1
-        liveReading = processor.reading(of: samples, lastSeconds: 10)
+        guard frame.timestamp >= nextReading else { return }
+        nextReading = frame.timestamp + 1
+        liveReading = reader.reading(of: frames, trying: settings, lastSeconds: 10)
+        light = liveReading?.light ?? light
         if phase == .findingPulse, liveReading != nil {
             phase = .measuring
-            measuringStart = sample.timestamp
+            measuringStart = frame.timestamp
         }
         if phase == .measuring {
             heartRates.append(liveReading.map { ($0.bpm * 10).rounded() / 10 })
         }
+    }
+    
+    /// Of the stair-test method. After an activity the pulse is fast, so the settings for it come first.
+    private var settings: [StairTestMethod.Settings] {
+        stage == .after ? [.after, .before] : [.before, .after]
     }
 }
 
