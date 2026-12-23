@@ -78,19 +78,18 @@ struct TestTrendChart: View {
     private func points(of test: Comparison, at place: Double) -> some ChartContent {
         let opacity: Double = selection == nil || selection?.id == test.id ? 1 : 0.35
         return ForEach(test.measurements) { measurement in
-            point(of: measurement, at: place).opacity(opacity)
+            // A Resting measurement that a test begins with is its Before.
+            point(of: measurement, as: measurement.id == test.first.id ? .before : .after, at: place).opacity(opacity)
         }
     }
     
-    private func point(of measurement: Measurement, at place: Double) -> some ChartContent {
-        let name: String = measurement.label?.shortName ?? ""
+    private func point(of measurement: Measurement, as label: RecordingLabel, at place: Double) -> some ChartContent {
         let day: String = measurement.timestamp.formatted(date: .abbreviated, time: .omitted)
-        let label: RecordingLabel = measurement.label ?? .resting
         return PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpm))
             .symbol(label.chartShape)
             .symbolSize(130)
-            .foregroundStyle(measurement.color)
-            .accessibilityLabel("\(name), \(day)")
+            .foregroundStyle(label.color)
+            .accessibilityLabel("\(label.shortName), \(day)")
             .accessibilityValue("\(measurement.bpm) beats per minute")
     }
     

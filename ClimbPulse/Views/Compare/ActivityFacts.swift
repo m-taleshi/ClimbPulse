@@ -20,7 +20,7 @@ struct ActivityFacts: View {
                     LabeledContent("Climbing power", value: "\(Int(power.rounded())) W")
                 }
                 if let effort = activity.effort {
-                    LabeledContent("Effort", value: "\(effort) of 10")
+                    LabeledContent("How it felt", value: "\(effort) of 10")
                 }
             }
             .labeledContentStyle(FactStyle())

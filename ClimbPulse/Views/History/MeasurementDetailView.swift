@@ -39,7 +39,7 @@ struct MeasurementDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let measurement {
-                ShareLink(item: measurement.shareText)
+                ShareReportButton(report: Report(measurement))
                 Menu("More", systemImage: "ellipsis") {
                     Button("Compare With…", systemImage: "square.split.2x1") { isComparing = true }
                         .disabled(store.measurements.count < 2)
@@ -78,8 +78,18 @@ struct MeasurementDetailView: View {
                     set: { label in change { $0.label = label } }
                 ))
             }
+            if let test = Comparison.tests(in: store.measurements).first(where: { $0.measurements.contains(measurement) }) {
+                PageSection(title: "Part of a test") {
+                    NavigationLink {
+                        ComparisonView(comparison: test)
+                    } label: {
+                        TestRow(test: test)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             PageSection(title: "Heart rate") { HeartRateCurves(measurement) }
-            PageSection(title: "Pulse") { PulseStrip(measurement) }
+            PageSection(title: "Pulse") { PulsePaper(measurement) }
             if let activity = measurement.activity {
                 PageSection(title: "Activity before it") { ActivityFacts(activity: activity) }
             }

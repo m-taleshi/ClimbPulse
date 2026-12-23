@@ -85,11 +85,14 @@ enum UITestFixtures {
         )
     }
     
-    /// A pulse with a small second wave, at 15 points per second like a saved recording.
+    /// A pulse with a small second wave, at 15 points per second like a saved recording. Breathing
+    /// makes the beats come faster and slower, and less so when the heart is fast.
     private static func waveform(rates: [Double]) -> [Double] {
         var beat = 0.0
         return (0..<450).map { index in
-            beat += rates[index / 15] / 60 / 15
+            let rate = rates[index / 15]
+            let breathing = 240 / rate * sin(Double(index) / 15 * 1.5) + 90 / rate * sin(Double(index) / 15 * 0.62)
+            beat += (rate + breathing) / 60 / 15
             let phase = beat.truncatingRemainder(dividingBy: 1)
             return exp(-pow((phase - 0.25) / 0.1, 2)) + 0.35 * exp(-pow((phase - 0.55) / 0.12, 2))
         }

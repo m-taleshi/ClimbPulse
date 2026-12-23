@@ -34,6 +34,11 @@ struct HowItWorksView: View {
                     same pace, such as four to six floors of the same stairs. If you go up during a short activity, \
                     the barometer in your iPhone measures the height.
                     """)
+                topic("How hard it was", """
+                    With the birth month in your profile, Compare tells how hard an activity was for your heart, from \
+                    very light to near maximal. It looks at how far your heart rate went on its way from before the \
+                    activity to the highest one expected at your age. This is a rough estimate.
+                    """)
                 topic("What it cannot do", """
                     ClimbPulse is a research app and not a medical device. It has not been compared with an ECG in a \
                     study. Movement, cold fingers, pressing too hard, and an irregular heartbeat can all give a wrong \

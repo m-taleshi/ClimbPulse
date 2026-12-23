@@ -6,6 +6,9 @@
 import Foundation
 
 extension Comparison {
+    /// "+63 BPM"
+    var signedChange: String { (change > 0 ? "+\(change)" : change < 0 ? "−\(-change)" : "0") + " BPM" }
+    
     /// The result in one sentence. It describes and does not judge.
     var summary: String {
         switch change {
@@ -13,6 +16,11 @@ extension Comparison {
         case 0: "Your heart rate was the same."
         default: "Your heart rate was \(-change) BPM lower."
         }
+    }
+    
+    /// "Moderate to vigorous", for a test of a person who gave a birth month.
+    func intensityWords(birthDate: Double?) -> String? {
+        isTest ? try? intensity(birthDate: birthDate).get().words : nil
     }
     
     /// The label, or the place in the order when both have the same one.
@@ -25,19 +33,40 @@ extension Comparison {
     var activityTime: String {
         activity.map { $0.duration.inWords } ?? "\(timeBetween.inWords) between"
     }
-    
-    /// Both heart rates as text for someone else.
-    var shareText: String {
-        var lines = [
-            "ClimbPulse, \(second.timestamp.formatted(date: .abbreviated, time: .shortened))",
-            "\(name(of: first)): \(first.bpm) BPM",
-            "\(name(of: second)): \(second.bpm) BPM",
-            activity == nil ? "Time between: \(timeBetween.inWords)" : "Activity: \(activityTime)"
-        ]
-        if let height = activity?.height { lines.append("Height climbed: \(height.inMeters)") }
-        if let note = second.note { lines.append(note) }
-        return lines.joined(separator: "\n")
+}
+
+extension Intensity {
+    /// "Moderate to vigorous", or "At least moderate" for a heart that had time to slow down.
+    var words: String {
+        if isAtLeast { return "At least \(levels.lowerBound.name)" }
+        let lowest = levels.lowerBound.capitalizedName
+        return levels.lowerBound == levels.upperBound ? lowest : "\(lowest) to \(levels.upperBound.name)"
     }
+    
+    /// The estimates are rounded, because they are not exact.
+    var roundedHighest: Int { Int((highest / 5).rounded()) * 5 }
+    var roundedShare: String { ((share * 20).rounded() / 20).wholePercent }
+    
+    var explanation: String {
+        """
+        Your heart rate rose from \(before) to \(after) BPM. That is about \(roundedShare) of the way to the highest \
+        one expected at your age, around \(roundedHighest).
+        """
+    }
+}
+
+extension Intensity.Level {
+    var name: String {
+        switch self {
+        case .veryLight: "very light"
+        case .light: "light"
+        case .moderate: "moderate"
+        case .vigorous: "vigorous"
+        case .nearMaximal: "near maximal"
+        }
+    }
+    
+    var capitalizedName: String { name.prefix(1).uppercased() + name.dropFirst() }
 }
 
 extension Double {

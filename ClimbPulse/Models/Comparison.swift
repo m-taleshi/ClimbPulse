@@ -30,34 +30,46 @@ struct Comparison: Hashable, Identifiable {
     
     /// How many beats per minute the second measurement is above the first.
     var change: Int { second.bpm - first.bpm }
-    /// The same as a share of the first measurement.
-    var changeShare: Double { Double(change) / Double(max(first.bpm, 1)) }
     /// Seconds from the end of the first measurement to the beginning of the second.
     var timeBetween: TimeInterval { max(second.start.timeIntervalSince(first.timestamp), 0) }
+    /// Seconds from the end of the activity to the beginning of the second. Only a guided test knows.
+    var delay: TimeInterval? {
+        activity.map { max(second.start.timeIntervalSince($0.start) - $0.duration, 0) }
+    }
     
     // MARK: - Tests
     
-    /// Seconds. An After belongs to a Before that is not older than this. In a guided test they
-    /// belong together after any time.
+    /// Seconds. An After belongs to a Before or Resting that is not older than this. In a guided
+    /// test they belong together after any time.
     static let longestTest: TimeInterval = 6 * 3600
     /// Seconds. A clock that runs for longer was forgotten.
     static let longestActivity: TimeInterval = 24 * 3600
     /// Seconds. An older Before says little about an activity that has not begun yet.
     static let longestWait: TimeInterval = 3600
     
-    /// Every After with the latest Before that no other After has. The newest test first.
+    /// Every After with the measurement at rest that belongs to it. The newest test first.
     static func tests(in measurements: [Measurement]) -> [Comparison] {
         var tests: [Comparison] = []
+        /// The Before of a guided test.
         var before: Measurement?
+        /// The latest Before or Resting.
+        var rest: Measurement?
         for measurement in measurements.sorted(by: { $0.timestamp < $1.timestamp }) {
-            if measurement.label == .before {
-                before = measurement
-            } else if measurement.label == .after {
-                if let before, measurement.activity != nil
-                    || measurement.timestamp.timeIntervalSince(before.timestamp) <= longestTest {
+            switch measurement.label {
+            case .before?:
+                (before, rest) = (measurement, measurement)
+            case .resting?:
+                rest = measurement
+            case .after?:
+                if let before, measurement.activity != nil {
                     tests.append(Comparison(before, measurement))
+                } else if let rest, measurement.timestamp.timeIntervalSince(rest.timestamp) <= longestTest {
+                    tests.append(Comparison(rest, measurement))
                 }
-                before = nil
+                // Each of them belongs to one After only.
+                (before, rest) = (nil, nil)
+            default:
+                break
             }
         }
         return tests.reversed()

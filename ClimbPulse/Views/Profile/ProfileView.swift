@@ -42,7 +42,11 @@ struct ProfileView: View {
                 } header: {
                     Text("Body")
                 } footer: {
-                    Text("Your weight is used for the climbing power on stairs. Everything here is optional and stays on this iPhone.")
+                    Text("""
+                        Your birth month is used to estimate how hard an activity was for your heart, and your weight for \
+                        the climbing power on stairs. Everything here is optional and stays on this iPhone. Only your \
+                        weight is also in the CSV file, if you export one.
+                        """)
                 }
                 .listRowBackground(Color.raised)
                 

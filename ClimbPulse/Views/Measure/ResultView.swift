@@ -37,7 +37,7 @@ struct ResultView: View {
                     }
                     .animation(.settle, value: measurement.label)
                     PageSection(title: "Heart rate") { HeartRateCurves(measurement) }
-                    PageSection(title: "Pulse") { PulseStrip(measurement) }
+                    PageSection(title: "Pulse") { PulsePaper(measurement) }
                     PageSection(title: "Note") { NoteField(note: $note) }
                     PageSection(title: "Recording") { RecordingFacts(measurement: measurement) }
                 }
@@ -64,7 +64,7 @@ struct ResultView: View {
                         }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: measurement.shareText)
+                    ShareReportButton(report: Report(measurement))
                 }
             }
         }
@@ -132,13 +132,6 @@ private extension Comparison {
     var link: String {
         let difference = change == 0 ? "The same as" : change > 0 ? "\(change) BPM more than" : "\(-change) BPM less than"
         return "\(difference) your Before of \(first.bpm) BPM, \(timeBetween.inWords) later."
-    }
-}
-
-extension Measurement {
-    var shareText: String {
-        let lines = ["ClimbPulse, \(formattedDate)", "\(label?.name ?? "Heart rate"): \(bpm) BPM", "\(quality.rawValue) signal", note]
-        return lines.compactMap { $0 }.joined(separator: "\n")
     }
 }
 
