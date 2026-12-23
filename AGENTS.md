@@ -18,10 +18,10 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulse/Models/` | `Measurement`, labels, `ActivityTest` (the order of a test), `Comparison` (which measurements belong together), `BeatRates` (single beats), `Intensity` (how hard an activity was) |
 | `ClimbPulse/Storage/MeasurementStore.swift` | `measurements.json` in the app documents directory |
 | `ClimbPulse/API/APIClient.swift` | Builds a JSON request and does not send it |
-| `ClimbPulse/Views/` | SwiftUI screens. Four tabs, Measure is the first. Colors, type and motion are in `Design/` |
+| `ClimbPulse/Views/` | SwiftUI screens. Four tabs, Measure is the first. Type, motion and buttons are in `Design/`, colors in `Assets.xcassets` |
 | `ClimbPulseTests/` | Unit tests. Storage tests use a temporary directory |
 | `ClimbPulseUITests/` | UI tests with a computed pulse and isolated storage |
-| `scripts/test.sh` | Runs the tests on a Mac. `Package.swift` exists only for its `core` mode |
+| `scripts/test.sh` | Runs the tests on a Mac. `Package.swift` exists only for its `core` and `noise` modes |
 | `docs/PPG_VALIDATION.md` | Estimator behaviour and its limits |
 | `docs/TESTING.md` | Tests and what CI runs |
 | `docs/DEVICE_TESTING.md` | Physical iPhone checklist |

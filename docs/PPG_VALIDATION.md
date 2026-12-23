@@ -16,7 +16,7 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 
 The measurement starts when a pulse is found in the samples so far. It takes 30 seconds, or 1, 2, or 3 minutes if the person chooses so. The live BPM uses the last 10 seconds, the saved BPM everything that was measured. A recording without a pulse gives no measurement.
 
-Earlier versions smoothed the samples and limited their steps before the filters. On 384 computed pulses from NeuroKit2 (48 to 183 BPM, four noise levels), the mean absolute error of the saved BPM without this smoothing was 0.14, 0.22, 0.44, and 0.61 BPM, from no noise to the most, and 0.26, 0.40, 0.51, and 0.75 BPM with it. At the highest noise most pulses gave no BPM at all, 66 of 96 without smoothing and 61 with it.
+Earlier versions smoothed the samples and limited their steps before the filters. On 384 computed pulses from NeuroKit2 (48 to 183 BPM, four noise levels), the mean absolute error of the beat count without this smoothing was 0.14, 0.22, 0.44, and 0.61 BPM, from no noise to the most, and 0.26, 0.40, 0.51, and 0.75 BPM with it. At the highest noise the beat count gave no BPM for most pulses, 66 of 96 without smoothing and 61 with it. This was before the stair-test method was added.
 
 ## Clear and noisy signals
 
@@ -62,7 +62,7 @@ On its own, the method finds a heart rate in any noise. So the app checks every 
 | Check | Why |
 | --- | --- |
 | The beats in the filtered signal are regular. As in a Good signal, at least 80% of the intervals are within 20% of the time between two beats at this heart rate | Noise and irregular movement also swing about as fast as a pulse, but not regularly |
-| The windows repeat themselves after 0.3 to 1.5 seconds, the time between two beats at 200 to 40 BPM. Their mean similarity is at least 1.9 divided by the square root of the seconds: 0.60 for the last 10 seconds, 0.35 for a full recording | In noise the similarity is low. In a short signal it can be high by chance |
+| The windows repeat themselves after 0.3 to 1.5 seconds, the time between two beats at 200 to 40 BPM. Their mean similarity is at least 1.9 divided by the square root of the seconds: 0.60 for the last 10 seconds, 0.35 for a stretch of 30 seconds | In noise the similarity is low. In a short signal it can be high by chance |
 | At this heart rate the brightness swings more strongly than at half of it, and more than a third as strongly as at a third of it | A slow, noisy pulse can look like two or three times as many beats. A third of a fast pulse can be breathing, so more is allowed there |
 
 How strongly the brightness swings at a rate is a power, not an amplitude. The least-squares line is subtracted, a Hann window fades both ends, and the squared Fourier components within 8% of the rate are averaged. When none is that near, the nearest one counts. The check for every second beat uses the same measure.
@@ -75,7 +75,7 @@ The beat count expects one steady rate. After an activity the heart slows down, 
 
 On 240 computed pulses of 1, 2, and 3 minutes that fell like after exercise, from 130-185 to 90-120 BPM, with noise of 10% and 30%, the saved BPM was at most 1.3 BPM off. Read in one piece, it was up to 5.5 BPM too low.
 
-A longer After has a lower mean, because it goes on while the heart slows down. Compare, the trend, and the words for how hard an activity was therefore use the first 30 seconds of every recording: the mean of the live BPM from second 10 to 30, each of which covers the 10 seconds before it. On the same pulses it was at most 1.5 BPM off. The page of a test says when a number is from the first 30 seconds, and its violins still show every beat.
+A longer After has a lower mean, because it goes on while the heart slows down. Compare, the trend, and the words for how hard an activity was therefore use the first 30 seconds of a longer recording: the mean of the live BPM from second 10 to 30, each of which covers the 10 seconds before it. For a recording of 30 seconds they use the saved BPM. On the same pulses the mean of the start was at most 1.5 BPM off. The page of a test says when a number is from the first 30 seconds, and its violins still show every beat.
 
 ## Heart rate during the recording
 
@@ -91,7 +91,7 @@ Compare shows the heart rate from each beat to the next, 60 divided by the time 
 | Beats | The steepest rises of the signal, at least 60% of the usual time between beats apart. The usual time comes from the heart rate at that second. A rise below 35% of the median of those around it does not count |
 | Time of a beat | Half way up from its foot to its top, on a straight line between two points. Foot and top are looked for within 28% of the usual time between beats. The top of a pulse is flat, and noise moves it further |
 | Unclear intervals | An interval that differs by more than 30% from the median of those around it is left out. A beat was missed there, or a movement looked like one |
-| Shown or not | At least 8 intervals, and at most 10% of them unclear. Otherwise only the BPM of the whole recording is shown |
+| Shown or not | At least 8 intervals, and at most 10% of them unclear. Otherwise only the BPM is shown, for a longer recording that of its first 30 seconds |
 | Violin | A Gaussian density of all dots. Its bandwidth follows Silverman's rule and is at least 1 BPM. The shape ends 2.2 bandwidths beyond the last dots. Each violin is equally wide at its widest place, so its area does not tell the number of beats |
 
 "Around" means up to four on each side.

@@ -132,7 +132,7 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(measurement.quality, .good)
     }
 
-    /// Read in one piece, this recording gives 6 BPM less.
+    /// Read in one piece, this recording gives 5 BPM less.
     func testALongRecordingOfAHeartThatSlowsDown() throws {
         recorder = PulseRecorder(userId: "test", duration: RecordingLength.threeMinutes.seconds)
         let (samples, beats) = SyntheticPPG.slowingPulse(from: 160, to: 95, duration: 200)

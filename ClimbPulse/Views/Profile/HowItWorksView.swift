@@ -35,8 +35,9 @@ struct HowItWorksView: View {
                     """)
                 topic("30 seconds or longer", """
                     A recording takes 30 seconds. With the timer on the Measure tab you can make it up to 3 minutes \
-                    long, for example to see how your heart slows down after an activity. Compare always uses the \
-                    first 30 seconds, so that a long recording and a short one can be compared.
+                    long, for example to see how your heart slows down after an activity. Compare takes the \
+                    heart rate from the first 30 seconds, so that a long recording and a short one can be \
+                    compared. Its plot from beat to beat shows the whole recording.
                     """)
                 topic("Before and after", """
                     A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \

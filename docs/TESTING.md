@@ -84,7 +84,7 @@ GitHub runs only what a pull request needs. It never starts a simulator.
 | Documentation, templates, media, other workflows | `changes` and `ci-result` on Linux. No macOS runner |
 | The app, its tests, the Xcode project, `Package.swift`, `scripts/`, `ci.yml` | Also `build-and-test` on macOS: the core unit tests, then a build of the app and both test bundles |
 
-There is no run on a push to `main` and no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
+`ci.yml` does not run on a push to `main`, only the scan of `security.yml` does. There is no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
 
 `ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. It passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
 
