@@ -76,13 +76,13 @@ nonisolated struct StairTestMethod: Sendable {
         let interpolation = Interpolation(count: length)
         let windows = starts.map { start in
             let window = Array(signal[start..<start + length])
-            let similarity = similarity(of: window)
+            let similarity = selfSimilarity(of: window)
             guard similarity >= settings.minSimilarity else { return Window(bpm: nil, similarity: similarity) }
             let bpm = heartRate(in: fineFilter(interpolation(window)), minBeats: settings.minBeats)
             return Window(bpm: bpm, similarity: similarity)
         }
-        let similarity = windows.reduce(0) { $0 + $1.similarity } / Double(windows.count)
-        return weightedMedian(of: windows).map { Estimate(bpm: $0, similarity: similarity, signal: signal) }
+        let meanSimilarity = windows.reduce(0) { $0 + $1.similarity } / Double(windows.count)
+        return weightedMedian(of: windows).map { Estimate(bpm: $0, similarity: meanSimilarity, signal: signal) }
     }
     
     // MARK: - Windows
@@ -96,7 +96,7 @@ nonisolated struct StairTestMethod: Sendable {
     }
     
     /// The best match of a window with itself, one beat later.
-    private func similarity(of window: [Double]) -> Double {
+    private func selfSimilarity(of window: [Double]) -> Double {
         let power = window.reduce(0) { $0 + $1 * $1 }
         guard power > 1e-12 * Double(window.count) else { return 0 }
         let lags = Int(intervalRange.lowerBound * Self.sampleRate)...Int(intervalRange.upperBound * Self.sampleRate)
