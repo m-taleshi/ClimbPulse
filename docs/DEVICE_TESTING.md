@@ -58,14 +58,14 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | A signal-quality label is shown | | |
 | The waveform is visible during and after the measurement | | |
 | The measurement appears in History after it is saved | | |
-| The result can be shared as text | | |
+| Share Report makes a PDF with the whole recording, and it can be saved in Files | | |
 | Before & After: the whole test, on stairs | | |
 | Motion access is asked for before the activity, and the test works without it | | |
 | The meters climbed are close to the real height of the stairs | | |
 | The clock is right after the phone was locked during the activity | | |
 | The clock is still running after the app was closed during the activity | | |
 | The After finds a pulse with a fast heart and heavy breathing | | |
-| Compare shows the test | | |
+| Compare shows the test, with a dot for every beat | | |
 | Backgrounding and foregrounding during a measurement | | |
 | Repeated measurements do not show an obvious thermal problem | | |
 | Another supported iPhone model, if one is available | | |

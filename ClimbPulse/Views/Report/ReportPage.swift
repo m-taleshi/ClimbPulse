@@ -65,7 +65,7 @@ struct ReportPage: View {
     private func facts(of comparison: Comparison) -> String {
         let height = comparison.activity?.height.map { "\($0.inMeters) climbed" }
         let effort = comparison.activity?.effort.map { "felt like \($0) of 10" }
-        return [comparison.activityTime, height, effort, comparison.second.note].compactMap { $0 }.joined(separator: ", ")
+        return [comparison.activityTime, height, effort, comparison.second.note].compactMap { $0 }.joined(separator: " · ")
     }
     
     private var footer: some View {

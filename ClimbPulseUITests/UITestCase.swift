@@ -12,6 +12,9 @@ import XCTest
 class UITestCase: XCTestCase {
     let app = XCUIApplication()
 
+    /// June 1988, as a value for `-profile_birthdate`. It counts for one launch and is not saved.
+    static let birthMonth = "<real>581126400</real>"
+
     override func setUp() async throws {
         continueAfterFailure = false
     }

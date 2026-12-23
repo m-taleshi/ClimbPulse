@@ -22,9 +22,8 @@ final class ActivityTestUITests: UITestCase {
 
         expect(app.staticTexts["Your heart rate rose by 59 BPM."])
         openTab("Compare")
-        expect(app.staticTexts["Your test"])
-        app.buttons["Today"].firstMatch.tap()
-        app.swipeUp()
+        expect(app.staticTexts["Your test"], "The only test is open at once")
+        expect(element(containing: "+59 BPM"))
         expect(element(containing: "9 of 10"), "The effort was saved")
     }
 

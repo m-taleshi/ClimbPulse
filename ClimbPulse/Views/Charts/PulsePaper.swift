@@ -14,6 +14,9 @@ struct PulsePaper: View {
     
     @ScaledMetric(relativeTo: .caption) private var timeWidth = 34
     
+    /// Rows about as low as their text.
+    private var isDense: Bool { rowHeight < 24 }
+    
     /// - Parameter height: The rows of a long recording get lower, so that all of them fit into this.
     init(_ measurement: Measurement, height: CGFloat = 640) {
         pulse = PulseRows(measurement)
@@ -34,8 +37,9 @@ struct PulsePaper: View {
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Color.inkSoft)
-                            .padding(.top, 3)
-                            .frame(width: timeWidth, alignment: .leading)
+                            .padding(.top, isDense ? 0 : 3)
+                            // The text must not make a low row higher.
+                            .frame(width: timeWidth, height: rowHeight, alignment: isDense ? .leading : .topLeading)
                         PulseWave(points: row.points)
                             .stroke(color, style: StrokeStyle(lineWidth: rowHeight < 44 ? 1.5 : 2, lineCap: .round, lineJoin: .round))
                             .padding(.vertical, rowHeight / 10)

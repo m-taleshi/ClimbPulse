@@ -15,6 +15,9 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
 - Pairing Before and After, labels, the CSV export, and the beats of the heart on the screen.
+- Single beats: their times within 16 ms up to 130 BPM and 30 ms up to 185 BPM on computed pulses, a missed beat, a second wave, and signals that are too noisy to show.
+- How hard an activity was: every limit, two words when the highest heart rate is uncertain, and each reason to give no estimate.
+- The time marks and pulse rows of recordings from a few seconds to many minutes, and a report that keeps everything on one page and does not contain the age.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
@@ -32,7 +35,8 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 
 - `MeasurementUITests`: one measurement from start to finish, labels, Discard, and a recording without camera access or without a camera.
 - `ActivityTestUITests`: a whole Before & After test, cancelling at each step, the effort scale, a test that cannot be saved at first, and two single measurements that become a test.
-- `HistoryUITests`: filters, own labels, deleting, Clear All, and comparing any two measurements.
+- `HistoryUITests`: filters, own labels, deleting, and Clear All.
+- `CompareUITests`: how hard a test was and its explanation, the same without a birth month, and comparing any two measurements.
 - `AccessibilityUITests`: Apple's accessibility audit for missing descriptions, small touch areas, and wrong traits.
 
 They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works, and no test compares colors or pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, and Reduce Motion.

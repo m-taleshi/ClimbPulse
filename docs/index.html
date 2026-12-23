@@ -156,10 +156,23 @@
           <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></svg>Before</h3><p>Rest a fingertip on the camera for 30 seconds. The heart climbs one stair after the other.</p></div></li>
         <li><div class="phone"><img src="media/app-activity.png" width="600" height="1304" alt="Activity screen: a clock at 21 seconds and a large button, I'm Done, Measure After." loading="lazy"></div>
           <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 12.5H5V8H9V3.5H13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Your activity</h3><p>Stairs, a walk, a training session. The clock runs, even when the phone is locked.</p></div></li>
-        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Comparison screen: from 61 before to 128 after, 67 beats per minute more in 1 minute 12 seconds." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose.</p></div></li>
+        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Test page: a staircase from 61 before up to 128 after, and a pale step at 180, the highest heart rate expected. The activity was moderate to vigorous." loading="lazy"></div>
+          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose. The pale step is the highest heart rate expected at your age.</p></div></li>
       </ol>
       <p class="note">All pictures on this page come from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</p>
+    </section>
+
+    <section class="wrap split" aria-labelledby="beats-title">
+      <div class="phone"><img src="media/app-beats.png" width="600" height="1304" alt="Two violin plots side by side, with a dot for every heartbeat: around 61 beats per minute before and around 128 after. Dashed lines mark light, moderate, and vigorous." loading="lazy"></div>
+      <div>
+        <h2 id="beats-title">How hard was it?</h2>
+        <p class="intro">Each dot is the heart rate from one beat to the next. The dashed lines show how hard that is for your heart, from light to near maximal.</p>
+        <ul class="plain">
+          <li>It is a rough estimate from your age and your heart rate before and after.</li>
+          <li>The words describe the activity. There is no fitness score, and nothing grades you.</li>
+          <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#how-hard-an-activity-was">How the estimate works</a>, with its sources and limits.</li>
+        </ul>
+      </div>
     </section>
 
     <section class="wrap split" aria-labelledby="time-title">
@@ -169,8 +182,8 @@
         <ul class="plain">
           <li>Compare any two measurements, not only a test.</li>
           <li>Add a label, a note, and how hard it felt, if you like.</li>
+          <li>Share a test as a PDF with all plots on one page.</li>
           <li>Export everything as a CSV file for your own analysis.</li>
-          <li>No fitness score. The app shows what it measured and does not grade you.</li>
         </ul>
       </div>
       <div class="phone"><img src="media/app-trend.png" width="600" height="1304" alt="Compare screen: six tests over five weeks, each a vertical line from Before up to After." loading="lazy"></div>

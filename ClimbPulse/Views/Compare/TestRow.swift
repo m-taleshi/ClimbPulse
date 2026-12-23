@@ -52,7 +52,7 @@ struct TestRow: View {
     private var intensity: String? { test.intensityWords(birthDate: birthDate) }
     
     private var spokenResult: String {
-        ["Before \(test.first.bpm), After \(test.second.bpm) beats per minute", intensity, test.activityTime]
+        ["Before \(test.first.bpm), After \(test.second.bpm) beats per minute", intensity, test.activityTime, test.second.note]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

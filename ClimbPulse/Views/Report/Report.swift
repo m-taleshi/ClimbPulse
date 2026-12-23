@@ -82,7 +82,7 @@ struct ShareReportButton: View {
     
     var body: some View {
         let report = completeReport
-        ShareLink("Share Report", item: report, preview: SharePreview(report.name, icon: Image(systemName: "doc.richtext")))
+        ShareLink("Share Report", item: report, preview: SharePreview(report.name, icon: Image(.appLogo)))
     }
     
     private var completeReport: Report {

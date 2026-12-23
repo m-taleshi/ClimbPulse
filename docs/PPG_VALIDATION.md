@@ -1,6 +1,6 @@
 # PPG processing and validation
 
-This page describes the code in `PulseCamera.swift`, `PulseRecorder.swift`, and `PPGProcessor.swift`. It is not a clinical validation report.
+This page describes the code in `PulseCamera.swift`, `PulseRecorder.swift`, `PPGProcessor.swift`, `BeatRates.swift`, and `Intensity.swift`. It is not a clinical validation report.
 
 Software regression tests and scientific accuracy are separate. The unit tests check deterministic synthetic series. They do not measure agreement with a pulse oximeter or an ECG.
 
@@ -42,6 +42,44 @@ Why the period comes first: at rest, a pulse often has a second, smaller wave af
 ## Heart rate during the recording
 
 The app saves the live BPM once per second. Each value covers the 10 seconds before it, so the curve is smooth and shows a change some seconds late. The first values also use samples from before the countdown. A second without a pulse stays empty.
+
+## From beat to beat
+
+Compare shows the heart rate from each beat to the next, 60 divided by the time between them, as one dot per beat with a violin around the dots. `BeatRates` reads the beats from the saved waveform, so older measurements have the plot too. It does not change the saved BPM.
+
+| Step | What it does |
+| --- | --- |
+| Beats | The steepest rises of the signal, at least 60% of the usual time between beats apart. The usual time comes from the heart rate at that second. A rise below 35% of the median of those around it does not count |
+| Time of a beat | Half way up from its foot to its top, on a straight line between two points. The top of a pulse is flat, and noise moves it further |
+| Unclear intervals | An interval that differs by more than 30% from the median of those around it is left out. A beat was missed there, or a movement looked like one |
+| Shown or not | At least 8 intervals, and at most 10% of them unclear. Otherwise only the BPM of the whole recording is shown. Measurements from version 1.0 have too few points to time a beat |
+
+"Around" means up to four on each side.
+
+On computed pulses from 55 to 175 BPM that went through the filters above, the error of one interval had a standard deviation of 4 to 8 ms without noise, 7 to 14 ms with noise of 5% of the pulse's height, and 12 to 21 ms with 10%. For a fast heart this is a lot: at 175 BPM, 10 ms are 5 BPM. Noise therefore widens the violin. Its spread was 1.1 times the true one with 10% noise, 1.6 times with 20%, and 2.5 times with 30%. The violin shows the range of the beats and is not a measure of heart-rate variability.
+
+## How hard an activity was
+
+For a test, Compare tells in words how hard the activity was for the heart. `Intensity` uses the share of the heart-rate reserve: how far the heart rate went on its way from the Before to the highest one expected at this age.
+
+`share = (After - Before) / (highest - Before)`, with `highest = 208 - 0.7 * age`
+
+| Share | Word |
+| --- | --- |
+| Under 30% | Very light |
+| 30 to 39% | Light |
+| 40 to 59% | Moderate |
+| 60 to 89% | Vigorous |
+| 90% or more | Near maximal |
+
+The formula for the highest heart rate is from [Tanaka et al. (2001)](https://doi.org/10.1016/S0735-1097%2800%2901054-8), the limits are those of the American College of Sports Medicine ([Garber et al. 2011](https://doi.org/10.1249/MSS.0b013e318213fefb), Table 5). This is a rough estimate:
+
+- The highest heart rate of a person can be far from the formula. The standard error of such formulas is about 11 BPM ([Nes et al. 2013](https://doi.org/10.1111/j.1600-0838.2012.01445.x), [Sarzynski et al. 2013](https://doi.org/10.1002/ajhb.22431)). The app also calculates with 10 BPM more and 10 BPM less, and shows two words when that changes the word. Beta blockers lower the highest heart rate much further.
+- The heart slows down as soon as the activity ends. Even in the first 15 seconds, an ECG showed 7 to 9 BPM less than during the exercise ([DeVan et al. 2005](https://doi.org/10.1111/j.1600-0838.2004.409.x)). When the After began more than 30 seconds after the end, or the app does not know the end, the words begin with "At least".
+- After a very short activity the heart has not caught up yet, and the word is too low.
+- The BPM right after exercise has not been compared with a reference device. A wrong BPM gives a wrong word.
+
+There is no estimate under 18 years, without a birth month in the profile, with a Before above 100 BPM, or when the heart rate did not rise. The page then shows the change in BPM. The words describe the activity and not the person. They are calculated when the page opens and are not saved. A shared report has the words, but neither the age nor the numbers that would tell it.
 
 ## Height and climbing power
 

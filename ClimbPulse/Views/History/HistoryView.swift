@@ -54,7 +54,7 @@ struct HistoryView: View {
         Menu("More", systemImage: "ellipsis") {
             ShareLink(
                 item: MeasurementExport(measurements: store.measurements),
-                preview: SharePreview("ClimbPulse measurements")
+                preview: SharePreview("ClimbPulse measurements", icon: Image(.appLogo))
             ) {
                 Label("Export as CSV", systemImage: "tablecells")
             }

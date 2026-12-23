@@ -13,7 +13,7 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulse/Capture/RecordingSession.swift` | Connects the two for the screens |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Detrend, filter, peaks, BPM, quality. Do not retune it to make a test pass |
 | `ClimbPulse/Capture/ClimbMeter.swift` | Meters climbed, from the barometer |
-| `ClimbPulse/Models/` | `Measurement`, labels, `ActivityTest` (the order of a test), `Comparison` (which measurements belong together) |
+| `ClimbPulse/Models/` | `Measurement`, labels, `ActivityTest` (the order of a test), `Comparison` (which measurements belong together), `BeatRates` (single beats), `Intensity` (how hard an activity was) |
 | `ClimbPulse/Storage/MeasurementStore.swift` | `measurements.json` in the app documents directory |
 | `ClimbPulse/API/APIClient.swift` | Builds a JSON request and does not send it |
 | `ClimbPulse/Views/` | SwiftUI screens. Four tabs, Measure is the first. Colors, type and motion are in `Design/` |
