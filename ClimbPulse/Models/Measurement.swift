@@ -38,6 +38,18 @@ struct Measurement: Codable, Equatable, Identifiable {
     /// When the recording began. `timestamp` is its end.
     var start: Date { timestamp.addingTimeInterval(-duration) }
     
+    /// Whether it took longer than the usual 30 seconds.
+    var isLong: Bool { duration > RecordingLength.usual.seconds + 1 }
+    
+    /// The heart rate of the first 30 seconds, for comparisons. After an activity the heart slows
+    /// down, so the mean of a longer recording is lower than that of a usual one.
+    var bpmAtStart: Int {
+        guard isLong, let heartRates else { return bpm }
+        // Each value stands for the 10 seconds before it.
+        let start = heartRates.prefix(Int(RecordingLength.usual.seconds) + 1).dropFirst(10).compactMap { $0 }
+        return start.isEmpty ? bpm : Int((start.reduce(0, +) / Double(start.count)).rounded())
+    }
+    
     init(
         userId: String,
         timestamp: Date = Date(),

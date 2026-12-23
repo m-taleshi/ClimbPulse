@@ -17,7 +17,7 @@ final class RecordingSession {
     /// The heart rate over the last 10 seconds.
     private(set) var bpm: Int?
     private(set) var quality: SignalQuality?
-    private(set) var secondsLeft = Int(PulseRecorder.duration)
+    private(set) var secondsLeft = 0
     private(set) var canFinishEarly = false
     /// The filtered signal of the last seconds.
     private(set) var waveform: [PPGSample] = []
@@ -31,10 +31,10 @@ final class RecordingSession {
     @ObservationIgnored private var recording: Task<Void, Never>?
     
     /// Starts a new recording. Also used to try again.
-    func start() {
+    func start(for length: RecordingLength) {
         let previous = recording
         previous?.cancel()
-        recorder = PulseRecorder(userId: Self.userId)
+        recorder = PulseRecorder(userId: Self.userId, duration: length.seconds)
         beatTracker = BeatTracker()
         publish()
         recording = Task {

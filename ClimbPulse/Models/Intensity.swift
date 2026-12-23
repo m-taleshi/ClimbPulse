@@ -100,7 +100,7 @@ extension Comparison {
             Calendar.current.dateComponents([.year], from: Date(timeIntervalSince1970: birth), to: second.timestamp).year
         }
         return Result { () throws(Intensity.Obstacle) in
-            try Intensity(before: first.bpm, after: second.bpm, age: age, delay: delay)
+            try Intensity(before: first.bpmAtStart, after: second.bpmAtStart, age: age, delay: delay)
         }
     }
 }

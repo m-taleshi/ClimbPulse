@@ -15,10 +15,10 @@ struct TestRow: View {
     var body: some View {
         HStack(spacing: 16) {
             if !typeSize.isAccessibilitySize {
-                StairGlyph(values: test.measurements.map(\.bpm))
+                StairGlyph(values: test.measurements.map(\.bpmAtStart))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(test.first.bpm) → \(test.second.bpm) BPM")
+                Text("\(test.first.bpmAtStart) → \(test.second.bpmAtStart) BPM")
                     .font(.headline)
                     .monospacedDigit()
                     .foregroundStyle(Color.ink)
@@ -52,7 +52,7 @@ struct TestRow: View {
     private var intensity: String? { test.intensityWords(birthDate: birthDate) }
     
     private var spokenResult: String {
-        ["Before \(test.first.bpm), After \(test.second.bpm) beats per minute", intensity, test.activityTime, test.second.note]
+        ["Before \(test.first.bpmAtStart), After \(test.second.bpmAtStart) beats per minute", intensity, test.activityTime, test.second.note]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

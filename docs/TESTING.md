@@ -13,6 +13,7 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Empty, flat, short, and out-of-range inputs, and 600 random scenes without a finger.
 - The saved waveform keeps every beat up to 190 BPM.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
+- Longer recordings: the chosen time, a heart that slows down from 160 to 95 BPM, and noise in part of the recording. Compare uses their first 30 seconds.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
 - Pairing Before and After, labels, the CSV export, and the beats of the heart on the screen.
 - Single beats: their times within 16 ms up to 130 BPM and 30 ms up to 185 BPM on smooth computed pulses without noise, a missed beat, a second wave, and signals that are too noisy to show.
@@ -34,7 +35,7 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 
 `ClimbPulseUITests` checks:
 
-- `MeasurementUITests`: one measurement from start to finish, labels, Discard, and a recording without camera access or without a camera.
+- `MeasurementUITests`: one measurement from start to finish, one of 3 minutes, labels, Discard, and a recording without camera access or without a camera.
 - `ActivityTestUITests`: a whole Before & After test, cancelling at each step, the effort scale, a test that cannot be saved at first, and two single measurements that become a test.
 - `HistoryUITests`: filters, own labels, deleting, and Clear All.
 - `CompareUITests`: how hard a test was and its explanation, the same without a birth month, and comparing any two measurements.

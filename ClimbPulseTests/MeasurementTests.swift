@@ -53,6 +53,16 @@ final class MeasurementTests: XCTestCase {
         XCTAssertNil(measurement.heartRates)
     }
 
+    func testTheStartOfALongRecording() {
+        // 150 BPM at first, and 2 less every second. The first 10 values reach back before the recording.
+        let falling = (0..<60).map { Double?(150 - 2 * Double($0)) }
+        XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60, heartRates: falling).bpmAtStart, 110)
+        XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 30.03, heartRates: falling).bpmAtStart, 98, "All of a usual one")
+        XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60).bpmAtStart, 98, "Nothing is known about its start")
+        let unknown = Array(repeating: Double?.none, count: 60)
+        XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60, heartRates: unknown).bpmAtStart, 98)
+    }
+
     func testLabelNoteActivityAndCurveRoundTrip() throws {
         let activity = Activity(start: Date(timeIntervalSince1970: 1_735_000_000), duration: 72.5, height: 14.3, effort: 6, bodyMass: 70)
         let measurement = ClimbPulse.Measurement(

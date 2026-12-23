@@ -174,11 +174,11 @@ extension StairChart {
                 id: index,
                 title: comparison.name(of: measurement),
                 label: measurement.label,
-                value: measurement.bpm
+                value: measurement.bpmAtStart
             )
         }
         let ahead = highest.map { Landing(id: measured.count, title: "Expected max", label: nil, value: $0, isAhead: true) }
-        landings = measured + [ahead].compactMap { $0 }.filter { $0.value > comparison.second.bpm }
+        landings = measured + [ahead].compactMap { $0 }.filter { $0.value > comparison.second.bpmAtStart }
     }
     
     /// Before and After without numbers, for a time when there is no test yet.

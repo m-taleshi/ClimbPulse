@@ -14,7 +14,7 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 - A sample is the mean green value with its presentation time. Nothing is smoothed before the filters below.
 - The mean red value only decides whether a finger is there: red of at least 40 out of 255, and more than twice the green. Behind a lit fingertip, an iPhone 14 Pro measured a mean red of 128 to 169 and a mean green below 1 ([issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23)). A red object in front of the camera passes this check too. It still needs a pulse.
 
-The 30 seconds start when a pulse is found in the samples so far. The live BPM uses the last 10 seconds, the saved BPM the 30 seconds that were measured. A recording without a pulse gives no measurement.
+The measurement starts when a pulse is found in the samples so far. It takes 30 seconds, or 1, 2, or 3 minutes if the person chooses so. The live BPM uses the last 10 seconds, the saved BPM everything that was measured. A recording without a pulse gives no measurement.
 
 Earlier versions smoothed the samples and limited their steps before the filters. On 384 computed pulses from NeuroKit2 (48 to 183 BPM, four noise levels), the mean absolute error of the saved BPM without this smoothing was 0.14, 0.22, 0.44, and 0.61 BPM, from no noise to the most, and 0.26, 0.40, 0.51, and 0.75 BPM with it. At the highest noise most pulses gave no BPM at all, 66 of 96 without smoothing and 61 with it.
 
@@ -38,6 +38,14 @@ More blood in the fingertip lets less light through, so a heartbeat is a dip in 
 | Saved waveform | The filtered signal at about 15 points per second |
 
 Why the period comes first: at rest, a pulse often has a second, smaller wave after the main one. Counting peaks alone can take it for a beat. A second wave repeats the signal less than half as well as a full beat does, which is what the 55% is for. After two beats the signal repeats too, so the first good match is used and not the best one. Otherwise a fast, noisy pulse can be read as half its rate.
+
+## Longer recordings
+
+The beat count expects one steady rate. After an activity the heart slows down, and after a minute or two its rate can be far from the one at the start. `PulseRecorder` therefore reads a recording in equal stretches of about 30 seconds. The saved BPM is the mean of the stretches with a pulse. At least half of them must have one, and the signal is Good when at least 80% of all stretches are. A recording of 30 seconds is one stretch.
+
+On 240 computed pulses of 1, 2, and 3 minutes that fell like after exercise, from 130-185 to 90-120 BPM, with noise of 10% and 30%, the saved BPM was at most 1.7 BPM off. Read in one piece, it was up to 6.0 BPM too low.
+
+A longer After has a lower mean, because it goes on while the heart slows down. Compare, the trend, and the words for how hard an activity was therefore use the first 30 seconds of every recording: the mean of the live BPM from second 10 to 30, each of which covers the 10 seconds before it. On the same pulses it was at most 1.7 BPM off. The page of a test says when a number is from the first 30 seconds, and its violins still show every beat.
 
 ## Heart rate during the recording
 
@@ -110,7 +118,7 @@ The first version of the estimator counted peaks on whole frames, cut off the de
 ## Known limits
 
 - There is no reference-device comparison in this repository.
-- A rate that changes during the recording, such as in the first minute after exercise, is saved as its mean over the 30 seconds. The curve shows how it changed.
+- A rate that changes during the recording, such as in the first minute after exercise, is saved as its mean. The curve shows how it changed.
 - The estimator looks for a regular rhythm. An irregular heartbeat can give no BPM or a Noisy one.
 - The signal is the green channel, which is very dark behind a lit fingertip. [Issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23).
 

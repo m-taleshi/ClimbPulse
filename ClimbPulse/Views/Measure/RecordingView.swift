@@ -15,6 +15,7 @@ struct RecordingView: View {
     let onCancel: () -> Void
     
     @State private var recording = RecordingSession()
+    @AppStorage(RecordingLength.key) private var length = RecordingLength.usual
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -33,7 +34,7 @@ struct RecordingView: View {
     var body: some View {
         Group {
             if case .failed(let problem) = recording.phase {
-                RecordingProblemView(problem: problem, onRetry: recording.start, onClose: onCancel)
+                RecordingProblemView(problem: problem, onRetry: start, onClose: onCancel)
             } else {
                 page
             }
@@ -43,7 +44,7 @@ struct RecordingView: View {
         .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .keepsScreenAwake(!hasFailed)
-        .onAppear(perform: recording.start)
+        .onAppear(perform: start)
         .onDisappear(perform: recording.cancel)
         .onChange(of: recording.phase) { _, phase in
             if case .finished(let measurement) = phase { onFinish(measurement) }
@@ -51,6 +52,10 @@ struct RecordingView: View {
         .onChange(of: guidance.title) { _, title in
             AccessibilityNotification.Announcement(title).post()
         }
+    }
+    
+    private func start() {
+        recording.start(for: length)
     }
     
     private var page: some View {
@@ -137,7 +142,7 @@ struct RecordingView: View {
     
     private var stage: some View {
         CountdownStairs(
-            progress: isMeasuring ? 1 - Double(recording.secondsLeft) / PulseRecorder.duration : nil,
+            progress: isMeasuring ? 1 - Double(recording.secondsLeft) / length.seconds : nil,
             heartSize: 52
         ) {
             BeatingHeart(beats: recording.beats, camera: recording.preview, showsCamera: !isMeasuring)
@@ -156,11 +161,12 @@ struct RecordingView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(spacing: 16))
         return layout {
-            Text("\(recording.secondsLeft) seconds left")
+            Text(timeLeft)
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.settle, value: recording.secondsLeft)
+                .accessibilityLabel(spokenTimeLeft)
                 .foregroundStyle(Color.ink)
                 .opacity(isMeasuring ? 1 : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -174,6 +180,16 @@ struct RecordingView: View {
                 .animation(.settle, value: recording.canFinishEarly)
         }
         .frame(minHeight: 52)
+    }
+    
+    /// "24 seconds left", or "2:24 left" when the recording takes more than a minute.
+    private var timeLeft: String {
+        guard length.seconds > 60 else { return "\(recording.secondsLeft) seconds left" }
+        return "\(Duration.seconds(recording.secondsLeft).formatted(.time(pattern: .minuteSecond))) left"
+    }
+    
+    private var spokenTimeLeft: String {
+        "\(Duration.seconds(recording.secondsLeft).formatted(.units(allowed: [.minutes, .seconds], width: .wide))) left"
     }
     
     private var guidance: (title: String, detail: String) {

@@ -41,7 +41,9 @@ struct ReportPage: View {
         VStack(alignment: .leading, spacing: 26) {
             HStack(alignment: .top, spacing: 40) {
                 ForEach(report.measurements) { measurement in
-                    ReportHeadline(measurement: measurement, name: name(of: measurement), day: report.date)
+                    ReportHeadline(
+                        measurement: measurement, bpm: bpm(of: measurement), name: name(of: measurement), day: report.date
+                    )
                 }
             }
             if let comparison = report.comparison {
@@ -73,6 +75,7 @@ struct ReportPage: View {
                 Text("A rough estimate from both heart rates and the age.").foregroundStyle(Color.inkSoft)
             }
             Text(facts(of: comparison)).foregroundStyle(Color.inkSoft)
+            if let start = comparison.startText { Text(start).foregroundStyle(Color.inkSoft) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -95,6 +98,11 @@ struct ReportPage: View {
         .fixedSize(horizontal: false, vertical: true)
     }
     
+    /// In a comparison, the same numbers as in the app.
+    private func bpm(of measurement: Measurement) -> Int {
+        report.comparison == nil ? measurement.bpm : measurement.bpmAtStart
+    }
+    
     /// "After", or "Second, Resting" for two measurements with the same label.
     private func name(of measurement: Measurement) -> String {
         let label = measurement.label?.name
@@ -107,6 +115,7 @@ struct ReportPage: View {
 /// The name, the time, the result and the note of a measurement.
 private struct ReportHeadline: View {
     let measurement: Measurement
+    let bpm: Int
     let name: String
     /// The day at the top of the page.
     let day: Date
@@ -118,7 +127,7 @@ private struct ReportHeadline: View {
                 Text(time).foregroundStyle(Color.inkSoft).layoutPriority(1)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(measurement.bpm, format: .number).font(.display(size: 44))
+                Text(bpm, format: .number).font(.display(size: 44))
                 Text("BPM").font(.title3.weight(.semibold)).foregroundStyle(Color.inkSoft)
             }
             QualityLabel(quality: measurement.quality)

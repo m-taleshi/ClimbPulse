@@ -18,6 +18,15 @@ final class ComparisonTests: XCTestCase {
         XCTAssertEqual(test.timeBetween, 11.5 * 60, accuracy: 0.001)
     }
 
+    func testALongAfterCountsWithItsStart() {
+        let falling = (0..<180).map { Double?(max(150 - Double($0), 90)) }
+        let test = Comparison(.sample(60, .before), .sample(101, .after, minute: 9, duration: 180, heartRates: falling))
+        XCTAssertEqual(test.change, 70, "130 BPM in the first 30 seconds")
+        XCTAssertTrue(test.isAboutTheStart)
+        XCTAssertEqual(test.timeBetween, 6 * 60, accuracy: 0.001, "It began 3 minutes before it ended")
+        XCTAssertFalse(Comparison(.sample(60, .before), .sample(130, .after, minute: 9)).isAboutTheStart)
+    }
+
     func testEveryAfterGetsTheLatestBefore() {
         let tests = Comparison.tests(in: [
             .sample(70, .before, minute: 0), .sample(62, .before, minute: 5), .sample(128, .after, minute: 8),

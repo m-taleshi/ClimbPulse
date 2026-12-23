@@ -60,6 +60,7 @@ final class MeasurementStore {
             .appendingPathComponent("ClimbPulseUITests", isDirectory: true)
         try? FileManager.default.removeItem(at: url)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        UserDefaults.standard.removeObject(forKey: RecordingLength.key)
         return url
     }
     #endif

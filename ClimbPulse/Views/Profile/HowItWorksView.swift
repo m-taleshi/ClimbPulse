@@ -28,6 +28,11 @@ struct HowItWorksView: View {
                     A signal is good when at least four of five beats come at a regular distance. It tells how clean \
                     the recording was, and not how close the number is to your true heart rate.
                     """)
+                topic("30 seconds or longer", """
+                    A recording takes 30 seconds. With the timer on the Measure tab you can make it up to 3 minutes \
+                    long, for example to see how your heart slows down after an activity. Compare always uses the \
+                    first 30 seconds, so that a long recording and a short one can be compared.
+                    """)
                 topic("Before and after", """
                     A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \
                     the heart rate falls quickly. To compare tests with each other, do the same activity at the \

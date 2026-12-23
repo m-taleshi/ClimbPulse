@@ -21,7 +21,7 @@ struct IntensityText: View {
                 change
             case .success(let intensity):
                 title(intensity.words, text: intensity.explanation)
-                remark(comparison.remark(on: intensity))
+                remark([comparison.remark(on: intensity), comparison.startText].compactMap { $0 }.joined(separator: " "))
                 button("How is this estimated?") { showsExplanation = true }
                     .sheet(isPresented: $showsExplanation) { IntensitySheet(intensity: intensity) }
             case .failure(let obstacle):
@@ -38,9 +38,11 @@ struct IntensityText: View {
         }
     }
     
+    @ViewBuilder
     private var change: some View {
         let names = comparison.measurements.map(comparison.name)
-        return title(comparison.signedChange, text: "From \(names[0]) to \(names[1]).")
+        title(comparison.signedChange, text: "From \(names[0]) to \(names[1]).")
+        if let start = comparison.startText { remark(start) }
     }
     
     private func title(_ title: String, text: String) -> some View {
