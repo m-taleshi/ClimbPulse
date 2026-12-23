@@ -41,7 +41,7 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 - `CompareUITests`: how hard a test was and its explanation, the same without a birth month, and comparing any two measurements.
 - `AccessibilityUITests`: Apple's accessibility audit for missing descriptions, small touch areas, and wrong traits. The colors of the bars and buttons after a switch to dark mode and back.
 
-They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works, and no test compares colors or pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, and Reduce Motion.
+They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works. Only the test of dark mode looks at colors, and no test compares pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, and Reduce Motion.
 
 ## Deinit on older simulator runtimes
 
