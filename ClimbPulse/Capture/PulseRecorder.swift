@@ -113,8 +113,8 @@ struct PulseRecorder {
     mutating func finish() {
         guard phase == .measuring else { return }
         let measured = frames.filter { $0.timestamp >= measuringStart }
-        let stretches = stretches(of: measured)
-        let readings = stretches.map { reader.reading(of: $0, trying: settings) }
+        let parts = stretches(of: measured)
+        let readings = parts.map { reader.reading(of: $0, trying: settings) }
         guard elapsed > 0, let reading = mean(of: readings) else { return fail(.noPulse) }
         phase = .finished(Measurement(
             userId: userId,
@@ -122,7 +122,7 @@ struct PulseRecorder {
             sampleRate: Double(measured.count - 1) / elapsed,
             bpm: Int(reading.bpm.rounded()),
             quality: reading.quality,
-            ppgData: reader.storedWaveform(of: measured, in: clearestLight(of: stretches) ?? reading.light),
+            ppgData: reader.storedWaveform(of: measured, in: clearestLight(of: parts) ?? reading.light),
             heartRates: heartRates,
             startBPM: readings[0].map { Int($0.bpm.rounded()) }
         ))
