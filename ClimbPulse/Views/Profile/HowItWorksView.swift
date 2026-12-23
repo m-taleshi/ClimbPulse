@@ -45,9 +45,17 @@ struct HowItWorksView: View {
                     account and sends nothing. A result leaves the phone only when you share or export it yourself. \
                     The camera picture is never saved.
                     """)
-                Link("Read the full method", destination: AppLink.website)
-                    .font(.headline)
-                    .underline()
+                topic("The original app", """
+                    The idea of the stair test comes from Porrastesti, an app and research project of the University \
+                    of Jyväskylä (JYU) in Finland. ClimbPulse is a separate, open-source version by Mansour Taleshi. \
+                    It is not the version developed by JYU, and it may differ from it.
+                    """)
+                VStack(alignment: .leading, spacing: 16) {
+                    Link("Read the full method", destination: AppLink.website)
+                    Link("About Porrastesti, in Finnish", destination: AppLink.originalApp)
+                }
+                .font(.headline)
+                .underline()
             }
             .foregroundStyle(Color.ink)
             .readableColumn()

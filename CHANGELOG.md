@@ -10,6 +10,7 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - Every measurement can have a label and a note, and any two can be compared. [Issue 22](https://github.com/m-taleshi/ClimbPulse/issues/22).
 - A Compare tab with all tests over time, the heart rate during each recording, filters in History, and a CSV export that only you start.
 - How It Works explains the method, its limits, and where the data stays.
+- The README, the website, and How It Works name the original app, Porrastesti of the University of Jyväskylä, and say that ClimbPulse is a separate version. [Issue 60](https://github.com/m-taleshi/ClimbPulse/issues/60).
 - Shared Xcode scheme, unit tests, and simulator UI tests.
 - GitHub Actions build and secret scan.
 - Issue forms, pull request template, and development docs.
