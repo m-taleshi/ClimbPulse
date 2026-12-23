@@ -145,7 +145,7 @@ struct RecordingView: View {
             progress: isMeasuring ? 1 - Double(recording.secondsLeft) / PulseRecorder.duration : nil,
             heartSize: 52
         ) {
-            BeatingHeart(beats: recording.beats, camera: isMeasuring ? nil : recording.preview)
+            BeatingHeart(beats: recording.beats, camera: recording.preview, showsCamera: !isMeasuring)
         }
         .frame(minHeight: 170)
     }

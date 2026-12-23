@@ -9,20 +9,23 @@ import SwiftUI
 /// The heart of the app. It beats once whenever `beats` changes.
 struct BeatingHeart: View {
     let beats: Int
-    /// Fills the heart with the live camera image. A finger on the lens makes it glow red.
+    /// The running camera. Its image fills the heart while `showsCamera` is true, and a finger on
+    /// the lens makes it glow red.
     var camera: AVCaptureSession?
+    var showsCamera = false
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
         let isStill = reduceMotion
-        Group {
+        ZStack {
             if let camera {
+                // Only covered when it is not shown. Removing it would switch the flash off for a moment.
                 CameraPreviewView(session: camera)
                     .background(Color.raised)
-            } else {
-                Color.heart
             }
+            Color.heart
+                .opacity(camera != nil && showsCamera ? 0 : 1)
         }
         .mask {
             Image(systemName: "heart.fill")

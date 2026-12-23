@@ -9,7 +9,7 @@ Software regression tests and scientific accuracy are separate. The unit tests c
 - Rear wide camera, 640x480, 32-bit BGRA.
 - Frame duration fixed at 1/30 second once the session runs, when the format supports 30 fps.
 - Exposure and white balance adapt until a pulse is first detected, then lock for the rest of the recording when the device supports those modes.
-- Torch level 0.6 during recording, or the highest level a hot phone still allows. The torch is switched on after the session starts and switched on again if the camera turns it off mid-recording.
+- Torch level 0.6 during recording, or the highest level a hot phone still allows. The torch is switched on after the session starts and switched on again if the camera turns it off mid-recording. The live preview stays attached until the end, because attaching or removing it switches the torch off for a moment.
 - Each frame is read with a stride of 2 across the full frame.
 - A sample is the mean green value with its presentation time. Nothing is smoothed before the filters below.
 - The mean red value only decides whether a finger is there: red of at least 40 out of 255, and more than twice the green. Behind a lit fingertip, an iPhone 14 Pro measured a mean red of 128 to 169 and a mean green below 1 ([issue 23](https://github.com/m-taleshi/ClimbPulse/issues/23)). A red object in front of the camera passes this check too. It still needs a pulse.
