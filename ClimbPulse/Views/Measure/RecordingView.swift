@@ -54,31 +54,26 @@ struct RecordingView: View {
     }
     
     private var page: some View {
-        VStack(spacing: 0) {
+        let isCompact = verticalSizeClass == .compact
+        // One layout that changes. With two, turning the phone would replace the camera image.
+        let layout = isCompact
+            ? AnyLayout(HStackLayout(spacing: 40))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+        return VStack(spacing: 0) {
             topBar
             GeometryReader { screen in
                 ScrollView {
-                    Group {
-                        if verticalSizeClass == .compact {
-                            HStack(spacing: 40) {
-                                VStack(alignment: .leading, spacing: 20) {
-                                    headline
-                                    countdown
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                VStack(spacing: 8) {
-                                    stage
-                                    pulse.frame(height: 56)
-                                }
-                            }
-                        } else {
-                            VStack(alignment: .leading, spacing: 16) {
-                                headline
-                                stage
-                                pulse.frame(height: 88)
-                                countdown
-                            }
+                    layout {
+                        VStack(alignment: .leading, spacing: 20) {
+                            headline
+                            if isCompact { countdown }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        VStack(spacing: isCompact ? 8 : 16) {
+                            stage
+                            pulse.frame(height: isCompact ? 56 : 88)
+                        }
+                        if !isCompact { countdown }
                     }
                     .readableColumn()
                     .padding(.vertical, 12)
@@ -145,7 +140,7 @@ struct RecordingView: View {
             progress: isMeasuring ? 1 - Double(recording.secondsLeft) / PulseRecorder.duration : nil,
             heartSize: 52
         ) {
-            BeatingHeart(beats: recording.beats, camera: isMeasuring ? nil : recording.preview)
+            BeatingHeart(beats: recording.beats, camera: recording.preview, showsCamera: !isMeasuring)
         }
         .frame(minHeight: 170)
     }

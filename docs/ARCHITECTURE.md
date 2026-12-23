@@ -55,7 +55,7 @@ The staircase of the app icon carries the data: landings are as high as the hear
 
 A recording has three parts, so that its rules can be tested without a camera.
 
-`PulseCamera` runs the hardware for one recording. It opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on. Everything happens on one serial queue. A cancel during a slow start therefore runs after it, and the torch is always off at the end. An interruption, a camera error, or five seconds without a frame is reported.
+`PulseCamera` runs the hardware for one recording. It opens the rear wide camera with the 640x480 session preset and 32-bit BGRA frames. Once the session runs, it fixes the frame duration at 1/30 second and switches the torch on. Both must wait until then: adding the camera input resets the frame durations, and attaching the live preview to a running session switches the torch off, so a key-value observer switches it back on. The screen keeps the preview attached for the same reason and only covers it while measuring. Everything happens on one serial queue. A cancel during a slow start therefore runs after it, and the torch is always off at the end. An interruption, a camera error, or five seconds without a frame is reported.
 
 Each frame is read across its whole area, every second pixel of every second row. The camera reports the mean red, the mean green, and the presentation time.
 
