@@ -17,7 +17,7 @@ struct ClimbPulseApp: App {
         UITestFixtures.addSampleHistory(to: store)
         #endif
         _store = State(initialValue: store)
-        NavigationTitleStyle.apply()
+        NavigationBarStyle.apply()
     }
     
     var body: some Scene {
