@@ -67,8 +67,13 @@ final class ReportTests: XCTestCase {
         var testReport = Report(test)
         testReport.intensity = "Moderate to vigorous"
         let single = Report(measurement(bpm: 61, label: .resting, seconds: 180, note: note))
-        let endless = Report(measurement(bpm: 61, label: .resting, seconds: 300, note: String(repeating: note + " ", count: 9)))
-        for report in [testReport, single, endless] {
+        let endlessNote = String(repeating: note + " ", count: 9)
+        let endless = Report(measurement(bpm: 61, label: .resting, seconds: 300, note: endlessNote))
+        var after = measurement(bpm: 128, label: .after, seconds: 180, minutesLater: 6, note: endlessNote)
+        after.activity = Activity(start: after.start.addingTimeInterval(-120), duration: 72, height: 14.3, effort: 5, bodyMass: 70)
+        var fullest = Report(Comparison(measurement(bpm: 61, label: .before, seconds: 180, note: endlessNote), after))
+        fullest.intensity = "At least moderate"
+        for report in [testReport, single, endless, fullest] {
             for paper in [Report.a4, Report.usLetter] {
                 let document = try XCTUnwrap(PDFDocument(data: report.pdf(on: paper)))
                 XCTAssertEqual(document.pageCount, 1)

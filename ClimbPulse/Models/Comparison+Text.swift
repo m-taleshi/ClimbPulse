@@ -20,7 +20,7 @@ extension Comparison {
     
     /// Which part of the recordings the numbers are from, when that is not all of them.
     var startText: String? {
-        isAboutTheStart ? "The numbers are from the first 30 seconds of each recording, so that all tests can be compared." : nil
+        isAboutTheStart ? "The numbers are from the first 30 seconds, so that tests can be compared." : nil
     }
     
     /// "Moderate to vigorous", for a test of a person who gave a birth month.

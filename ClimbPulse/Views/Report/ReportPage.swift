@@ -49,7 +49,7 @@ struct ReportPage: View {
             if let comparison = report.comparison {
                 result(of: comparison)
                 ReportSection(title: "From beat to beat") {
-                    BeatViolins(comparison, height: 150...320, isStill: true)
+                    BeatViolins(comparison, height: 135...320, isStill: true)
                 }
                 .layoutPriority(1)
                 ReportSection(title: "During the recordings, mean of 10 seconds") {
