@@ -38,12 +38,12 @@ API tests call `makeUploadRequest` only. They do not call `uploadMeasurement`, w
 `ClimbPulseUITests` checks:
 
 - `MeasurementUITests`: one measurement from start to finish, one of 3 minutes, labels, Discard, and a recording without camera access or without a camera.
-- `ActivityTestUITests`: a whole Before & After test, cancelling at each step, the effort scale, a test that cannot be saved at first, and two single measurements that become a test.
+- `ActivityTestUITests`: a whole Before & After test with a title that stays readable, cancelling at each step, the effort scale, a test that cannot be saved at first, and two single measurements that become a test.
 - `HistoryUITests`: filters, own labels, deleting, and Clear All.
 - `CompareUITests`: how hard a test was and its explanation, the same without a birth month, and comparing any two measurements.
 - `AccessibilityUITests`: Apple's accessibility audit for missing descriptions, small touch areas, and wrong traits. The colors of the bars and buttons after a switch to dark mode and back.
 
-They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works. Only the test of dark mode looks at colors, and no test compares pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, and Reduce Motion.
+They use a computed pulse, faster than real time, and a temporary store. The launch arguments are in [ARCHITECTURE.md](ARCHITECTURE.md#tests). Nothing here shows that a fingertip recording works. Only the tests of dark mode and of the title look at colors, and no test compares pictures. Look at a changed screen yourself: light and dark, a small iPhone, the largest text size, Reduce Motion, and Reduce Transparency.
 
 ## Deinit on older simulator runtimes
 

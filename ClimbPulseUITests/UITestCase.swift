@@ -70,4 +70,22 @@ class UITestCase: XCTestCase {
     func element(containing text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
+
+    /// The mean of an element on the screen, from 0 for black to 1 for white.
+    func brightness(of element: XCUIElement) -> Double {
+        brightness(of: element, "CIAreaAverage")
+    }
+
+    /// How far its lightest and its darkest point are apart. Close to 0 for text that cannot be read.
+    func contrast(of element: XCUIElement) -> Double {
+        brightness(of: element, "CIAreaMaximum") - brightness(of: element, "CIAreaMinimum")
+    }
+
+    private func brightness(of element: XCUIElement, _ filter: String) -> Double {
+        guard let image = CIImage(image: element.screenshot().image) else { return .nan }
+        let point = image.applyingFilter(filter, parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
+        var color = [UInt8](repeating: 0, count: 4)
+        CIContext().render(point, toBitmap: &color, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
+        return Double(Int(color[0]) + Int(color[1]) + Int(color[2])) / (3 * 255)
+    }
 }
