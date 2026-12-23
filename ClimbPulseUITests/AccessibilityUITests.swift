@@ -8,7 +8,6 @@
 //  checks that bars and buttons follow a switch to dark mode.
 //
 
-import CoreImage
 import XCTest
 
 final class AccessibilityUITests: UITestCase {
@@ -73,15 +72,6 @@ final class AccessibilityUITests: UITestCase {
         }
         let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: areRight, object: nil)], timeout: 8)
         XCTAssertEqual(result, .completed, "Wrong colors in \(isDark ? "dark" : "light") mode", line: line)
-    }
-
-    /// The mean of an element on the screen, from 0 for black to 1 for white.
-    private func brightness(of element: XCUIElement) -> Double {
-        guard let image = CIImage(image: element.screenshot().image) else { return .nan }
-        let mean = image.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
-        var color = [UInt8](repeating: 0, count: 4)
-        CIContext().render(mean, toBitmap: &color, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: nil)
-        return Double(Int(color[0]) + Int(color[1]) + Int(color[2])) / (3 * 255)
     }
 
     private func audit() throws {
