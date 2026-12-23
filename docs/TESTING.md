@@ -65,7 +65,7 @@ scripts/test.sh ui      # UI tests on an iPhone simulator
 
 The script picks the first iPhone simulator of the newest installed iOS. Set `SIMULATOR` to a simulator id to use another one. It builds outside the repository and prints how many tests passed and failed.
 
-`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the same unit tests in seconds. Use it while you work, and the full suite before you open a pull request that changes the app.
+`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the same unit tests in about a minute. Use it while you work, and the full suite before you open a pull request that changes the app.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
 
