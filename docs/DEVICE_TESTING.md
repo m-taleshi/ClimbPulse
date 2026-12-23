@@ -65,7 +65,8 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | The clock is right after the phone was locked during the activity | | |
 | The clock is still running after the app was closed during the activity | | |
 | The After finds a pulse with a fast heart and heavy breathing | | |
-| Compare shows the test, with a dot for every beat | | |
+| Compare shows the test, with a dot for every clear beat, or says that they cannot be told apart | | |
+| With a birth month in the profile, the test page tells how hard the activity was, or why it cannot | | |
 | Backgrounding and foregrounding during a measurement | | |
 | Repeated measurements do not show an obvious thermal problem | | |
 | Another supported iPhone model, if one is available | | |

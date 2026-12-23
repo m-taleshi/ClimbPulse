@@ -39,7 +39,7 @@ struct MeasurementDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let measurement {
-                ShareReportButton(report: Report(measurement))
+                ShareReportButton(report: Report(measurement.with(note: note)))
                 Menu("More", systemImage: "ellipsis") {
                     Button("Compare With…", systemImage: "square.split.2x1") { isComparing = true }
                         .disabled(store.measurements.count < 2)

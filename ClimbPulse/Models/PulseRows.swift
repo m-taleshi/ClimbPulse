@@ -29,9 +29,11 @@ nonisolated struct PulseRows {
     private static let shortestRow = 10.0
     /// Seconds. So little time after a full row makes the rows longer instead of adding one.
     private static let smallRest = 1.5
-    /// A row is as high as this share of its values. The peak of a sudden movement is cut off, so
-    /// that it does not make the heartbeats next to it small.
-    private static let shownShare = 0.98
+    /// This share of the lowest and of the highest values does not count for the scale of a row, so
+    /// that a sudden movement does not make the heartbeats next to it small.
+    private static let outliers = 0.02
+    /// The other values fill this share of the row. A higher beat still fits in, a movement is cut off.
+    private static let filledShare = 0.8
     /// A row without a pulse stays flat. This is the smallest scale, as a share of the whole recording.
     private static let smallestScale = 0.05
     
@@ -43,7 +45,7 @@ nonisolated struct PulseRows {
         let count = max(Int(((duration - Self.smallRest) / Self.shortestRow).rounded(.up)), 1)
         let secondsPerRow = max(duration / Double(count), Self.shortestRow)
         let valuesPerRow = secondsPerRow / duration * Double(values.count - 1)
-        let smallestSize = max(Self.size(of: values) * Self.smallestScale, .leastNonzeroMagnitude)
+        let smallestSize = max(Self.range(of: values).size * Self.smallestScale, .leastNormalMagnitude)
         
         rows = (0..<count).compactMap { row in
             // The value at the end of a row is also the first of the next one, so the line has no gap.
@@ -53,17 +55,23 @@ nonisolated struct PulseRows {
             guard first < last else { return nil }
             
             // The finger presses harder and softer during a recording, so each row has its own scale.
-            let size = max(Self.size(of: values[first...last]), smallestSize)
+            let range = Self.range(of: values[first...last])
+            let size = max(range.size, smallestSize) / Self.filledShare
             return Row(id: row, start: Double(row) * secondsPerRow, points: (first...last).map { index in
-                Point(x: (Double(index) - start) / valuesPerRow, y: min(max(values[index] / size, -1), 1))
+                Point(
+                    x: (Double(index) - start) / valuesPerRow,
+                    y: min(max((values[index] - range.middle) / (size / 2), -1), 1)
+                )
             })
         }
         self.secondsPerRow = secondsPerRow
     }
     
-    private static func size(of values: some Collection<Double>) -> Double {
-        let sizes = values.map(abs).sorted()
-        return sizes[Int(Double(sizes.count - 1) * shownShare)]
+    private static func range(of values: some Collection<Double>) -> (middle: Double, size: Double) {
+        let sorted = values.sorted()
+        let left = Int((Double(sorted.count) * outliers).rounded())
+        let (low, high) = (sorted[left], sorted[sorted.count - 1 - left])
+        return ((low + high) / 2, high - low)
     }
 }
 

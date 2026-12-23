@@ -53,9 +53,15 @@ final class PlotTests: XCTestCase {
         var values = (0...449).map { sin(Double($0) / 15 * 2 * .pi) * (150..<300 ~= $0 ? 0.1 : 1) }
         values[400] = 40
         for row in PulseRows(values: values, duration: 30).rows {
-            XCTAssertGreaterThan(row.points.map(\.y).sorted()[Int(Double(row.points.count) * 0.9)], 0.8, "Row \(row.id)")
-            XCTAssertLessThanOrEqual(row.points.map { abs($0.y) }.max() ?? 2, 1)
+            let heights = row.points.map(\.y).sorted()
+            XCTAssertGreaterThan(heights[heights.count * 9 / 10], 0.7, "Row \(row.id)")
+            XCTAssertLessThan(heights[heights.count / 10], -0.7, "Row \(row.id)")
+            XCTAssertLessThanOrEqual(heights.map(abs).max() ?? 2, 1)
         }
+        // Peaks that are higher than the valleys are deep do not leave the lower half empty.
+        let peaks = PulseRows(values: values.prefix(150).map { max($0, 0) }, duration: 10).rows[0].points.map(\.y)
+        XCTAssertEqual(peaks.min() ?? 0, -0.8, accuracy: 0.05)
+        XCTAssertEqual(peaks.max() ?? 0, 0.8, accuracy: 0.05)
         let silence = PulseRows(values: Array(repeating: 0, count: 450), duration: 30)
         XCTAssertEqual(silence.rows.flatMap(\.points).map(\.y).max(), 0)
     }

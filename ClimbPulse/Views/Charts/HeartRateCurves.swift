@@ -33,7 +33,7 @@ struct HeartRateCurves: View {
     }
     
     private(set) var curves: [Curve]
-    private var height: CGFloat = 220
+    private let height: ClosedRange<CGFloat>
     
     @State private var selection: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -91,7 +91,7 @@ struct HeartRateCurves: View {
                 ForEach(curves) { curve in
                     PointMark(x: .value("Time", axis.duration), y: .value("Heart rate", curve.points.last?.rate ?? 0))
                         .symbolSize(0)
-                        .annotation(position: isHighest(curve) ? .top : .bottom, alignment: .trailing, spacing: 8) {
+                        .annotation(position: isNameAbove(curve) ? .top : .bottom, alignment: .trailing, spacing: 8) {
                             Text(curve.title)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(Color.ink)
@@ -139,7 +139,7 @@ struct HeartRateCurves: View {
                 }
             }
         }
-        .frame(height: height)
+        .frame(minHeight: height.lowerBound, idealHeight: height.upperBound, maxHeight: height.upperBound)
         .chartTextSize()
         .sensoryFeedback(.selection, trigger: touched.first?.point.second)
     }
@@ -156,9 +156,12 @@ struct HeartRateCurves: View {
         }
     }
     
-    /// The name of the upper curve stands above it, the name of the lower one below.
-    private func isHighest(_ curve: Curve) -> Bool {
-        curve.id == curves.max { ($0.points.last?.rate ?? 0) < ($1.points.last?.rate ?? 0) }?.id
+    /// Each name stands above its curve. When the two are close, the lower one gets its name below.
+    private func isNameAbove(_ curve: Curve) -> Bool {
+        let ends = curves.map { $0.points.last?.rate ?? 0 }
+        guard let highest = ends.max(), let lowest = ends.min() else { return true }
+        let areApart = highest - lowest > (rateRange.upperBound - rateRange.lowerBound) * 0.35
+        return areApart || curve.id == zip(curves, ends).first { $0.1 == highest }?.0.id
     }
     
     /// With room for the names of the curves.
@@ -176,20 +179,21 @@ struct HeartRateCurves: View {
 
 extension HeartRateCurves {
     /// Both recordings on top of each other, each from its first second.
-    init(_ comparison: Comparison, height: CGFloat = 220) {
+    /// - Parameter height: On a page of paper it depends on the other content.
+    init(_ comparison: Comparison, height: ClosedRange<CGFloat> = 220...220) {
         self.height = height
         curves = comparison.measurements.map { Curve($0, title: comparison.name(of: $0)) }
         curves[1].isDashed = comparison.first.color == comparison.second.color
     }
     
-    init(_ measurement: Measurement, height: CGFloat = 220) {
+    init(_ measurement: Measurement, height: ClosedRange<CGFloat> = 220...220) {
         self.height = height
         curves = [Curve(measurement, title: "Heart rate")]
     }
 }
 
 private extension HeartRateCurves.Curve {
-    /// Measurements from version 1.0 only have their average. It is drawn as a flat line.
+    /// Measurements from early versions of the app only have their average. It is drawn as a flat line.
     init(_ measurement: Measurement, title: String) {
         id = measurement.id
         self.title = title

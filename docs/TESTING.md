@@ -15,9 +15,10 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
 - Pairing Before and After, labels, the CSV export, and the beats of the heart on the screen.
-- Single beats: their times within 16 ms up to 130 BPM and 30 ms up to 185 BPM on computed pulses, a missed beat, a second wave, and signals that are too noisy to show.
+- Single beats: their times within 16 ms up to 130 BPM and 30 ms up to 185 BPM on smooth computed pulses without noise, a missed beat, a second wave, and signals that are too noisy to show.
 - How hard an activity was: every limit, two words when the highest heart rate is uncertain, and each reason to give no estimate.
-- The time marks and pulse rows of recordings from a few seconds to many minutes, and a report that keeps everything on one page and does not contain the age.
+- The time marks and pulse rows of recordings from a few seconds to many minutes.
+- The report, on a simulator only: one page of A4 and of US Letter, also with long notes and long recordings, and without the age or a number that would tell it.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
@@ -67,7 +68,7 @@ scripts/test.sh ui      # UI tests on an iPhone simulator
 
 The script picks the first iPhone simulator of the newest installed iOS. Set `SIMULATOR` to a simulator id to use another one. It builds outside the repository and prints how many tests passed and failed.
 
-`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the same unit tests in seconds. Use it while you work, and the full suite before you open a pull request that changes the app.
+`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the unit tests in seconds, without those that need iOS, such as the report. Use it while you work, and the full suite before you open a pull request that changes the app.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
 

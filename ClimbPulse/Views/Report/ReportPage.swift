@@ -13,27 +13,10 @@ struct ReportPage: View {
     /// be too large in print.
     static let scale: CGFloat = 1.35
     
-    private let columns: CGFloat = 40
-    
     var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
+        VStack(alignment: .leading, spacing: 24) {
             header
-            HStack(alignment: .top, spacing: columns) {
-                ForEach(report.measurements) { ReportHeadline(measurement: $0, name: name(of: $0)) }
-            }
-            if let comparison = report.comparison {
-                result(of: comparison)
-                ReportSection(title: "From beat to beat") {
-                    BeatViolins(comparison, height: 300, isStill: true)
-                }
-                ReportSection(title: "During the recordings") {
-                    HeartRateCurves(comparison, height: 190)
-                }
-            } else if let measurement = report.measurements.first {
-                ReportSection(title: "Heart rate") { HeartRateCurves(measurement, height: 190) }
-                ReportSection(title: "Pulse, ten seconds in each row") { PulsePaper(measurement, height: 440) }
-            }
-            Spacer(minLength: 0)
+            content.frame(maxHeight: .infinity, alignment: .top)
             footer
         }
         .foregroundStyle(Color.ink)
@@ -46,26 +29,58 @@ struct ReportPage: View {
         HStack(alignment: .firstTextBaseline) {
             Text("ClimbPulse").font(.display(.title))
             Spacer()
-            Text(report.date.formatted(date: .long, time: .shortened)).foregroundStyle(Color.inkSoft)
+            Text(report.date.formatted(date: .abbreviated, time: .omitted)).foregroundStyle(Color.inkSoft)
         }
         .padding(.bottom, 10)
         .overlay(alignment: .bottom) { Color.ink.frame(height: 2) }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    
+    /// The plots share the height that the texts leave on this paper.
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            HStack(alignment: .top, spacing: 40) {
+                ForEach(report.measurements) { measurement in
+                    ReportHeadline(measurement: measurement, name: name(of: measurement), day: report.date)
+                }
+            }
+            if let comparison = report.comparison {
+                result(of: comparison)
+                ReportSection(title: "From beat to beat") {
+                    BeatViolins(comparison, height: 150...320, isStill: true)
+                }
+                .layoutPriority(1)
+                ReportSection(title: "During the recordings, mean of 10 seconds") {
+                    HeartRateCurves(comparison, height: 120...200)
+                }
+            } else if let measurement = report.measurements.first {
+                ReportSection(title: "Heart rate, mean of 10 seconds") {
+                    HeartRateCurves(measurement, height: 120...200)
+                }
+                ReportSection(title: "Pulse, ten seconds in each row") {
+                    PulsePaper(measurement, height: 440)
+                }
+                .layoutPriority(1)
+            }
+        }
     }
     
     /// How hard the activity was, and what is known about it.
     private func result(of comparison: Comparison) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let intensity = report.intensity {
-                Text("\(intensity) for the heart, estimated from the age").font(.title3.weight(.semibold))
+                Text("\(intensity) for the heart").font(.title3.weight(.semibold))
+                Text("A rough estimate from both heart rates and the age.").foregroundStyle(Color.inkSoft)
             }
             Text(facts(of: comparison)).foregroundStyle(Color.inkSoft)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
     
     private func facts(of comparison: Comparison) -> String {
         let height = comparison.activity?.height.map { "\($0.inMeters) climbed" }
         let effort = comparison.activity?.effort.map { "felt like \($0) of 10" }
-        return [comparison.activityTime, height, effort, comparison.second.note].compactMap { $0 }.joined(separator: " · ")
+        return [comparison.activityTime, height, effort].compactMap { $0 }.joined(separator: " · ")
     }
     
     private var footer: some View {
@@ -77,21 +92,31 @@ struct ReportPage: View {
         }
         .font(.footnote)
         .foregroundStyle(Color.inkSoft)
+        .fixedSize(horizontal: false, vertical: true)
     }
     
+    /// "After", or "Second, Resting" for two measurements with the same label.
     private func name(of measurement: Measurement) -> String {
-        report.comparison?.name(of: measurement) ?? measurement.label?.name ?? "Heart rate"
+        let label = measurement.label?.name
+        guard let name = report.comparison?.name(of: measurement) else { return label ?? "Heart rate" }
+        guard let label, measurement.label?.shortName != name else { return name }
+        return "\(name), \(label)"
     }
 }
 
-/// The name and the result of a measurement.
+/// The name, the time, the result and the note of a measurement.
 private struct ReportHeadline: View {
     let measurement: Measurement
     let name: String
+    /// The day at the top of the page.
+    let day: Date
     
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(name).font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(name).font(.headline).lineLimit(2)
+                Text(time).foregroundStyle(Color.inkSoft).layoutPriority(1)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(measurement.bpm, format: .number).font(.display(size: 44))
                 Text("BPM").font(.title3.weight(.semibold)).foregroundStyle(Color.inkSoft)
@@ -99,8 +124,18 @@ private struct ReportHeadline: View {
             QualityLabel(quality: measurement.quality)
                 .font(.subheadline)
                 .foregroundStyle(Color.inkSoft)
+            if let note = measurement.note {
+                Text(note).lineLimit(6).padding(.top, 6)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    
+    /// With the date when it was another day.
+    private var time: String {
+        let isThatDay = Calendar.current.isDate(measurement.timestamp, inSameDayAs: day)
+        return measurement.timestamp.formatted(date: isThatDay ? .omitted : .abbreviated, time: .shortened)
     }
 }
 
@@ -110,7 +145,7 @@ private struct ReportSection<Content: View>: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.display(.title3))
+            Text(title).font(.display(.title3)).fixedSize(horizontal: false, vertical: true)
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)

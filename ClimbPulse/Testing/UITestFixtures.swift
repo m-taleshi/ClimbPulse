@@ -94,7 +94,7 @@ enum UITestFixtures {
             let breathing = 240 / rate * sin(Double(index) / 15 * 1.5) + 90 / rate * sin(Double(index) / 15 * 0.62)
             beat += (rate + breathing) / 60 / 15
             let phase = beat.truncatingRemainder(dividingBy: 1)
-            return exp(-pow((phase - 0.25) / 0.1, 2)) + 0.35 * exp(-pow((phase - 0.55) / 0.12, 2))
+            return exp(-pow((phase - 0.25) / 0.18, 2)) + 0.35 * exp(-pow((phase - 0.55) / 0.12, 2))
         }
     }
 }

@@ -38,7 +38,7 @@ extension Comparison {
 extension Intensity {
     /// "Moderate to vigorous", or "At least moderate" for a heart that had time to slow down.
     var words: String {
-        if isAtLeast { return "At least \(levels.lowerBound.name)" }
+        guard !isAtLeast else { return "At least \(levels.lowerBound.name)" }
         let lowest = levels.lowerBound.capitalizedName
         return levels.lowerBound == levels.upperBound ? lowest : "\(lowest) to \(levels.upperBound.name)"
     }
@@ -48,10 +48,11 @@ extension Intensity {
     var roundedShare: String { ((share * 20).rounded() / 20).wholePercent }
     
     var explanation: String {
-        """
-        Your heart rate rose from \(before) to \(after) BPM. That is about \(roundedShare) of the way to the highest \
-        one expected at your age, around \(roundedHighest).
-        """
+        let rise = "Your heart rate rose from \(before) to \(after) BPM."
+        guard Double(after) < highest else {
+            return "\(rise) The highest one expected at your age is around \(roundedHighest)."
+        }
+        return "\(rise) That is about \(roundedShare) of the way to the highest one expected at your age, around \(roundedHighest)."
     }
 }
 
@@ -79,7 +80,11 @@ extension Double {
     /// Seconds as "1 min, 12 sec".
     var inWords: String {
         Duration.seconds(rounded()).formatted(
-            .units(allowed: [.days, .hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)
+            // Rounded down, because 23 hr 59 min 50 sec would become "24 hr, 0 min".
+            .units(
+                allowed: [.days, .hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2,
+                fractionalPart: .hide(rounded: .down)
+            )
         )
     }
 }

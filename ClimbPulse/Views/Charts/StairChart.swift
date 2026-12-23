@@ -119,7 +119,8 @@ struct StairChart: View {
                 }
                 Text(landing.title)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(landing.isAhead ? 2 : 1)
                     .minimumScaleFactor(0.7)
             }
             .frame(height: numberHeight, alignment: .top)
@@ -176,7 +177,7 @@ extension StairChart {
                 value: measurement.bpm
             )
         }
-        let ahead = highest.map { Landing(id: measured.count, title: "Highest", label: nil, value: $0, isAhead: true) }
+        let ahead = highest.map { Landing(id: measured.count, title: "Expected max", label: nil, value: $0, isAhead: true) }
         landings = measured + [ahead].compactMap { $0 }.filter { $0.value > comparison.second.bpm }
     }
     

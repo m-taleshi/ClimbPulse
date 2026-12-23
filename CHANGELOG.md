@@ -10,7 +10,7 @@ ClimbPulse uses semantic versions. The app remains 1.0 (build 1) until the owner
 - Every measurement can have a label and a note, and any two can be compared. [Issue 22](https://github.com/m-taleshi/ClimbPulse/issues/22).
 - A Compare tab with all tests over time, filters in History, and a CSV export that only you start.
 - The page of a measurement shows the whole recording: the heart rate with six to eight time marks, and the pulse in rows of ten seconds. Share Report makes a PDF of it, or of a test, on one page. [Issue 58](https://github.com/m-taleshi/ClimbPulse/issues/58).
-- Compare shows the heart rate from beat to beat before and after, as two violin plots, and tells in words how hard the activity was for the heart. The words are a rough estimate from the heart rates and the age. [Issue 58](https://github.com/m-taleshi/ClimbPulse/issues/58).
+- Compare shows the heart rate from beat to beat before and after, as two violin plots, and, with a birth month in the profile, tells in words how hard the activity was for the heart. The words are a rough estimate from the heart rates and the age. [Issue 58](https://github.com/m-taleshi/ClimbPulse/issues/58).
 - How It Works explains the method, its limits, and where the data stays.
 - The README, the website, and How It Works name the original app, Porrastesti of the University of Jyväskylä, and say that ClimbPulse is a separate version. [Issue 60](https://github.com/m-taleshi/ClimbPulse/issues/60).
 - Shared Xcode scheme, unit tests, and simulator UI tests.

@@ -75,6 +75,14 @@ final class BeatRatesTests: XCTestCase {
         XCTAssertTrue(beats.areClear)
     }
     
+    func testAShortRecordingHasTooFewBeatsToShow() {
+        let (values, duration) = pulse(intervals(bpm: 42, count: 7))
+        let beats = BeatRates(values: values, duration: duration, bpm: 42)
+        XCTAssertTrue(beats.areFew)
+        XCTAssertFalse(beats.areClear)
+        XCTAssertFalse(BeatRates(values: [], duration: 10, bpm: 42).areFew, "Nothing was found, so the length is not the reason")
+    }
+    
     func testNoiseIsNotShownAsBeats() {
         var generator = SeededGenerator(state: 3)
         let noise = (0..<450).map { _ in generator.nextSignedUnit() }
@@ -82,7 +90,7 @@ final class BeatRatesTests: XCTestCase {
     }
     
     func testRecordingsWithoutBeats() {
-        // Version 1.0 saved 100 points, whatever the length of the recording.
+        // Early versions of the app saved 100 points, whatever the length of the recording.
         let old = (0..<100).map { sin(Double($0)) }
         for beats in [
             BeatRates(values: old, duration: 31, bpm: 70), BeatRates(values: [], duration: 30, bpm: 70),

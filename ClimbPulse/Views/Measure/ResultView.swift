@@ -64,7 +64,7 @@ struct ResultView: View {
                         }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    ShareReportButton(report: Report(measurement))
+                    ShareReportButton(report: Report(measurement.with(note: note)))
                 }
             }
         }
@@ -87,10 +87,8 @@ struct ResultView: View {
     }
     
     private func save() {
-        var measurement = measurement
-        measurement.note = note.trimmedOrNil
         do {
-            try store.save(measurement)
+            try store.save(measurement.with(note: note))
             onClose()
         } catch {
             saveError = error.localizedDescription
@@ -131,7 +129,8 @@ private extension Comparison {
     /// What a new After has to do with the Before.
     var link: String {
         let difference = change == 0 ? "The same as" : change > 0 ? "\(change) BPM more than" : "\(-change) BPM less than"
-        return "\(difference) your Before of \(first.bpm) BPM, \(timeBetween.inWords) later."
+        let start = first.label == .before ? "your Before" : "your measurement at rest"
+        return "\(difference) \(start) of \(first.bpm) BPM, \(timeBetween.inWords) later."
     }
 }
 

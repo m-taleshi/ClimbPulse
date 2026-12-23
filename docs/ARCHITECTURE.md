@@ -54,7 +54,7 @@ The page of a measurement shows the whole recording: the heart rate with six to 
 
 Compare shows results and no raw signals: the heart rate from beat to beat as two violins (`BeatRates`, `Violin`), and how hard the activity was (`Intensity`). Both are calculated from the saved measurements when the page opens. [PPG_VALIDATION.md](PPG_VALIDATION.md) explains them.
 
-Share Report draws the same plots on one page of A4 or US Letter (`ReportPage`). The PDF is made when the person shares it, and the app sends it nowhere itself.
+Share Report draws one page of A4 or US Letter (`ReportPage`). The page of a measurement has the same two plots as the app. The page of a test has the violins, both heart-rate curves, and the words for how hard it was, but not the expected highest heart rate or the levels in the plot, because they would tell the age. The texts come first, and the plots share the rest of the page. The PDF is made when the person shares it, and the app sends it nowhere itself.
 
 ## Design
 
@@ -107,3 +107,5 @@ Debug builds know these launch arguments. Each of them points the store at a tem
 | `-ClimbPulseSampleHistory` | Six tests over five weeks, and some single measurements |
 | `-ClimbPulseSyntheticPulse 62,134-112` | A computed pulse instead of the camera, one rate per recording. `134-112` falls from 134 towards 112 |
 | `-ClimbPulseSyntheticSpeed 10` | Makes the computed pulse ten times as fast as real time |
+
+The profile is kept in `UserDefaults`, so an argument can also set it for one launch: `-profile_birthdate "<real>581126400</real>"` is a birth month of June 1988.

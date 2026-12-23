@@ -24,6 +24,11 @@ struct BeatViolins: View {
             guard let low = beats.rates.min(), let high = beats.rates.max() else { return nil }
             return "\(Int(low.rounded())) to \(Int(high.rounded())) BPM"
         }
+        
+        /// Why its beats are not shown.
+        var whyHidden: String {
+            beats.areFew ? "too few beats to show them one by one" : "single beats cannot be told apart"
+        }
     }
     
     /// Where a level of intensity begins.
@@ -35,7 +40,7 @@ struct BeatViolins: View {
     
     private let sides: [Side]
     private let limits: [Limit]
-    private let height: CGFloat
+    private let height: ClosedRange<CGFloat>
     
     /// The dots begin on the line of their violin and spread from there.
     @State private var isOpen: Bool
@@ -45,8 +50,12 @@ struct BeatViolins: View {
     
     /// - Parameters:
     ///   - intensity: Adds the heart rates at which the activity was light, moderate and so on.
+    ///   - height: On a page of paper it depends on the other content.
     ///   - isStill: Draws the finished plot at once, for a page of paper.
-    init(_ comparison: Comparison, intensity: Intensity? = nil, height: CGFloat = 320, isStill: Bool = false) {
+    init(
+        _ comparison: Comparison, intensity: Intensity? = nil,
+        height: ClosedRange<CGFloat> = 320...320, isStill: Bool = false
+    ) {
         sides = comparison.measurements.enumerated().map { index, measurement in
             let beats = BeatRates(measurement)
             return Side(
@@ -114,7 +123,7 @@ struct BeatViolins: View {
                 }
             }
         }
-        .frame(height: height)
+        .frame(minHeight: height.lowerBound, idealHeight: height.upperBound, maxHeight: height.upperBound)
         .chartTextSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heart rate from beat to beat")
@@ -127,7 +136,11 @@ struct BeatViolins: View {
             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             .foregroundStyle(Color.inkSoft.opacity(0.5))
             .annotation(position: .top, alignment: .leading, spacing: 1) {
-                Text(limit.level.capitalizedName).font(.caption).foregroundStyle(Color.inkSoft)
+                Text("\(limit.level.capitalizedName) from \(Int(limit.rate.rounded()))")
+                    .font(.caption)
+                    .foregroundStyle(Color.inkSoft)
+                    // Away from the numbers of the axis.
+                    .padding(.leading, 8)
             }
     }
     
@@ -171,12 +184,19 @@ struct BeatViolins: View {
         VStack(spacing: 2) {
             HStack(spacing: 5) {
                 if let label = side.label { LabelMark(label: label) }
-                Text(side.name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
+                // A person can type a label of any length.
+                Text(side.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let range = side.range, side.beats.areClear {
                 Text(range).font(.caption).foregroundStyle(Color.inkSoft)
             }
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: 140)
         .padding(.top, 4)
     }
     
@@ -191,19 +211,21 @@ struct BeatViolins: View {
     }
     
     private var caption: String {
-        let unclear = sides.filter { !$0.beats.areClear }
-        guard unclear.count < sides.count else {
-            return "Single beats cannot be told apart in these recordings."
-        }
+        let hidden = sides.filter { !$0.beats.areClear }
+        let reasons = hidden.map { "\($0.name): \($0.whyHidden)." }
+        guard hidden.count < sides.count else { return reasons.joined(separator: " ") }
+        
         var texts = ["Each dot is the heart rate from one beat to the next. The thick line is the whole recording."]
-        if let side = unclear.first { texts.append("In \(side.name), single beats cannot be told apart.") }
-        if !limits.isEmpty { texts.append("The dashed lines show how hard that is at your age.") }
+        texts += reasons
+        if sides.contains(where: { $0.beats.areClear && $0.beats.unclear > 0 }) { texts.append("Unclear beats are left out.") }
+        if !limits.isEmpty { texts.append("The dashed lines are estimates from your age and your heart rate before.") }
+        texts.append("Noise, or a heart that slows down, makes a shape taller.")
         return texts.joined(separator: " ")
     }
     
     private var spokenValues: String {
         sides.map { side in
-            guard side.beats.areClear, let range = side.range else { return "\(side.name): single beats are not clear" }
+            guard side.beats.areClear, let range = side.range else { return "\(side.name): \(side.whyHidden)" }
             return "\(side.name): \(side.beats.rates.count) beats, \(range)"
         }
         .joined(separator: ". ")

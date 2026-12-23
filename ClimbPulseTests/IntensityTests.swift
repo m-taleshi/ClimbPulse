@@ -38,9 +38,19 @@ final class IntensityTests: XCTestCase {
     func testALateAfterIsOnlyALowerLimit() throws {
         for delay in [31.0, nil] {
             XCTAssertTrue(try Intensity(before: 61, after: 128, age: 40, delay: delay).isAtLeast)
+            XCTAssertEqual(try Intensity(before: 61, after: 128, age: 40, delay: delay).levels, .moderate ... .moderate)
             XCTAssertEqual(obstacle(before: 65, after: 95, delay: delay), .tooLate, "At least very light says nothing")
         }
         XCTAssertFalse(try Intensity(before: 61, after: 128, age: 40, delay: 30).isAtLeast)
+    }
+    
+    func testTheWords() throws {
+        XCTAssertEqual(try Intensity(before: 61, after: 128, age: 40, delay: 9).words, "Moderate to vigorous")
+        XCTAssertEqual(try Intensity(before: 61, after: 128, age: 40, delay: 45).words, "At least moderate")
+        let usual = try Intensity(before: 61, after: 128, age: 40, delay: 9).explanation
+        XCTAssertTrue(usual.contains("of the way to the highest one expected at your age, around 180."), usual)
+        let aboveTheHighest = try Intensity(before: 60, after: 195, age: 40, delay: 9).explanation
+        XCTAssertTrue(aboveTheHighest.hasSuffix("The highest one expected at your age is around 180."), aboveTheHighest)
     }
     
     func testWithoutAnEstimate() {
@@ -49,6 +59,7 @@ final class IntensityTests: XCTestCase {
         XCTAssertEqual(obstacle(before: 101, after: 150), .notAtRest)
         XCTAssertEqual(obstacle(before: 61, after: 61), .noRise)
         XCTAssertEqual(obstacle(before: 61, after: 61, age: nil), .noRise, "A birth month would not help")
+        XCTAssertEqual(obstacle(before: 101, after: 150, age: nil), .notAtRest, "A birth month would not help")
     }
     
     func testATestKnowsTheAgeAndTheDelayOnItsDay() throws {

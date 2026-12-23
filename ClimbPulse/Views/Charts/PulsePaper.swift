@@ -14,10 +14,8 @@ struct PulsePaper: View {
     
     @ScaledMetric(relativeTo: .caption) private var timeWidth = 34
     
-    /// Rows about as low as their text.
-    private var isDense: Bool { rowHeight < 24 }
-    
     /// - Parameter height: The rows of a long recording get lower, so that all of them fit into this.
+    ///   They also get lower when a page of paper has less room.
     init(_ measurement: Measurement, height: CGFloat = 640) {
         pulse = PulseRows(measurement)
         color = measurement.color
@@ -32,21 +30,23 @@ struct PulsePaper: View {
         } else {
             VStack(spacing: 0) {
                 ForEach(pulse.rows) { row in
-                    HStack(alignment: .top, spacing: 6) {
-                        Text("\(Int(row.start.rounded())) s")
-                            .font(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Color.inkSoft)
-                            .padding(.top, isDense ? 0 : 3)
-                            // The text must not make a low row higher.
-                            .frame(width: timeWidth, height: rowHeight, alignment: isDense ? .leading : .topLeading)
+                    HStack(spacing: 6) {
+                        Color.clear
+                            .frame(width: timeWidth)
+                            // As an overlay, the text does not make a low row higher.
+                            .overlay(alignment: .leading) {
+                                Text("\(Int(row.start.rounded())) s")
+                                    .font(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(Color.inkSoft)
+                                    .fixedSize()
+                            }
                         PulseWave(points: row.points)
                             .stroke(color, style: StrokeStyle(lineWidth: rowHeight < 44 ? 1.5 : 2, lineCap: .round, lineJoin: .round))
-                            .padding(.vertical, rowHeight / 10)
-                            .frame(height: rowHeight)
                             .clipped()
                             .background { SecondLines(seconds: pulse.secondsPerRow).stroke(Color.hairline, lineWidth: 1) }
                     }
+                    .frame(minHeight: 10, idealHeight: rowHeight, maxHeight: rowHeight)
                 }
             }
             .chartTextSize()

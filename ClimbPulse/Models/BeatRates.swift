@@ -19,9 +19,12 @@ nonisolated struct BeatRates: Equatable {
     /// be the noise of the signal.
     var areClear: Bool { rates.count >= Self.fewestBeats && Double(unclear) <= Self.mostUnclear * Double(rates.count + unclear) }
     
+    /// The recording was short. Its signal can still be good.
+    var areFew: Bool { !rates.isEmpty && unclear == 0 && rates.count < Self.fewestBeats }
+    
     private static let fewestBeats = 8
     private static let mostUnclear = 0.1
-    /// Points per second. Recordings from version 1.0 have 3, which is too few to time a beat.
+    /// Points per second. Early versions of the app saved 3, which is too few to time a beat.
     private static let leastPointsPerSecond = 10.0
     /// Two beats are at least this share of the usual time between beats apart.
     private static let leastDistance = 0.6

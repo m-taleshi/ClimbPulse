@@ -44,7 +44,7 @@ struct TestResultView: View {
                 }
             }
             .pageTitle("Your Test")
-            .toolbar { ShareReportButton(report: Report(comparison)) }
+            .toolbar { ShareReportButton(report: Report(Comparison(comparison.first, comparison.second.with(note: note)))) }
         }
         .onChange(of: effort) { _, effort in onEdit { $0.activity?.effort = effort } }
         // iOS can close an app in the background at any time.

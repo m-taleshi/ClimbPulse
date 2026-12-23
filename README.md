@@ -27,7 +27,7 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 3. **Count.** The app finds the time after which the signal repeats itself, then every beat. The heart rate is 60 divided by the mean time between beats.
 4. **Judge.** A signal that does not repeat like a pulse gives no heart rate. The others are labelled Good or Noisy by how regular the beats are.
 
-In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional. The result shows every beat before and after, and tells how hard the activity was for your heart, as a rough estimate from your heart rate and age. A test fits on one page, which you can share as a PDF.
+In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional. The result shows the heart rate from beat to beat, before and after. With your birth month, it also tells how hard the activity was for your heart, as a rough estimate. A test fits on one page, which you can share as a PDF.
 
 The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
 

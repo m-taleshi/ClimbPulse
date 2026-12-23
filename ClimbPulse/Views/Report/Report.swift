@@ -39,12 +39,15 @@ struct Report {
         return "ClimbPulse \(date.formatted(style))"
     }
     
+    nonisolated static let a4 = CGSize(width: 595, height: 842)
+    nonisolated static let usLetter = CGSize(width: 612, height: 792)
+    
+    /// The paper that people use in the region of this iPhone.
+    nonisolated static var usualPaper: CGSize { Locale.current.measurementSystem == .us ? usLetter : a4 }
+    
     /// A PDF with one page, always in light colors.
     @MainActor
-    func pdf() -> Data {
-        let paper = Locale.current.measurementSystem == .us
-            ? CGSize(width: 612, height: 792) // US Letter
-            : CGSize(width: 595, height: 842) // A4
+    func pdf(on paper: CGSize = usualPaper) -> Data {
         let page = ReportPage(report: self)
             .frame(width: paper.width * ReportPage.scale, height: paper.height * ReportPage.scale)
             .environment(\.colorScheme, .light)

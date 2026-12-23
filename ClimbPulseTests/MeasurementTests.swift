@@ -74,4 +74,10 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(SignalQuality.good.rawValue, "Good")
         XCTAssertEqual(SignalQuality.noisy.rawValue, "Noisy")
     }
+    
+    /// A day less 10 seconds is not "24 hr, 0 min".
+    func testTimesInWordsAreRoundedDown() {
+        XCTAssertEqual((86_390.0).inWords, (86_340.0).inWords)
+        XCTAssertEqual((71.6).inWords, (72.0).inWords, "Only parts of a second are rounded up")
+    }
 }

@@ -79,9 +79,9 @@ private extension Comparison {
         if measurements.contains(where: { $0.quality == .noisy }) {
             return "One of the signals was noisy, so this can be wrong."
         }
-        guard intensity.isAtLeast else { return "While you moved, it was probably a little higher." }
+        guard intensity.isAtLeast else { return "While you moved, your heart rate was probably higher." }
         let slowsDown = "The heart slows down quickly, so the activity was probably harder than this."
-        return delay.map { "After began \($0.inWords) after you stopped. \(slowsDown)" }
+        return delay.map { "You measured \($0.inWords) after you stopped. \(slowsDown)" }
             ?? "ClimbPulse does not know when you stopped. \(slowsDown)"
     }
     
@@ -91,8 +91,8 @@ private extension Comparison {
         case .tooYoung: "ClimbPulse estimates how hard an activity was for adults only."
         case .notAtRest: "Your heart was already fast before, so ClimbPulse cannot tell how hard the activity was."
         case .tooLate:
-            delay.map { "After began \($0.inWords) after you stopped. That is too late to tell how hard the activity was." }
-                ?? "ClimbPulse does not know when you stopped, so it cannot tell how hard the activity was."
+            delay.map { "You measured \($0.inWords) after you stopped. That is too late to tell how hard the activity was." }
+                ?? "ClimbPulse does not know when you stopped, and this rise is too small to tell how hard the activity was."
         }
     }
 }
@@ -157,11 +157,11 @@ private struct IntensitySheet: View {
             """
             The way from your heart rate before (\(intensity.before) BPM) to the highest one expected at your age \
             (around \(intensity.roundedHighest) BPM) is \(1.wholePercent). After the activity you were at \
-            \(intensity.after) BPM, which is about \(intensity.roundedShare).
+            \(intensity.after) BPM, which is about \(intensity.roundedShare)\(intensity.share < 1 ? "" : " or more").
             """,
             """
             The highest heart rate is estimated as 208 minus 0.7 times your age. Yours can easily be 10 BPM higher or \
-            lower. When that changes the word, you see two words.
+            lower. When that changes the word, you see two words, or the lower one after "At least".
             """,
             """
             The estimate is too low when you wait before you measure, after a very short activity, and with some \

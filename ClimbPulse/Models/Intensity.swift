@@ -56,10 +56,11 @@ nonisolated struct Intensity: Hashable {
     ///   - age: Whole years on the day of the test.
     ///   - delay: Seconds from the end of the activity to the beginning of the After, if known.
     init(before: Int, after: Int, age: Int?, delay: TimeInterval?) throws(Obstacle) {
+        // First what a birth month would not change, so that nobody adds one for nothing.
         guard after > before else { throw .noRise }
+        guard before <= Self.highestRest else { throw .notAtRest }
         guard let age else { throw .noBirthMonth }
         guard age >= Self.adultAge else { throw .tooYoung }
-        guard before <= Self.highestRest else { throw .notAtRest }
         self.before = before
         self.after = after
         highest = 208 - 0.7 * Double(age)
@@ -71,11 +72,12 @@ nonisolated struct Intensity: Hashable {
     /// How far the heart rate went on its way from the Before to the highest one, from 0 to 1.
     var share: Double { share(of: highest) }
     
-    /// Two levels when the error of the highest heart rate can change the level.
+    /// Two levels when the error of the highest heart rate can change the level. Only the lower
+    /// one is known when the activity was at least this hard.
     var levels: ClosedRange<Level> {
         let easiest = Level(share: share(of: highest + Self.errorOfHighest))
         let hardest = Level(share: share(of: highest - Self.errorOfHighest))
-        return easiest...hardest
+        return easiest...(isAtLeast ? easiest : hardest)
     }
     
     /// The heart rate at which a level begins.
