@@ -30,13 +30,8 @@ extension View {
     }
     
     /// The background of every page.
-    @ViewBuilder
     func pageBackground() -> some View {
-        if #available(iOS 26, *) {
-            background(Color.paper)
-        } else {
-            background(Color.paper).toolbarBackground(Color.paper, for: .tabBar)
-        }
+        modifier(PageBackground())
     }
     
     /// The system page margins, so that content lines up with the title of the page. On wide
@@ -56,6 +51,25 @@ private struct PageTitle: ViewModifier {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(width == .regular ? .inline : .large)
+    }
+}
+
+private struct PageBackground: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            // The edge effect of a bar chooses light or dark text from what scrolls behind it. The
+            // navigation bar has its own color, so its title could disappear. With Reduce Transparency
+            // the effect also keeps its choice when the phone switches to dark mode.
+            content
+                .background(Color.paper)
+                .scrollEdgeEffectHidden(for: reduceTransparency ? .all : .top)
+        } else {
+            content
+                .background(Color.paper)
+                .toolbarBackground(Color.paper, for: .tabBar)
+        }
     }
 }
 

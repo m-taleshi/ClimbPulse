@@ -18,6 +18,7 @@ final class ActivityTestUITests: UITestCase {
         expect(app.staticTexts["Before and After are saved"])
         XCTAssertTrue(element("Before, 62 beats per minute. After, 121 beats per minute").exists)
         rateTheEffort()
+        scrollTheEffortBehindTheTitle()
         app.buttons["Finish"].tap()
 
         expect(app.staticTexts["Your heart rate rose by 59 BPM."])
@@ -93,6 +94,19 @@ final class ActivityTestUITests: UITestCase {
         tap(app.buttons["Before & After"])
         tap(app.buttons["Measure Before"])
         expect(app.staticTexts["Before is saved"])
+    }
+
+    /// Dark steps behind the bar must not change the color of its title.
+    private func scrollTheEffortBehindTheTitle() {
+        let title = app.navigationBars.staticTexts["Your Test"]
+        XCTAssertGreaterThan(contrast(of: title), 0.5)
+        element("Effort").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.05, thenDragTo: title.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+            withVelocity: .slow, thenHoldForDuration: 0.5
+        )
+        XCTAssertTrue(element("Effort").frame.intersects(title.frame), "The steps are not behind the title")
+        XCTAssertGreaterThan(contrast(of: title), 0.5, "The title cannot be read")
+        XCTAssertEqual(element("Effort").value as? String, "9 of 10, very hard")
     }
 
     /// Scrolling over the steps must not rate. A tap and a slide do.
