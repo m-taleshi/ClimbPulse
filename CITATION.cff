@@ -1,0 +1,17 @@
+# The article on the heart-rate method will be added as preferred-citation when it is published.
+cff-version: 1.2.0
+message: If you use ClimbPulse or its code in your work, please cite it.
+type: software
+title: "ClimbPulse: heart rate from a fingertip with the iPhone camera"
+abstract: An open-source iOS research app that measures heart rate from a fingertip with the rear camera and flash, before and after an activity.
+authors:
+  - given-names: Mansour
+    family-names: Taleshi
+repository-code: https://github.com/m-taleshi/ClimbPulse
+url: https://m-taleshi.github.io/ClimbPulse/
+license: MIT
+keywords:
+  - photoplethysmography
+  - heart rate
+  - smartphone
+  - iOS

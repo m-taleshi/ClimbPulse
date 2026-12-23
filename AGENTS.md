@@ -48,7 +48,7 @@ GitHub only builds the app and runs the core tests, so run the full suite here b
 
 ## Changing the repository
 
-Branch from `main`, keep the branch to one topic, and open a pull request to `main`. An issue is optional. In the same pull request, add the contributor's row to `AUTHORS.md`.
+Branch from `main`, keep the branch to one topic, and open a pull request to `main`. Only the maintainer merges. People from outside agree on a change with the maintainer first, see `CONTRIBUTING.md`. A new contributor gets a row in `AUTHORS.md`.
 
 - `ci-result` and `secret-and-private-data-scan` must pass. Do not bypass a failure. If `build-and-test` was cancelled because no macOS runner was available, re-run it.
 - Pull requests are squash-merged, and the branch is deleted after the merge.

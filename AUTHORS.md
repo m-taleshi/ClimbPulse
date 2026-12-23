@@ -1,6 +1,6 @@
 # Contributors
 
-Everyone whose pull request is merged is listed here. Add your row in your pull request. No need to ask first.
+Everyone whose work is merged is listed here. To take part, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Name | Contribution | Pull request |
 | --- | --- | --- |

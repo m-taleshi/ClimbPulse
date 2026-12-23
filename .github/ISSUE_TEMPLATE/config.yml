@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Collaborate
+    url: https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md
+    about: Research with ClimbPulse, or work on the code. Please get in touch by email first.
   - name: Physical iPhone test results
     url: https://github.com/m-taleshi/ClimbPulse/issues/4
     about: Add a summary of a device run to issue 4 using the checklist in docs/DEVICE_TESTING.md. Keep raw recordings on your own device.
