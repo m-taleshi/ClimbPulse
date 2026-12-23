@@ -58,7 +58,7 @@ Share Report draws one page of A4 or US Letter (`ReportPage`). The page of a mea
 
 ## Design
 
-The staircase of the app icon carries the data: landings are as high as the heart rate, about 20 beats per minute a step, and the 30 seconds of a recording are stairs that the heart climbs. Colors are in the asset catalog, for light and dark. A label always has a color, a symbol, and a word. Text follows the text size setting, and movement stops with Reduce Motion. On iOS 26, buttons and bars use Liquid Glass; `Design/Buttons.swift` and `Design/Metrics.swift` hold the fallback for iOS 18.
+The staircase of the app icon carries the data: landings are as high as the heart rate, about 20 beats per minute a step, and the time of a recording is a staircase that the heart climbs. Colors are in the asset catalog, for light and dark. A label always has a color, a symbol, and a word. Text follows the text size setting, and movement stops with Reduce Motion. On iOS 26, buttons and bars use Liquid Glass; `Design/Buttons.swift` and `Design/Metrics.swift` hold the fallback for iOS 18.
 
 ## Capture
 
@@ -74,13 +74,13 @@ Each frame is read across its whole area, every second pixel of every second row
 | --- | --- |
 | Waiting for a finger | A frame looks like a lit fingertip. After 45 seconds it ends with "No Finger Found" |
 | Finding the pulse | The last 10 seconds contain a pulse. After 45 seconds it ends with "No Pulse Found" |
-| Measuring | 30 seconds have passed. It can be ended after 10 |
+| Measuring | 30 seconds have passed, or the longer time that was chosen (`RecordingLength`). It can be ended after 10 |
 
 When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, and locks exposure and white balance while measuring. Its values are separate, so that thirty times a second only the pulse line is drawn again. Every recording ends with a result, a message with Try Again, or a cancel.
 
 ## Processing
 
-`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one the 30 seconds that were measured.
+`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one everything that was measured. `PulseRecorder` reads a longer recording in stretches of about 30 seconds.
 
 ## Storage
 

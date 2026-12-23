@@ -89,14 +89,7 @@ struct HeartRateCurves: View {
             }
             if curves.count > 1 {
                 ForEach(curves) { curve in
-                    PointMark(x: .value("Time", axis.duration), y: .value("Heart rate", curve.points.last?.rate ?? 0))
-                        .symbolSize(0)
-                        .annotation(position: isNameAbove(curve) ? .top : .bottom, alignment: .trailing, spacing: 8) {
-                            Text(curve.title)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.ink)
-                        }
-                        .accessibilityHidden(true)
+                    name(of: curve)
                 }
             }
             if let second = touched.first?.point.second {
@@ -144,6 +137,21 @@ struct HeartRateCurves: View {
         .sensoryFeedback(.selection, trigger: touched.first?.point.second)
     }
     
+    /// Above its curve. When the curves are close, the lower one has its name below.
+    private func name(of curve: Curve) -> some ChartContent {
+        let end: KeyPath<[Point], Point?> = isNamedAtStart ? \.first : \.last
+        let rate: Double = curve.points[keyPath: end]?.rate ?? 0
+        let isLowerOfTwoClose: Bool = gap(at: end) < smallestGap && curves.contains { ($0.points[keyPath: end]?.rate ?? 0) > rate }
+        return PointMark(x: .value("Time", isNamedAtStart ? 0 : axis.duration), y: .value("Heart rate", rate))
+            .symbolSize(0)
+            .annotation(position: isLowerOfTwoClose ? .bottom : .top, alignment: isNamedAtStart ? .leading : .trailing, spacing: 8) {
+                Text(curve.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.ink)
+            }
+            .accessibilityHidden(true)
+    }
+    
     // MARK: - Values
     
     private var allPoints: [Point] { curves.flatMap(\.points) }
@@ -156,12 +164,18 @@ struct HeartRateCurves: View {
         }
     }
     
-    /// Each name stands above its curve. When the two are close, the lower one gets its name below.
-    private func isNameAbove(_ curve: Curve) -> Bool {
-        let ends = curves.map { $0.points.last?.rate ?? 0 }
-        guard let highest = ends.max(), let lowest = ends.min() else { return true }
-        let areApart = highest - lowest > (rateRange.upperBound - rateRange.lowerBound) * 0.35
-        return areApart || curve.id == zip(curves, ends).first { $0.1 == highest }?.0.id
+    /// The names stand at the end of the curves, or at their start when the heart slowed down so
+    /// much that they are close at the end.
+    private var isNamedAtStart: Bool {
+        gap(at: \.last) < min(gap(at: \.first), smallestGap)
+    }
+    
+    /// Between two curves with a name in between.
+    private var smallestGap: Double { (rateRange.upperBound - rateRange.lowerBound) * 0.35 }
+    
+    private func gap(at end: KeyPath<[Point], Point?>) -> Double {
+        let rates = curves.compactMap { $0.points[keyPath: end]?.rate }
+        return (rates.max() ?? 0) - (rates.min() ?? 0)
     }
     
     /// With room for the names of the curves.

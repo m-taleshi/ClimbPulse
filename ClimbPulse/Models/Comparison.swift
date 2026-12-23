@@ -29,7 +29,9 @@ struct Comparison: Hashable, Identifiable {
     // MARK: - Facts
     
     /// How many beats per minute the second measurement is above the first.
-    var change: Int { second.bpm - first.bpm }
+    var change: Int { second.bpmAtStart - first.bpmAtStart }
+    /// Whether its numbers are not those of the whole recordings.
+    var isAboutTheStart: Bool { measurements.contains(where: \.isLong) }
     /// Seconds from the end of the first measurement to the beginning of the second.
     var timeBetween: TimeInterval { max(second.start.timeIntervalSince(first.timestamp), 0) }
     /// Seconds from the end of the activity to the beginning of the second. Only a guided test knows.

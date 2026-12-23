@@ -13,6 +13,7 @@ struct BeatViolins: View {
         let name: String
         let label: RecordingLabel?
         let color: Color
+        /// The heart rate that the comparison is about.
         let bpm: Int
         let beats: BeatRates
         let violin: Violin
@@ -40,6 +41,7 @@ struct BeatViolins: View {
     
     private let sides: [Side]
     private let limits: [Limit]
+    private let isAboutTheStart: Bool
     private let height: ClosedRange<CGFloat>
     
     /// The dots begin on the line of their violin and spread from there.
@@ -60,11 +62,12 @@ struct BeatViolins: View {
             let beats = BeatRates(measurement)
             return Side(
                 id: measurement.id, name: comparison.name(of: measurement), label: measurement.label,
-                color: measurement.color, bpm: measurement.bpm, beats: beats,
+                color: measurement.color, bpm: measurement.bpmAtStart, beats: beats,
                 violin: Violin(beats.areClear ? beats.rates : [], smallestBandwidth: 1),
                 middle: Double(index) + 0.4
             )
         }
+        isAboutTheStart = comparison.isAboutTheStart
         self.height = height
         _isOpen = State(initialValue: isStill)
         let highestValue = sides.flatMap { $0.violin.edges.map(\.value) + [Double($0.bpm)] }.max() ?? 0
@@ -164,7 +167,7 @@ struct BeatViolins: View {
         }
     }
     
-    /// The heart rate of the whole recording. It is there too when the beats are not clear.
+    /// The heart rate that the comparison is about. It is there too when the beats are not clear.
     @ChartContentBuilder
     private func average(of side: Side) -> some ChartContent {
         RuleMark(
@@ -215,7 +218,10 @@ struct BeatViolins: View {
         let reasons = hidden.map { "\($0.name): \($0.whyHidden)." }
         guard hidden.count < sides.count else { return reasons.joined(separator: " ") }
         
-        var texts = ["Each dot is the heart rate from one beat to the next. The thick line is the whole recording."]
+        var texts = [
+            "Each dot is the heart rate from one beat to the next.",
+            "The thick line is the \(isAboutTheStart ? "first 30 seconds" : "whole recording")."
+        ]
         texts += reasons
         if sides.contains(where: { $0.beats.areClear && $0.beats.unclear > 0 }) { texts.append("Unclear beats are left out.") }
         if !limits.isEmpty { texts.append("The dashed lines are estimates from your age and your heart rate before.") }

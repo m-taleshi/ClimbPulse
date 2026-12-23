@@ -6,7 +6,7 @@ Do not commit the recording, a screen capture that shows personal profile data, 
 
 ## Placing the finger
 
-Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the heart turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The 30-second countdown starts only after a pulse is found, which takes at least 4 seconds. It starts over when the finger is lifted.
+Rest the pad of the index finger lightly on the main (wide) rear camera and the flash. On iPhones with several rear lenses, the live preview inside the heart turns evenly red when the right lens is covered. Pressing hard squeezes blood out of the fingertip and flattens the signal. The countdown starts only after a pulse is found, which takes at least 4 seconds. It starts over when the finger is lifted.
 
 To install a build on a connected iPhone from the command line:
 
@@ -54,6 +54,7 @@ Mark each row Pass, Fail, or Not run. Add a note for a failure and open a bug.
 | Signal remains stable while the finger stays still | | |
 | Measurement can be cancelled | | |
 | A full measurement completes | | |
+| A recording of 3 minutes completes, with the flash on until the end | | |
 | A BPM is shown | | |
 | A signal-quality label is shown | | |
 | The waveform is visible during and after the measurement | | |

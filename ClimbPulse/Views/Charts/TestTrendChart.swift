@@ -72,8 +72,8 @@ struct TestTrendChart: View {
     private func line(of test: Comparison, at place: Double) -> some ChartContent {
         RuleMark(
             x: .value("Test", place),
-            yStart: .value("Before", test.first.bpm),
-            yEnd: .value("After", test.second.bpm)
+            yStart: .value("Before", test.first.bpmAtStart),
+            yEnd: .value("After", test.second.bpmAtStart)
         )
         .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
         .foregroundStyle(Color.hairline)
@@ -89,7 +89,7 @@ struct TestTrendChart: View {
     }
     
     private func point(of measurement: Measurement, as label: RecordingLabel, at place: Double) -> some ChartContent {
-        PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpm))
+        PointMark(x: .value("Test", place), y: .value("Heart rate", measurement.bpmAtStart))
             .symbol(label.chartShape)
             .symbolSize(130)
             .foregroundStyle(label.color)
@@ -99,7 +99,7 @@ struct TestTrendChart: View {
     private var firstVisiblePlace: Double { Double(max(0, tests.count - visibleTests)) + 0.5 }
     
     private var range: ClosedRange<Int> {
-        let rates: [Int] = tests.flatMap(\.measurements).map(\.bpm)
+        let rates: [Int] = tests.flatMap(\.measurements).map(\.bpmAtStart)
         let lowest: Int = (rates.min() ?? 60) - 10
         let highest: Int = (rates.max() ?? 140) + 15
         return (lowest / 10 * 10)...(highest / 10 * 10)

@@ -101,7 +101,7 @@ struct CompareView: View {
         guard let test = tests.first(where: { $0.id == selection }) else {
             return "Each line is one test, from Before up to After. Touch one to read it."
         }
-        let result = ["\(test.first.bpm) to \(test.second.bpm) BPM", test.intensityWords(birthDate: birthDate), test.activityTime]
+        let result = ["\(test.first.bpmAtStart) to \(test.second.bpmAtStart) BPM", test.intensityWords(birthDate: birthDate), test.activityTime]
             .compactMap { $0 }
             .joined(separator: ", ")
         return "\(test.second.timestamp.relativeDay): \(result). \(test.second.note ?? "")"

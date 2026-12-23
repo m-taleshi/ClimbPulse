@@ -10,6 +10,8 @@ struct TestOverview: View {
     let onBegin: () -> Void
     let onClose: () -> Void
     
+    @AppStorage(RecordingLength.key) private var length = RecordingLength.usual
+    
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -20,7 +22,7 @@ struct TestOverview: View {
                 VStack(alignment: .leading, spacing: 22) {
                     StepRow(
                         symbol: RecordingLabel.before.symbol, color: .stageBefore, title: "Before",
-                        text: "Stand or sit still, and measure for 30 seconds."
+                        text: "Stand or sit still, and measure for \(length.name)."
                     )
                     StepRow(
                         symbol: "stopwatch", color: .ink, title: "Your activity",

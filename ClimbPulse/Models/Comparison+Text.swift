@@ -18,6 +18,11 @@ extension Comparison {
         }
     }
     
+    /// Which part of the recordings the numbers are from, when that is not all of them.
+    var startText: String? {
+        isAboutTheStart ? "The numbers are from the first 30 seconds, so that tests can be compared." : nil
+    }
+    
     /// "Moderate to vigorous", for a test of a person who gave a birth month.
     func intensityWords(birthDate: Double?) -> String? {
         isTest ? try? intensity(birthDate: birthDate).get().words : nil
@@ -67,7 +72,12 @@ extension Intensity.Level {
         }
     }
     
-    var capitalizedName: String { name.prefix(1).uppercased() + name.dropFirst() }
+    var capitalizedName: String { name.capitalizedFirst }
+}
+
+extension String {
+    /// The same text with a capital first letter.
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
 extension Double {

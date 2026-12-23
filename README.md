@@ -29,7 +29,7 @@ Light from the flash passes through the fingertip. With each heartbeat the blood
 
 In a **Before & After** test, the app also keeps the time of the activity, and the barometer measures the height when you climb. Nothing has to be typed in. How hard it felt and a note are optional. The result shows the heart rate from beat to beat, before and after. With your birth month, it also tells how hard the activity was for your heart, as a rough estimate. A test fits on one page, which you can share as a PDF.
 
-The 30-second countdown starts once a pulse is found. Results stay in a JSON file on the phone; nothing is uploaded.
+The countdown starts once a pulse is found. It takes 30 seconds, or up to 3 minutes if you choose so. Results stay in a JSON file on the phone; nothing is uploaded.
 
 </td>
 </tr>
@@ -76,7 +76,7 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | Path | What it is |
 | --- | --- |
 | `ClimbPulse/Capture/PulseCamera.swift` | Camera, flash, and the mean color of each frame |
-| `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, 30 seconds |
+| `ClimbPulse/Capture/PulseRecorder.swift` | The rules of a recording: finger, pulse, countdown |
 | `ClimbPulse/Capture/PPGProcessor.swift` | Filtering, peak detection, BPM, quality label |
 | `ClimbPulse/Models/ActivityTest.swift` | The order of a test: Before, activity, After |
 | `ClimbPulse/Models/BeatRates.swift`, `Intensity.swift` | The heart rate from beat to beat, and how hard an activity was |
