@@ -113,15 +113,18 @@ struct PulseRecorder {
     mutating func finish() {
         guard phase == .measuring else { return }
         let measured = frames.filter { $0.timestamp >= measuringStart }
-        guard elapsed > 0, let reading = reading(of: measured) else { return fail(.noPulse) }
+        let stretches = stretches(of: measured)
+        let readings = stretches.map { reader.reading(of: $0, trying: settings) }
+        guard elapsed > 0, let reading = mean(of: readings) else { return fail(.noPulse) }
         phase = .finished(Measurement(
             userId: userId,
             duration: elapsed,
             sampleRate: Double(measured.count - 1) / elapsed,
             bpm: Int(reading.bpm.rounded()),
             quality: reading.quality,
-            ppgData: reader.storedWaveform(of: measured, in: reading.light),
-            heartRates: heartRates
+            ppgData: reader.storedWaveform(of: measured, in: clearestLight(of: stretches) ?? reading.light),
+            heartRates: heartRates,
+            startBPM: readings[0].map { Int($0.bpm.rounded()) }
         ))
     }
     
@@ -130,22 +133,34 @@ struct PulseRecorder {
         phase = .failed(problem)
     }
     
-    /// The mean heart rate of the measured frames, read in stretches of about 30 seconds. At least
-    /// half of them must show a pulse. The signal is good when four of five stretches are.
-    private func reading(of measured: [Frame]) -> PulseReader.Reading? {
+    /// Equal parts of about 30 seconds. A shorter recording is one part.
+    private func stretches(of measured: [Frame]) -> [[Frame]] {
         let count = max(Int((elapsed / Self.stretch).rounded()), 1)
-        let readings = (0..<count).compactMap { index in
-            let stretch = measured[(measured.count * index / count)..<(measured.count * (index + 1) / count)]
-            return reader.reading(of: Array(stretch), trying: settings)
+        return (0..<count).map { index in
+            Array(measured[(measured.count * index / count)..<(measured.count * (index + 1) / count)])
         }
-        guard !readings.isEmpty, 2 * readings.count >= count else { return nil }
+    }
+    
+    /// The mean heart rate of the stretches. At least half of them must show a pulse. The signal is
+    /// good when four of five are.
+    private func mean(of stretches: [PulseReader.Reading?]) -> PulseReader.Reading? {
+        let readings = stretches.compactMap { $0 }
+        guard !readings.isEmpty, 2 * readings.count >= stretches.count else { return nil }
         let good = readings.filter { $0.quality == .good }.count
         let green = readings.filter { $0.light == .green }.count
         return PulseReader.Reading(
             bpm: readings.map(\.bpm).reduce(0, +) / Double(readings.count),
-            quality: Double(good) >= 0.8 * Double(count) ? .good : .noisy,
+            quality: Double(good) >= 0.8 * Double(stretches.count) ? .good : .noisy,
             light: 2 * green >= readings.count ? .green : .red
         )
+    }
+    
+    /// The light with clear beats in more stretches, or nil if there is no difference. The saved
+    /// signal has one light, and its beats are shown.
+    private func clearestLight(of stretches: [[Frame]]) -> Light? {
+        let green = stretches.filter { reader.isClear($0, in: .green) }.count
+        let red = stretches.filter { reader.isClear($0, in: .red) }.count
+        return green == red ? nil : green > red ? .green : .red
     }
     
     private mutating func read(_ frame: Frame) {

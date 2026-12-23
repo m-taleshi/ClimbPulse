@@ -47,7 +47,7 @@ More blood in the fingertip lets less light through, so a heartbeat is a dip in 
 | Beats | Peaks above `mean + 0.3 * std`. Of peaks closer than 60% of the period, only the highest counts. A parabola through the peak and its neighbours places the beat between two frames |
 | BPM | 60 divided by the mean of the intervals within 20% of the period, at least 3 of them. No BPM outside 40-200 |
 | Quality | Good when at least 80% of the intervals are within 20% of the period, otherwise Noisy |
-| Saved waveform | The filtered signal at about 15 points per second |
+| Saved waveform | The filtered signal at about 15 points per second, in the light in which more stretches of the recording have clear beats |
 
 Why the period comes first: at rest, a pulse often has a second, smaller wave after the main one. Counting peaks alone can take it for a beat. A second wave repeats the signal less than half as well as a full beat does, which is what the 55% is for. After two beats the signal repeats too, so the first good match is used and not the best one. Otherwise a fast, noisy pulse can be read as half its rate.
 
@@ -76,6 +76,8 @@ The beat count expects one steady rate. After an activity the heart slows down, 
 On 240 computed pulses of 1, 2, and 3 minutes that fell like after exercise, from 130-185 to 90-120 BPM, with noise of 10% and 30%, the saved BPM was at most 1.3 BPM off. Read in one piece, it was up to 5.5 BPM too low.
 
 A longer After has a lower mean, because it goes on while the heart slows down. Compare, the trend, and the words for how hard an activity was therefore use the first 30 seconds of a longer recording: the mean of the live BPM from second 10 to 30, each of which covers the 10 seconds before it. For a recording of 30 seconds they use the saved BPM. On the same pulses the mean of the start was at most 1.5 BPM off. The page of a test says when a number is from the first 30 seconds, and its violins still show every beat.
+
+In a noisy recording, the start is harder to read. When fewer than half of the live values from second 10 to 30 are known, the BPM of the first stretch is used. When that has no pulse either, the comparison uses the BPM of the whole recording and says so. The words for how hard the activity was then say "at least", because the heart had time to slow down. On 720 computed pulses that fell like after exercise, with a brightness that wandered moderately to very strongly, 584 gave a result. In 477 of them the start could be read, and 5 of these were more than 10 BPM off.
 
 ## Heart rate during the recording
 

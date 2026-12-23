@@ -49,12 +49,9 @@ nonisolated struct PulseReader: Sendable {
     ) -> Reading? {
         var noisyCount: Reading?
         for light in [Light.green, .red] {
-            let samples = frames.samples(of: light)
-            guard let count = processor.reading(of: samples, lastSeconds: lastSeconds),
-                  !isHalfTheRate(count.bpm, in: brightness(of: samples, lastSeconds: lastSeconds)) else { continue }
-            let reading = Reading(bpm: count.bpm, quality: count.quality, light: light)
-            if count.quality == .good { return reading }
-            noisyCount = noisyCount ?? reading
+            guard let count = beatCount(of: frames, in: light, lastSeconds: lastSeconds) else { continue }
+            if count.quality == .good { return count }
+            noisyCount = noisyCount ?? count
         }
         
         let red = brightness(of: frames.samples(of: .red), lastSeconds: lastSeconds)
@@ -66,6 +63,11 @@ nonisolated struct PulseReader: Sendable {
         return noisyCount
     }
     
+    /// Whether every beat can be counted in this light.
+    func isClear(_ frames: [PulseRecorder.Frame], in light: Light) -> Bool {
+        beatCount(of: frames, in: light, lastSeconds: .infinity)?.quality == .good
+    }
+    
     /// The filtered signal for a plot. Each heartbeat points up.
     func waveform(of frames: [PulseRecorder.Frame], in light: Light, lastSeconds: Double) -> [PPGSample] {
         processor.waveform(of: frames.samples(of: light), lastSeconds: lastSeconds)
@@ -74,6 +76,13 @@ nonisolated struct PulseReader: Sendable {
     /// The filtered signal with few enough points to save.
     func storedWaveform(of frames: [PulseRecorder.Frame], in light: Light) -> [Double] {
         processor.storedWaveform(of: frames.samples(of: light))
+    }
+    
+    private func beatCount(of frames: [PulseRecorder.Frame], in light: Light, lastSeconds: Double) -> Reading? {
+        let samples = frames.samples(of: light)
+        guard let count = processor.reading(of: samples, lastSeconds: lastSeconds),
+              !isHalfTheRate(count.bpm, in: brightness(of: samples, lastSeconds: lastSeconds)) else { return nil }
+        return Reading(bpm: count.bpm, quality: count.quality, light: light)
     }
     
     // MARK: - Checks

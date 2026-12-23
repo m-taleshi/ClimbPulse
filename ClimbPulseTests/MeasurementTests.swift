@@ -51,6 +51,7 @@ final class MeasurementTests: XCTestCase {
         XCTAssertNil(measurement.note)
         XCTAssertNil(measurement.activity)
         XCTAssertNil(measurement.heartRates)
+        XCTAssertNil(measurement.startBPM)
     }
 
     func testTheStartOfALongRecording() {
@@ -59,8 +60,21 @@ final class MeasurementTests: XCTestCase {
         XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60, heartRates: falling).bpmAtStart, 110)
         XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 30.03, heartRates: falling).bpmAtStart, 98, "All of a usual one")
         XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60).bpmAtStart, 98, "Nothing is known about its start")
-        let unknown = Array(repeating: Double?.none, count: 60)
-        XCTAssertEqual(ClimbPulse.Measurement.sample(98, duration: 60, heartRates: unknown).bpmAtStart, 98)
+    }
+
+    /// In a noisy recording, few of the values are known. A single one can be far off.
+    func testTheStartOfALongNoisyRecording() {
+        func sample(known: Int, startBPM: Int?) -> ClimbPulse.Measurement {
+            let start = (0..<31).map { $0 >= 10 && $0 < 10 + known ? Double?(45) : nil }
+            return .sample(98, duration: 60, heartRates: start + Array(repeating: 90, count: 29), startBPM: startBPM)
+        }
+        XCTAssertEqual(sample(known: 11, startBPM: 124).bpmAtStart, 45, "At least half of the 21 values")
+        XCTAssertEqual(sample(known: 10, startBPM: 124).bpmAtStart, 124)
+        XCTAssertEqual(sample(known: 0, startBPM: 124).bpmAtStart, 124)
+        XCTAssertTrue(sample(known: 0, startBPM: 124).isStartKnown)
+        XCTAssertEqual(sample(known: 1, startBPM: nil).bpmAtStart, 98, "That of the whole recording")
+        XCTAssertFalse(sample(known: 1, startBPM: nil).isStartKnown)
+        XCTAssertTrue(ClimbPulse.Measurement.sample(98).isStartKnown, "A usual recording is its own start")
     }
 
     func testLabelNoteActivityAndCurveRoundTrip() throws {
@@ -68,12 +82,13 @@ final class MeasurementTests: XCTestCase {
         let measurement = ClimbPulse.Measurement(
             userId: "u", timestamp: Date(timeIntervalSince1970: 1_735_000_100), duration: 30, sampleRate: 30,
             bpm: 128, quality: .good, ppgData: [], heartRates: [131.2, nil, 126.4],
-            label: .after, note: "Windy", activity: activity
+            startBPM: 129, label: .after, note: "Windy", activity: activity
         )
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         let decoded = try decoder.decode(ClimbPulse.Measurement.self, from: XCTUnwrap(measurement.toJSON()))
         XCTAssertEqual(decoded.heartRates, [131.2, nil, 126.4])
+        XCTAssertEqual(decoded.startBPM, 129)
         XCTAssertEqual(decoded.label, .after)
         XCTAssertEqual(decoded.note, "Windy")
         XCTAssertEqual(decoded.activity, activity)

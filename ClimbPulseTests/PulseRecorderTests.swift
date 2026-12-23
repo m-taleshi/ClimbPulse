@@ -148,7 +148,25 @@ final class PulseRecorderTests: XCTestCase {
         }
         XCTAssertEqual(Double(measurement.bpm), try rate(from: XCTUnwrap(start), for: 180), accuracy: 1)
         XCTAssertEqual(Double(measurement.bpmAtStart), try rate(from: XCTUnwrap(start), for: 30), accuracy: 2)
+        XCTAssertEqual(Double(try XCTUnwrap(measurement.startBPM)), try rate(from: XCTUnwrap(start), for: 30), accuracy: 2)
         XCTAssertEqual(measurement.quality, .good)
+    }
+
+    /// Green loses the pulse in the second half and red keeps it. The saved signal is then the red one,
+    /// so that its beats can be shown.
+    func testTheSavedSignalHasTheLightWithClearBeats() throws {
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.oneMinute.seconds)
+        let pulse = SyntheticPPG.pulse(bpm: 72, duration: 80, noise: 0.1)
+        let noise = SyntheticPPG.scene(wander: 0, noise: 1, duration: 80, seed: 2)
+        for (sample, other) in zip(pulse.samples, noise) {
+            let green = sample.timestamp < 36 ? sample.value : other.value
+            recorder.add(.init(timestamp: sample.timestamp, red: 50 + sample.value, green: green / 5))
+        }
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(measurement.bpm, 72)
+        XCTAssertEqual(measurement.quality, .good)
+        let beats = BeatRates(values: measurement.ppgData, duration: 60, bpm: 72, heartRates: measurement.heartRates ?? [])
+        XCTAssertTrue(beats.areClear)
     }
 
     func testALongRecordingNeedsAPulseInHalfOfIt() throws {

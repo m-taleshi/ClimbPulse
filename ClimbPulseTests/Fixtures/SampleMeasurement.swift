@@ -16,6 +16,7 @@ extension ClimbPulse.Measurement {
         minute: Double = 0,
         duration: TimeInterval = 30,
         heartRates: [Double?]? = nil,
+        startBPM: Int? = nil,
         quality: SignalQuality = .good,
         note: String? = nil,
         activity: Activity? = nil
@@ -23,7 +24,7 @@ extension ClimbPulse.Measurement {
         ClimbPulse.Measurement(
             userId: "test", timestamp: sampleDay.addingTimeInterval(minute * 60),
             duration: duration, sampleRate: 30, bpm: bpm, quality: quality, ppgData: [0.1, 0.2, 0.3],
-            heartRates: heartRates, label: label, note: note, activity: activity
+            heartRates: heartRates, startBPM: startBPM, label: label, note: note, activity: activity
         )
     }
 }
