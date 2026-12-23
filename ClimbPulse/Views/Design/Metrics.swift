@@ -29,14 +29,13 @@ extension View {
         dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
     
-    /// The background of every page. Text that scrolls under the bar at the top does not show
-    /// through its title.
+    /// The background of every page.
     @ViewBuilder
     func pageBackground() -> some View {
         if #available(iOS 26, *) {
-            background(Color.paper).scrollEdgeEffectStyle(.hard, for: .top)
+            background(Color.paper)
         } else {
-            background(Color.paper).toolbarBackground(Color.paper, for: .navigationBar, .tabBar)
+            background(Color.paper).toolbarBackground(Color.paper, for: .tabBar)
         }
     }
     
