@@ -20,7 +20,12 @@ extension Comparison {
     
     /// Which part of the recordings the numbers are from, when that is not all of them.
     var startText: String? {
-        isAboutTheStart ? "The numbers are from the first 30 seconds, so that tests can be compared." : nil
+        let unknown = measurements.filter { !$0.isStartKnown }.map(name)
+        return switch unknown.count {
+        case 1: "The first 30 seconds of \(unknown[0]) could not be read. Its number is from the whole recording."
+        case 2: "The first 30 seconds could not be read. The numbers are from the whole recordings."
+        default: isAboutTheStart ? "The numbers are from the first 30 seconds, so that tests can be compared." : nil
+        }
     }
     
     /// "Moderate to vigorous", for a test of a person who gave a birth month.

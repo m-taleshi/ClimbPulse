@@ -72,6 +72,38 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(recorder.phase, .failed(.noPulse))
     }
 
+    func testANoisyFastPulseAfterAnActivity() throws {
+        recorder = PulseRecorder(userId: "test", stage: .after)
+        // The finger is lifted once. The recording still knows that it comes after an activity.
+        addPulse(bpm: 72, seconds: 3)
+        addScene(seconds: 1)
+        XCTAssertEqual(recorder.stage, .after)
+
+        let pulse = SyntheticPPG.noisyPulse(bpm: 150, wander: 0.8, duration: 60, seed: 3)
+        for sample in pulse.samples {
+            recorder.add(.init(timestamp: clock + sample.timestamp, red: 50 + sample.value, green: 5))
+        }
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(Double(measurement.bpm), pulse.bpm, accuracy: 5)
+        XCTAssertEqual(measurement.quality, .noisy)
+        XCTAssertEqual(measurement.duration, 30, accuracy: 0.05)
+        XCTAssertGreaterThan(try XCTUnwrap(recorder.waveform.map(\.value).max()), 0, "The live wave shows the light with the pulse")
+        XCTAssertGreaterThan(try XCTUnwrap(measurement.ppgData.max()), 0, "The saved wave too")
+    }
+
+    /// After an activity, the settings for a fast pulse come first. They fit this one better.
+    func testTheStageChoosesTheSettings() throws {
+        let pulse = SyntheticPPG.noisyPulse(bpm: 150, wander: 0.6, duration: 50, seed: 2)
+        let saved = try [ActivityTest.Stage.after, .before, nil].map { stage in
+            recorder = PulseRecorder(userId: "test", stage: stage)
+            for sample in pulse.samples {
+                recorder.add(.init(timestamp: clock + sample.timestamp, red: 50 + sample.value, green: 5))
+            }
+            return try XCTUnwrap(finishedMeasurement).bpm
+        }
+        XCTAssertEqual(saved, [150, 145, 145])
+    }
+
     func testLiftingTheFingerStartsOver() throws {
         addPulse(bpm: 100, seconds: 20)
         XCTAssertEqual(recorder.phase, .measuring)
@@ -100,7 +132,7 @@ final class PulseRecorderTests: XCTestCase {
         XCTAssertEqual(measurement.quality, .good)
     }
 
-    /// Read in one piece, this recording gives 6 BPM less.
+    /// Read in one piece, this recording gives 5 BPM less.
     func testALongRecordingOfAHeartThatSlowsDown() throws {
         recorder = PulseRecorder(userId: "test", duration: RecordingLength.threeMinutes.seconds)
         let (samples, beats) = SyntheticPPG.slowingPulse(from: 160, to: 95, duration: 200)
@@ -116,7 +148,25 @@ final class PulseRecorderTests: XCTestCase {
         }
         XCTAssertEqual(Double(measurement.bpm), try rate(from: XCTUnwrap(start), for: 180), accuracy: 1)
         XCTAssertEqual(Double(measurement.bpmAtStart), try rate(from: XCTUnwrap(start), for: 30), accuracy: 2)
+        XCTAssertEqual(Double(try XCTUnwrap(measurement.startBPM)), try rate(from: XCTUnwrap(start), for: 30), accuracy: 2)
         XCTAssertEqual(measurement.quality, .good)
+    }
+
+    /// Green loses the pulse in the second half and red keeps it. The saved signal is then the red one,
+    /// so that its beats can be shown.
+    func testTheSavedSignalHasTheLightWithClearBeats() throws {
+        recorder = PulseRecorder(userId: "test", duration: RecordingLength.oneMinute.seconds)
+        let pulse = SyntheticPPG.pulse(bpm: 72, duration: 80, noise: 0.1)
+        let noise = SyntheticPPG.scene(wander: 0, noise: 1, duration: 80, seed: 2)
+        for (sample, other) in zip(pulse.samples, noise) {
+            let green = sample.timestamp < 36 ? sample.value : other.value
+            recorder.add(.init(timestamp: sample.timestamp, red: 50 + sample.value, green: green / 5))
+        }
+        let measurement = try XCTUnwrap(finishedMeasurement)
+        XCTAssertEqual(measurement.bpm, 72)
+        XCTAssertEqual(measurement.quality, .good)
+        let beats = BeatRates(values: measurement.ppgData, duration: 60, bpm: 72, heartRates: measurement.heartRates ?? [])
+        XCTAssertTrue(beats.areClear)
     }
 
     func testALongRecordingNeedsAPulseInHalfOfIt() throws {

@@ -41,7 +41,8 @@ struct BeatViolins: View {
     
     private let sides: [Side]
     private let limits: [Limit]
-    private let isAboutTheStart: Bool
+    /// Of the recordings, that the thick lines are from.
+    private let part: String
     private let height: ClosedRange<CGFloat>
     
     /// The dots begin on the line of their violin and spread from there.
@@ -67,7 +68,13 @@ struct BeatViolins: View {
                 middle: Double(index) + 0.4
             )
         }
-        isAboutTheStart = comparison.isAboutTheStart
+        part = if !comparison.isAboutTheStart {
+            "whole recording"
+        } else if comparison.measurements.allSatisfy(\.isStartKnown) {
+            "first 30 seconds"
+        } else {
+            "first 30 seconds, or the whole recording if they could not be read"
+        }
         self.height = height
         _isOpen = State(initialValue: isStill)
         let highestValue = sides.flatMap { $0.violin.edges.map(\.value) + [Double($0.bpm)] }.max() ?? 0
@@ -220,7 +227,7 @@ struct BeatViolins: View {
         
         var texts = [
             "Each dot is the heart rate from one beat to the next.",
-            "The thick line is the \(isAboutTheStart ? "first 30 seconds" : "whole recording")."
+            "The thick line is the \(part)."
         ]
         texts += reasons
         if sides.contains(where: { $0.beats.areClear && $0.beats.unclear > 0 }) { texts.append("Unclear beats are left out.") }

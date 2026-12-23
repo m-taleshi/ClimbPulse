@@ -10,7 +10,10 @@ ClimbPulse/
 │   ├── PulseCamera.swift        Rear camera, torch, mean color of each frame
 │   ├── PulseRecorder.swift      Rules of a recording: finger, pulse, countdown, end
 │   ├── RecordingSession.swift   Connects the two for the screens
-│   ├── PPGProcessor.swift       Filter, period, beats, BPM, quality
+│   ├── PulseReader.swift        Chooses the heart rate, and checks a noisy one
+│   ├── PPGProcessor.swift       Clear signals: filter, period, beats, BPM, quality
+│   ├── StairTestMethod.swift    Noisy signals: the method of our stair-test research
+│   ├── ButterworthFilter.swift  The filter of that method
 │   ├── BeatTracker.swift        Beats for the heart on the screen, not for the result
 │   └── ClimbMeter.swift         Meters climbed, from the barometer
 ├── Models/                      Measurement, labels, ActivityTest, Comparison, single beats, intensity, CSV export
@@ -50,7 +53,7 @@ A test is not stored as such. `Comparison.tests` pairs every After with the late
 
 ## Plots and reports
 
-The page of a measurement shows the whole recording: the heart rate with six to eight time marks (`TimeAxis`), and the pulse in rows of ten seconds (`PulseRows`), so that closer waves are a faster heart in every recording.
+The page of a measurement shows the whole recording: the heart rate with five to eight time marks (`TimeAxis`), and the pulse in rows of ten seconds (`PulseRows`), so that closer waves are a faster heart in every recording.
 
 Compare shows results and no raw signals: the heart rate from beat to beat as two violins (`BeatRates`, `Violin`), and how hard the activity was (`Intensity`). Both are calculated from the saved measurements when the page opens. [PPG_VALIDATION.md](PPG_VALIDATION.md) explains them.
 
@@ -76,11 +79,11 @@ Each frame is read across its whole area, every second pixel of every second row
 | Finding the pulse | The last 10 seconds contain a pulse. After 45 seconds it ends with "No Pulse Found" |
 | Measuring | 30 seconds have passed, or the longer time that was chosen (`RecordingLength`). It can be ended after 10 |
 
-When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, and locks exposure and white balance while measuring. Its values are separate, so that thirty times a second only the pulse line is drawn again. Every recording ends with a result, a message with Try Again, or a cancel.
+When the finger is gone for more than half a second, or the timestamps jump, it starts over. `RecordingSession` asks for camera permission, passes the frames on, and locks exposure and white balance while measuring. Its values are separate, so that thirty times a second only the pulse line is drawn again. Every recording ends with a result, a message that says what to do, or a cancel.
 
 ## Processing
 
-`PPGProcessor` is described with its current constants in [PPG_VALIDATION.md](PPG_VALIDATION.md). The live BPM uses the last 10 seconds, the saved one everything that was measured. `PulseRecorder` reads a longer recording in stretches of about 30 seconds.
+`PulseReader` gives `PulseRecorder` the heart rate. In a clear signal `PPGProcessor` counts the beats. A noisy one is read with `StairTestMethod`, and the result has to pass a check. [PPG_VALIDATION.md](PPG_VALIDATION.md) describes the steps and the current constants. The live BPM uses the last 10 seconds, the saved one everything that was measured. `PulseRecorder` reads a longer recording in stretches of about 30 seconds.
 
 ## Storage
 
@@ -98,7 +101,7 @@ Tests and UI-test launch arguments can pass or select another directory. A norma
 
 `ClimbPulseTests` holds the unit tests. They run inside the app on a simulator, or directly on a Mac through `Package.swift`. `ClimbPulseUITests` launches the app. The shared scheme includes both.
 
-Debug builds know these launch arguments. Each of them points the store at a temporary directory that is emptied at every launch. A normal launch sets none.
+Debug builds know these launch arguments. Each of them except `-ClimbPulseSyntheticSpeed`, which only works together with `-ClimbPulseSyntheticPulse`, points the store at a temporary directory that is emptied at every launch. A normal launch sets none.
 
 | Argument | Effect |
 | --- | --- |

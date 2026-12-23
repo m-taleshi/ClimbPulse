@@ -12,6 +12,8 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Dropped frames, a 10-second gap, and timestamps that do not advance.
 - Empty, flat, short, and out-of-range inputs, and 600 random scenes without a finger.
 - The saved waveform keeps every beat up to 190 BPM.
+- The stair-test method gives the same results as its original code in Python, and its filter the same as SciPy.
+- The choice between the two: clear pulses are read by the beat count, fast pulses in noise are found, a slow pulse is not read as two or three beats, a count of every second beat is not used, noise gives no BPM, and neither does most irregular movement at 110 swings a minute.
 - The rules of a recording: no finger, no pulse, a lifted finger, a pause in the frames, the exact 30 seconds, and ending early.
 - Longer recordings: the chosen time, a heart that slows down from 160 to 95 BPM, and noise in part of the recording. Compare uses their first 30 seconds.
 - The order of a test: cancelling, taking the Before again, closing the app, long activities, and which heights count.
@@ -23,7 +25,7 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
 
-The BPM must be within 1 BPM of the true rate. That is a statement about computed signals, not an accuracy claim for people.
+The BPM of a clear pulse must be within 1 BPM of the true rate. The noisy pulses in these tests must be within 5, but others are further off. `scripts/test.sh noise` prints how far, for the [table of noisy signals](PPG_VALIDATION.md#regression-baseline). These are statements about computed signals, not accuracy claims for people.
 
 Storage tests create a temporary directory and delete it. They do not call the documents-directory initializer.
 
@@ -69,7 +71,7 @@ scripts/test.sh ui      # UI tests on an iPhone simulator
 
 The script picks the first iPhone simulator of the newest installed iOS. Set `SIMULATOR` to a simulator id to use another one. It builds outside the repository and prints how many tests passed and failed.
 
-`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the unit tests in seconds, without those that need iOS, such as the report. Use it while you work, and the full suite before you open a pull request that changes the app.
+`core` compiles everything except the screens and the camera for macOS through `Package.swift` and runs the unit tests in about a minute, without those that need iOS, such as the report. Use it while you work, and the full suite before you open a pull request that changes the app.
 
 Physical checks are a separate checklist in [DEVICE_TESTING.md](DEVICE_TESTING.md).
 
@@ -82,7 +84,7 @@ GitHub runs only what a pull request needs. It never starts a simulator.
 | Documentation, templates, media, other workflows | `changes` and `ci-result` on Linux. No macOS runner |
 | The app, its tests, the Xcode project, `Package.swift`, `scripts/`, `ci.yml` | Also `build-and-test` on macOS: the core unit tests, then a build of the app and both test bundles |
 
-There is no run on a push to `main` and no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
+`ci.yml` does not run on a push to `main`, only the scan of `security.yml` does. There is no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
 
 `ci-result` is the check that `main` requires, together with `secret-and-private-data-scan` from `security.yml`. It passes when `build-and-test` passed or was not needed, so a documentation pull request never waits for a skipped macOS job.
 

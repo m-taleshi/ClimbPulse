@@ -112,6 +112,35 @@ enum SyntheticPPG {
         }
     }
 
+    /// A lifelike pulse on a brightness that wanders, as when the pressure of the finger changes.
+    /// - Returns: The samples, and the true mean rate of the beats in them.
+    static func noisyPulse(
+        bpm: Double,
+        wander: Double,
+        noise: Double = 0.5,
+        duration: Double = 30,
+        seed: UInt64
+    ) -> (samples: [PPGSample], bpm: Double) {
+        let clean = pulse(bpm: bpm, duration: duration, noise: noise, seed: seed)
+        let level = scene(wander: wander, noise: 0, duration: duration, seed: seed + 1000)
+        let samples = zip(clean.samples, level).map { PPGSample(timestamp: $0.timestamp, value: $0.value + $1.value - 100) }
+        return (samples, clean.bpm)
+    }
+
+    /// 30 seconds of a finger that moves irregularly and has no pulse: swings that come and go,
+    /// about `rate` times a minute.
+    static func movement(rate: Double, seed: UInt64) -> [PPGSample] {
+        // Noise that makes a damped spring swing. It gets ten seconds to start.
+        let damping = exp(-0.6 * .pi / 30)
+        var (last, beforeLast) = (0.0, 0.0)
+        return scene(wander: 0, noise: 1, duration: 40, seed: seed).map { sample in
+            let push = sample.value - 100
+            let swing = push + 2 * damping * cos(2 * .pi * rate / 60 / 30) * last - damping * damping * beforeLast
+            (last, beforeLast) = (swing, last)
+            return PPGSample(timestamp: sample.timestamp, value: 100 + swing)
+        }.suffix(900)
+    }
+
     /// A camera without a finger: brightness that wanders, or plain noise when `wander` is 0.
     static func scene(wander: Double, noise: Double, duration: Double, seed: UInt64) -> [PPGSample] {
         var generator = SeededGenerator(state: seed)

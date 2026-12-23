@@ -10,7 +10,7 @@ import SwiftUI
 
 struct RecordingView: View {
     /// The stage of a guided test. Nil for a single measurement.
-    var title: String?
+    var stage: ActivityTest.Stage?
     let onFinish: (Measurement) -> Void
     let onCancel: () -> Void
     
@@ -55,7 +55,7 @@ struct RecordingView: View {
     }
     
     private func start() {
-        recording.start(for: length)
+        recording.start(for: stage, lasting: length)
     }
     
     private var page: some View {
@@ -75,7 +75,7 @@ struct RecordingView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         VStack(spacing: isCompact ? 8 : 16) {
-                            stage
+                            stairs
                             pulse.frame(height: isCompact ? 56 : 88)
                         }
                         if !isCompact { countdown }
@@ -93,8 +93,8 @@ struct RecordingView: View {
     
     private var topBar: some View {
         ZStack {
-            if let title {
-                Text(title)
+            if let stage {
+                Text(stage.label.shortName)
                     .font(.display(.headline))
                     .foregroundStyle(Color.ink)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -140,7 +140,7 @@ struct RecordingView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
     
-    private var stage: some View {
+    private var stairs: some View {
         CountdownStairs(
             progress: isMeasuring ? 1 - Double(recording.secondsLeft) / length.seconds : nil,
             heartSize: 52
@@ -207,5 +207,5 @@ struct RecordingView: View {
 }
 
 #Preview {
-    RecordingView(title: "Before", onFinish: { _ in }, onCancel: {})
+    RecordingView(stage: .before, onFinish: { _ in }, onCancel: {})
 }

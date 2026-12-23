@@ -25,13 +25,19 @@ struct HowItWorksView: View {
                     last 10 seconds.
                     """)
                 topic("Good or noisy signal", """
-                    A signal is good when at least four of five beats come at a regular distance. It tells how clean \
-                    the recording was, and not how close the number is to your true heart rate.
+                    A signal is good when at least four of five beats come at a regular distance. The label tells how \
+                    clean the recording was, and not how close the number is to your true heart rate.
+                    
+                    When a signal is too noisy to count the beats, ClimbPulse uses the method of our stair-test \
+                    research. It reads many short pieces of the recording and takes the middle of their heart rates. \
+                    The result is shown only when the signal repeats like a pulse. The article about this method is \
+                    not published yet.
                     """)
                 topic("30 seconds or longer", """
                     A recording takes 30 seconds. With the timer on the Measure tab you can make it up to 3 minutes \
-                    long, for example to see how your heart slows down after an activity. Compare always uses the \
-                    first 30 seconds, so that a long recording and a short one can be compared.
+                    long, for example to see how your heart slows down after an activity. Compare takes the \
+                    heart rate from the first 30 seconds, so that a long recording and a short one can be \
+                    compared. Its plot from beat to beat shows the whole recording.
                     """)
                 topic("Before and after", """
                     A test shows how far an activity raises your heart rate. Measure as soon as you stop, because \
@@ -62,6 +68,7 @@ struct HowItWorksView: View {
                     """)
                 VStack(alignment: .leading, spacing: 16) {
                     Link("Read the full method", destination: AppLink.website)
+                    Link("Stair-test method on GitHub", destination: AppLink.stairTestMethod)
                     Link("About Porrastesti, in Finnish", destination: AppLink.originalApp)
                 }
                 .font(.headline)

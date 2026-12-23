@@ -128,7 +128,7 @@ struct MeasurementHeadline: View {
 private extension Comparison {
     /// What a new After has to do with the Before.
     var link: String {
-        let part = isAboutTheStart ? "In the first 30 seconds " : ""
+        let part = isAboutTheStart && second.isStartKnown ? "In the first 30 seconds " : ""
         let difference = change == 0 ? "the same as" : change > 0 ? "\(change) BPM more than" : "\(-change) BPM less than"
         let start = first.label == .before ? "your Before" : "your measurement at rest"
         return "\(part)\(difference) \(start) of \(first.bpmAtStart) BPM, \(timeBetween.inWords) later.".capitalizedFirst

@@ -27,6 +27,25 @@ final class ComparisonTests: XCTestCase {
         XCTAssertFalse(Comparison(.sample(60, .before), .sample(130, .after, minute: 9)).isAboutTheStart)
     }
 
+    func testAComparisonSaysWhenTheStartIsUnknown() throws {
+        let before = Sample.sample(60, .before)
+        let activity = Activity(start: before.timestamp, duration: 350)
+        func test(startBPM: Int?) -> Comparison {
+            Comparison(before, .sample(110, .after, minute: 9, duration: 180, startBPM: startBPM, activity: activity))
+        }
+        let birthDate = Calendar.current.date(byAdding: .year, value: -40, to: before.timestamp)?.timeIntervalSince1970
+        XCTAssertEqual(test(startBPM: 135).change, 75)
+        XCTAssertEqual(test(startBPM: 135).startText, "The numbers are from the first 30 seconds, so that tests can be compared.")
+        XCTAssertFalse(try test(startBPM: 135).intensity(birthDate: birthDate).get().isAtLeast)
+
+        XCTAssertEqual(test(startBPM: nil).change, 50)
+        XCTAssertEqual(
+            test(startBPM: nil).startText,
+            "The first 30 seconds of After could not be read. Its number is from the whole recording."
+        )
+        XCTAssertTrue(try test(startBPM: nil).intensity(birthDate: birthDate).get().isAtLeast, "The heart had slowed down")
+    }
+
     func testEveryAfterGetsTheLatestBefore() {
         let tests = Comparison.tests(in: [
             .sample(70, .before, minute: 0), .sample(62, .before, minute: 5), .sample(128, .after, minute: 8),

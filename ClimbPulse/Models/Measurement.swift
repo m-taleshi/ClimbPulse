@@ -29,6 +29,8 @@ struct Measurement: Codable, Equatable, Identifiable {
     
     /// The heart rate over the last 10 seconds, for every second of the recording.
     let heartRates: [Double?]?
+    /// The heart rate of the first stretch of about 30 seconds. Nil when that had no clear pulse.
+    let startBPM: Int?
     /// What the measurement was taken for.
     var label: RecordingLabel?
     var note: String?
@@ -43,11 +45,18 @@ struct Measurement: Codable, Equatable, Identifiable {
     
     /// The heart rate of the first 30 seconds, for comparisons. After an activity the heart slows
     /// down, so the mean of a longer recording is lower than that of a usual one.
-    var bpmAtStart: Int {
-        guard isLong, let heartRates else { return bpm }
+    var bpmAtStart: Int { isLong ? knownStart ?? bpm : bpm }
+    
+    /// False when `bpmAtStart` is that of the whole recording, because the start could not be read.
+    var isStartKnown: Bool { !isLong || knownStart != nil }
+    
+    private var knownStart: Int? {
         // Each value stands for the 10 seconds before it.
-        let start = heartRates.prefix(Int(RecordingLength.usual.seconds) + 1).dropFirst(10).compactMap { $0 }
-        return start.isEmpty ? bpm : Int((start.reduce(0, +) / Double(start.count)).rounded())
+        let start = heartRates?.prefix(Int(RecordingLength.usual.seconds) + 1).dropFirst(10) ?? []
+        let known = start.compactMap { $0 }
+        // A few values among many gaps are often wrong. All 30 seconds together say more then.
+        guard !known.isEmpty, 2 * known.count >= start.count else { return startBPM }
+        return Int((known.reduce(0, +) / Double(known.count)).rounded())
     }
     
     init(
@@ -59,6 +68,7 @@ struct Measurement: Codable, Equatable, Identifiable {
         quality: SignalQuality,
         ppgData: [Double],
         heartRates: [Double?]? = nil,
+        startBPM: Int? = nil,
         label: RecordingLabel? = nil,
         note: String? = nil,
         activity: Activity? = nil
@@ -73,6 +83,7 @@ struct Measurement: Codable, Equatable, Identifiable {
         self.quality = quality
         self.ppgData = ppgData
         self.heartRates = heartRates
+        self.startBPM = startBPM
         self.label = label
         self.note = note
         self.activity = activity

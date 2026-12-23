@@ -14,7 +14,7 @@ Once we have agreed on a change:
 
 1. Fork the repository and create a branch for one topic, for example `fix-history-date`.
 2. Make the change. Read [AGENTS.md](AGENTS.md) for the code map and the rules that protect the measurement.
-3. Run `scripts/test.sh`. It runs the unit and UI tests on an iPhone simulator. `scripts/test.sh core` runs only the unit tests, in seconds. A simulator run is not a fingertip recording. If you also tried a physical iPhone, name the model and iOS version.
+3. Run `scripts/test.sh`. It runs the unit and UI tests on an iPhone simulator. `scripts/test.sh core` runs only the unit tests, in about a minute. A simulator run is not a fingertip recording. If you also tried a physical iPhone, name the model and iOS version.
 4. Open a pull request. Say what changed and how you tested it.
 
 Nobody pushes to `main` directly. The maintainer reviews every pull request and is the only one who merges. Pull requests that were not agreed on may be closed. Merged work is credited in [AUTHORS.md](AUTHORS.md).
@@ -23,7 +23,7 @@ GitHub Actions checks every pull request. The UI tests run only on your Mac. [do
 
 ## Changes to the measurement
 
-Keep the synthetic tests passing, or report the new numbers and explain why they moved. Do not change `PPGProcessor` only to make a test pass. Describe results as what was measured, not as clinical accuracy. [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md) lists what to report.
+Keep the synthetic tests passing, or report the new numbers and explain why they moved. Do not change `PPGProcessor` or `PulseReader` only to make a test pass. `StairTestMethod` has to keep the results of the original code, so do not change it here. Describe results as what was measured, not as clinical accuracy. [docs/PPG_VALIDATION.md](docs/PPG_VALIDATION.md) lists what to report.
 
 ## Keep out of the repository
 

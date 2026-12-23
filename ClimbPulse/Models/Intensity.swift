@@ -100,7 +100,10 @@ extension Comparison {
             Calendar.current.dateComponents([.year], from: Date(timeIntervalSince1970: birth), to: second.timestamp).year
         }
         return Result { () throws(Intensity.Obstacle) in
-            try Intensity(before: first.bpmAtStart, after: second.bpmAtStart, age: age, delay: delay)
+            // Without its start, a long After is like one that began too late.
+            try Intensity(
+                before: first.bpmAtStart, after: second.bpmAtStart, age: age, delay: second.isStartKnown ? delay : nil
+            )
         }
     }
 }

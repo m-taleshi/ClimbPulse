@@ -83,6 +83,7 @@ private extension Comparison {
         }
         guard intensity.isAtLeast else { return "While you moved, your heart rate was probably higher." }
         let slowsDown = "The heart slows down quickly, so the activity was probably harder than this."
+        guard second.isStartKnown else { return slowsDown }
         return delay.map { "You measured \($0.inWords) after you stopped. \(slowsDown)" }
             ?? "ClimbPulse does not know when you stopped. \(slowsDown)"
     }
@@ -92,6 +93,7 @@ private extension Comparison {
         case .noBirthMonth, .noRise: nil
         case .tooYoung: "ClimbPulse estimates how hard an activity was for adults only."
         case .notAtRest: "Your heart was already fast before, so ClimbPulse cannot tell how hard the activity was."
+        case .tooLate where !second.isStartKnown: "This rise is too small to tell how hard the activity was."
         case .tooLate:
             delay.map { "You measured \($0.inWords) after you stopped. That is too late to tell how hard the activity was." }
                 ?? "ClimbPulse does not know when you stopped, and this rise is too small to tell how hard the activity was."

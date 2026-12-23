@@ -31,10 +31,11 @@ final class RecordingSession {
     @ObservationIgnored private var recording: Task<Void, Never>?
     
     /// Starts a new recording. Also used to try again.
-    func start(for length: RecordingLength) {
+    /// - Parameter stage: The stage of a guided test. Nil for a single measurement.
+    func start(for stage: ActivityTest.Stage?, lasting length: RecordingLength) {
         let previous = recording
         previous?.cancel()
-        recorder = PulseRecorder(userId: Self.userId, duration: length.seconds)
+        recorder = PulseRecorder(userId: Self.userId, stage: stage, duration: length.seconds)
         beatTracker = BeatTracker()
         publish()
         recording = Task {
