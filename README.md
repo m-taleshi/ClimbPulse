@@ -49,6 +49,7 @@ ClimbPulse is research software, not a medical device. It makes no claim of clin
 
 - Unit tests check the estimator against synthetic pulses from 42 to 190 BPM and run on every pull request that changes the app.
 - A functional run on an iPhone 14 Pro is recorded in [#4](https://github.com/m-taleshi/ClimbPulse/issues/4). The app has not been validated against a reference device.
+- You can compare ClimbPulse with your own Garmin or Polar watch, see [climbpulse-watch](https://github.com/m-taleshi/climbpulse-watch) and [its website](https://m-taleshi.github.io/climbpulse-watch/).
 - There is no fitness score. The app describes how hard an activity was and does not grade the person.
 - Open method question: which colour channel to read first ([#23](https://github.com/m-taleshi/ClimbPulse/issues/23)). Movement of the finger can be taken for a pulse, see [the known limits](docs/PPG_VALIDATION.md#known-limits).
 
