@@ -112,7 +112,8 @@
     marks.before.firstElementChild.textContent = Math.round(shown.before);
     marks.after.firstElementChild.textContent = Math.round(shown.after);
     marks.highest.firstElementChild.textContent = Math.round(shown.highest);
-    [before, after].forEach((landing, side) => put(grips[side], landing.right - margin - 32, landing.top - area.offsetTop));
+    // Not with transform: the handle grows under the pointer, and that would move it too.
+    [before, after].forEach((landing, side) => { grips[side].style.translate = `${landing.right - margin - 32}px ${landing.top - area.offsetTop}px`; });
     let above = last.top - area.offsetTop - 4;
     zones.forEach((zone, i) => {
       above = Math.max(y(limits[i].bpm) - area.offsetTop, above + zone.offsetHeight + 1);
