@@ -3,251 +3,372 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ClimbPulse | Heart rate before and after, from your fingertip</title>
-  <meta name="description" content="ClimbPulse is an open-source iPhone research app. It measures heart rate from a fingertip with the camera and flash, before and after any activity, and shows both side by side.">
-  <meta name="theme-color" content="#002448">
+  <title>ClimbPulse | Take your pulse. Get moving. Take it again.</title>
+  <meta name="description" content="ClimbPulse is an open-source iPhone research app. It measures heart rate from a fingertip with the camera and flash, before and after any activity. Try the test and the method on this page.">
+  <meta name="theme-color" content="#002448" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d3563" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ClimbPulse">
-  <meta property="og:description" content="Take your pulse. Get moving. Take it again. An open-source iPhone research app.">
+  <meta property="og:title" content="Take your pulse. Get moving. Take it again.">
+  <meta property="og:description" content="ClimbPulse, an open-source iPhone research app. Try the test and the method in your browser.">
   <meta property="og:url" content="https://m-taleshi.github.io/ClimbPulse/">
-  <meta property="og:image" content="https://m-taleshi.github.io/ClimbPulse/media/logo.png">
+  <meta property="og:image" content="https://m-taleshi.github.io/ClimbPulse/media/card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An orange heart on top of a white staircase. The steps carry heart rates, from 61 before to 128 after.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://m-taleshi.github.io/ClimbPulse/">
   <link rel="icon" href="media/logo.png">
   <link rel="apple-touch-icon" href="media/logo.png">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --paper: #f7f1e5; --raised: #fffcf6; --ink: #002448; --soft: #4f6078; --line: #ddd3c0; --heart: #e2552a;
-      --before: #1f6fc4; --after: #db4f1b;
-      --navy: #002448; --cream: #f3e9d2; --navy-soft: #b4c0d0;
-      --gap: clamp(20px, 4vw, 56px);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --paper: #011c3a; --raised: #0b2d52; --ink: #f3e9d2; --soft: #a9b7c9; --line: #26476c; --heart: #f0683a; --before: #4c97ea; --after: #ee6c38; }
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { margin: 0; overflow-wrap: break-word; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    h1, h2, h3, .brand { font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; letter-spacing: -.015em; line-height: 1.12; text-wrap: balance; margin: 0; }
-    h1 { font-size: clamp(2.1rem, 1.1rem + 5vw, 4.4rem); }
-    h1 span { display: block; }
-    h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
-    h3 { font-size: 1.2rem; }
-    p { margin: 0; text-wrap: pretty; }
-    a { color: inherit; text-decoration-color: var(--heart); text-decoration-thickness: 2px; text-underline-offset: .22em; }
-    a:hover { text-decoration-thickness: 3px; }
-    :focus-visible { outline: 3px solid var(--heart); outline-offset: 4px; border-radius: 6px; }
-    img, video, svg { display: block; max-width: 100%; height: auto; }
-    .wrap { width: min(1120px, 100% - 2 * clamp(20px, 5vw, 48px)); margin-inline: auto; }
-    .skip { position: absolute; left: 16px; top: -90px; background: var(--cream); color: var(--navy); padding: 12px 18px; z-index: 2; }
-    .skip:focus { top: 12px; }
-    .soft { color: var(--soft); }
-
-    .hero { background: var(--navy); color: var(--cream); overflow: hidden; }
-    @media (prefers-color-scheme: dark) { .hero { background: #0b2d52; } }
-    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; padding-block: 18px; }
-    .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.15rem; text-decoration: none; min-height: 44px; }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; }
-    nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 3vw, 30px); }
-    nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-    nav a:hover { text-decoration: underline; text-decoration-color: var(--heart); }
-    .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--gap); align-items: end; padding-top: clamp(20px, 4vw, 48px); }
-    .hero-text { align-self: center; padding-bottom: 28px; }
-    .hero-text > p { color: var(--navy-soft); font-size: 1.18rem; max-width: 32em; margin-top: 22px; }
-    .hero-text > .small { font-size: .95rem; margin-top: 18px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .button { display: inline-flex; align-items: center; min-height: 52px; padding: 12px 26px; border-radius: 26px; font-weight: 700; text-decoration: none; border: 2px solid var(--cream); transition: transform .18s ease-out; }
-    .button.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .button.line { border-color: var(--ink); }
-    .button:active { transform: scale(.97); }
-    .button.full { background: var(--cream); color: var(--navy); }
-    .button:hover { text-decoration: underline; text-decoration-color: var(--heart); }
-    .hero .phone { justify-self: center; width: min(270px, 70vw); }
-    .stairs { width: max(100%, 760px); margin-left: 50%; transform: translateX(-50%); max-width: none; }
-    .stairs .floor { fill: var(--paper); }
-    .stairs .heart { fill: #f0683a; offset-path: path("M60 152H160V127H300V102H440V77H580V52H720V27H770"); offset-distance: 100%; offset-rotate: 0deg; }
-
-    .phone { position: relative; background: #0a0f16; padding: 8px; border-radius: 15.5% / 7.4%; box-shadow: 0 0 0 1px #8b97a640, 0 18px 40px -18px #00142b80; }
-    .phone img { width: 100%; border-radius: 13% / 6%; }
-    .phone::after { content: ""; position: absolute; left: 50%; top: calc(8px + 1.1%); width: 28%; height: 3.3%; border-radius: 99px; background: #0a0f16; transform: translateX(-50%); }
-
-    section { padding-block: clamp(56px, 9vw, 112px); }
-    section + section { border-top: 1px solid var(--line); }
-    .intro { max-width: 40em; margin-top: 16px; color: var(--soft); font-size: 1.12rem; }
-    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: 48px 0 0; padding: 0; list-style: none; }
-    .three .phone { width: min(100%, 270px); margin-inline: auto; }
-    .three .text { margin-top: 26px; max-width: 270px; margin-inline: auto; }
-    .three p { color: var(--soft); margin-top: 6px; }
-    .three h3 { display: flex; align-items: center; gap: 10px; }
-    .three h3 svg { width: 14px; height: 14px; flex: none; }
-    .note { color: var(--soft); font-size: .92rem; margin-top: 36px; }
-    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap) clamp(32px, 8vw, 112px); align-items: center; }
-    .split .phone { width: min(270px, 100%); margin-inline: auto; }
-    .plain { margin: 24px 0 0; padding: 0; list-style: none; }
-    .plain li { padding: 14px 0; border-top: 1px solid var(--line); }
-    .film video { width: min(290px, 100%); margin-inline: auto; border: 8px solid #0a0f16; border-radius: 44px; background: #0a0f16; box-shadow: 0 0 0 1px #8b97a640; }
-    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); margin: 44px 0 0; padding: 0; list-style: none; }
-    .steps svg { width: 100%; margin-bottom: 18px; overflow: visible; }
-    .steps p { color: var(--soft); margin-top: 6px; font-size: 1rem; }
-    .steps text { fill: var(--soft); font-size: 15px; }
-    .l { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-    .l.soft { stroke: var(--soft); opacity: .75; } .l.hot { stroke: var(--heart); } .dot { fill: var(--heart); }
-    .more { margin-top: 36px; }
-    pre { background: var(--navy); color: var(--cream); padding: 22px 24px; border-radius: 18px; overflow-x: auto; margin: 0; font: .9rem/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    @media (prefers-color-scheme: dark) { pre { background: var(--raised); } }
-    footer { border-top: 1px solid var(--line); padding-block: 28px 44px; color: var(--soft); font-size: .95rem; }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; }
-
-    @media (max-width: 860px) {
-      .hero-grid, .split { grid-template-columns: minmax(0, 1fr); }
-      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px; }
-      .hero .phone { margin-top: 12px; }
-    }
-    @media (max-width: 720px) {
-      .three { grid-template-columns: minmax(0, 1fr); gap: 52px; }
-      .three .text { text-align: left; }
-    }
-    @media (max-width: 460px) { .steps { grid-template-columns: minmax(0, 1fr); } .steps svg { max-width: 280px; } }
-    @media (prefers-reduced-motion: no-preference) {
-      .stairs .heart { animation: climb 3.2s .3s cubic-bezier(.45, .05, .3, 1) backwards; }
-      .stairs .heart path { animation: beat .9s 3.6s ease-out 4; }
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
-    @keyframes climb { from { offset-distance: 0%; } }
-    @keyframes beat { 15% { transform: scale(1.18); } 30% { transform: scale(1); } 42% { transform: scale(1.1); } 60% { transform: scale(1); } }
-  </style>
+  <link rel="preload" href="site/fonts/national-park-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="site/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site/page.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="site/method.js" defer></script>
+  <script src="site/heart.js" defer></script>
+  <script src="site/base.js" defer></script>
+  <script src="site/hero.js" defer></script>
+  <script src="site/test.js" defer></script>
+  <script src="site/levels.js" defer></script>
+  <script src="site/light.js" defer></script>
+  <script src="site/lab.js" defer></script>
+  <script src="site/gallery.js" defer></script>
+  <script src="site/end.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="hero">
-    <div class="wrap">
-      <div class="nav">
-        <a class="brand" href="./"><img src="media/logo.png" width="180" height="180" alt="">ClimbPulse</a>
-        <nav aria-label="Main">
-          <a href="#test">The test</a>
-          <a href="#method">Method</a>
-          <a href="#limits">Limits</a>
-          <a href="#install">Install</a>
-          <a href="https://github.com/m-taleshi/ClimbPulse">GitHub</a>
-        </nav>
-      </div>
-      <div class="hero-grid">
-        <div class="hero-text">
-          <h1><span>Take your pulse.</span> <span>Get moving.</span> <span>Take it again.</span></h1>
-          <p>ClimbPulse measures heart rate from a fingertip with the iPhone's camera and flash. Do it before and after the stairs, a run, or any other activity, and see both side by side.</p>
-          <div class="actions">
-            <a class="button full" href="https://github.com/m-taleshi/ClimbPulse">View on GitHub</a>
-            <a class="button" href="#install">Install from source</a>
-          </div>
-          <p class="small">Open source under MIT. iPhone with iOS 18.5 or later. Everything stays on the phone.</p>
-        </div>
-        <div class="phone"><img src="media/app-start.png" width="600" height="1304" alt="Start screen of ClimbPulse. The last test is drawn as a staircase, from 61 beats per minute before up to 128 after." fetchpriority="high"></div>
-      </div>
+  <svg width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="before" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></symbol>
+    <symbol id="activity" viewBox="0 0 14 14"><path d="M1 12.5H5V8H9V3.5H13" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="after" viewBox="0 0 14 14"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></symbol>
+    <symbol id="heart" viewBox="-15 -14 30 28"><path d="M0 13C-4 9-14 3-14-5C-14-10-10-13-6.5-13C-3.5-13-1-11 0-8.5C1-11 3.5-13 6.5-13C10-13 14-10 14-5C14 3 4 9 0 13Z" fill="var(--heart)"/></symbol>
+  </svg>
+
+  <header class="hero" id="top">
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="media/logo.png" width="180" height="180" alt="">ClimbPulse</a>
+      <nav aria-label="Main">
+        <a href="#test">The test</a>
+        <a href="#method">Method</a>
+        <a href="#app">The app</a>
+        <a href="#limits">Limits</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/m-taleshi/ClimbPulse">GitHub</a>
+      </nav>
     </div>
-    <svg class="stairs" viewBox="0 0 1200 190" aria-hidden="true"><path class="floor" d="M0 170H190V145H330V120H470V95H610V70H750V45H870V20H1200V191H0Z"/><g class="heart"><path d="M0 13C-4 9-14 3-14-5C-14-10-10-13-6.5-13C-3.5-13-1-11 0-8.5C1-11 3.5-13 6.5-13C10-13 14-10 14-5C14 3 4 9 0 13Z"/></g></svg>
+    <div class="wrap say">
+      <h1><span>Take your pulse<i>.</i></span> <span>Get moving<i>.</i></span> <span>Take it again<i>.</i></span></h1>
+      <p>ClimbPulse measures heart rate from a fingertip with the iPhone's camera and flash. Do it before and after the stairs, a run, or any other activity, and see both side by side.</p>
+      <div class="actions"><a class="button full" href="#test">Try it on this page</a><a class="button" href="https://github.com/m-taleshi/ClimbPulse">View on GitHub</a></div>
+    </div>
+    <ol class="stairs" id="stairs" aria-label="An example test, in beats per minute">
+      <li style="--n: 0"><i class="tread"></i><button type="button"><b>61</b><span><svg aria-hidden="true"><use href="#before"/></svg>Before</span></button></li>
+      <li style="--n: 1"><i class="tread"></i><i class="riser"></i><button type="button"><b>78</b></button></li>
+      <li style="--n: 2"><i class="tread"></i><i class="riser"></i><button type="button"><b>95</b></button></li>
+      <li style="--n: 3"><i class="tread"></i><i class="riser"></i><button type="button"><b>111</b></button></li>
+      <li style="--n: 4"><i class="tread"></i><i class="riser"></i><button type="button"><b>128</b><span><svg aria-hidden="true"><use href="#after"/></svg>After</span></button></li>
+    </ol>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <svg class="flat" id="flat" aria-hidden="true"><use href="#heart"/></svg>
+    <canvas id="climber" aria-hidden="true"></canvas>
   </header>
 
   <main id="main">
-    <section id="test" class="wrap" aria-labelledby="test-title">
-      <h2 id="test-title">One test, three moments</h2>
-      <p class="intro">Choose Before &amp; After. The app keeps the time between the two measurements, and the barometer adds the height when you climb. There is nothing to type in.</p>
-      <ol class="three">
-        <li><div class="phone"><img src="media/app-recording.png" width="600" height="1304" alt="Recording screen: 62 BPM, the pulse line, 11 seconds left, and a heart climbing a staircase." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="var(--before)"/></svg>Before</h3><p>Rest a fingertip on the camera for 30 seconds, or up to 3 minutes if you like. The heart climbs one stair after the other.</p></div></li>
-        <li><div class="phone"><img src="media/app-activity.png" width="600" height="1304" alt="Activity screen: a clock at 21 seconds and a large button, I'm Done, Measure After." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 12.5H5V8H9V3.5H13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Your activity</h3><p>Stairs, a walk, a training session. The clock runs, even when the phone is locked.</p></div></li>
-        <li><div class="phone"><img src="media/app-comparison.png" width="600" height="1304" alt="Test page: a staircase from 61 before up to 128 after, and a pale step at 180, the highest heart rate expected. The activity was moderate to vigorous." loading="lazy"></div>
-          <div class="text"><h3><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 .8 13.6 13H.4Z" fill="var(--after)"/></svg>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose. The pale step is the highest heart rate expected at your age.</p></div></li>
-      </ol>
-      <p class="note">All pictures on this page come from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</p>
-    </section>
+    <section class="room test" id="test" aria-labelledby="test-title">
+      <div class="wrap bench" id="bench" data-step="before">
+        <div class="guide">
+          <h2 id="test-title">Take the test right here</h2>
+          <p class="intro">The steps, the screens and the method are the app's own. Only the pulse is computed, because a web page cannot feel yours. Time runs five times as fast.</p>
+          <ol class="moments" id="moments">
+            <li><h3><svg aria-hidden="true"><use href="#before"/></svg>Before</h3><p><span class="wide">Rest a fingertip on the camera for 30 seconds, or up to 3 minutes in the app.</span> <span class="js-only">Press and hold the camera, or tap it once. Keep still until the heart is on top of the stairs.</span></p></li>
+            <li><h3><svg aria-hidden="true"><use href="#activity"/></svg>Activity</h3><p><span class="wide">Stairs, a walk, a training session.</span> <span class="js-only">Tap the stairs to climb, as fast as you like. Your heart follows. Then press I'm Done.</span></p></li>
+            <li><h3><svg aria-hidden="true"><use href="#after"/></svg>After</h3><p><span class="wide">Measure again right away.</span> <span class="js-only">Quick, back to the camera. Your heart is already slowing down.</span></p></li>
+            <li><h3><svg aria-hidden="true"><use href="#heart"/></svg>Result</h3><p><span class="wide">The higher the step, the more your heart rate rose.</span> <span class="js-only">How hard that was depends on your age.</span></p>
+              <div class="age js-only"><label for="age">Your age <output id="age-value">40</output></label><input id="age" type="range" min="18" max="85" value="40"><button class="button" id="again" type="button">Take it again</button></div></li>
+          </ol>
+        </div>
 
-    <section class="wrap split" aria-labelledby="beats-title">
-      <div class="phone"><img src="media/app-beats.png" width="600" height="1304" alt="Two violin plots side by side, with one dot per beat: around 61 beats per minute before and around 128 after. Dashed lines mark where light, moderate, and vigorous begin." loading="lazy"></div>
-      <div>
-        <h2 id="beats-title">How hard was it?</h2>
-        <p class="intro">Each dot is the heart rate from one beat to the next. With your birth month, dashed lines show how hard that is for your heart, from light to near maximal.</p>
-        <ul class="plain">
-          <li>It is a rough estimate from your age and your heart rate before and after.</li>
-          <li>The words describe the activity. There is no fitness score, and nothing grades you.</li>
-          <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#how-hard-an-activity-was">How the estimate works</a>, with its sources and limits.</li>
-        </ul>
+        <div class="scene js-only">
+          <div class="stage" id="stage">
+            <svg class="back" viewBox="0 0 420 740" aria-hidden="true">
+              <defs>
+                <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e8"/><stop offset=".55" stop-color="#e3d9c4"/><stop offset="1" stop-color="#b9ae99"/></linearGradient>
+                <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f0e0"/><stop offset="1" stop-color="#d6cbb4"/></linearGradient>
+                <radialGradient id="glass" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#3d5a80"/><stop offset=".3" stop-color="#0d1d33"/><stop offset="1" stop-color="#02060d"/></radialGradient>
+                <radialGradient id="lamp"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff6da"/><stop offset="1" stop-color="#ffe7ae"/></radialGradient>
+                <radialGradient id="shine"><stop offset="0" stop-color="#fff3cf" stop-opacity=".95"/><stop offset=".3" stop-color="#ffe9b0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+                <radialGradient id="ember"><stop offset="0" stop-color="#ff6a2a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff4d14" stop-opacity=".42"/><stop offset="1" stop-color="#ff4d14" stop-opacity="0"/></radialGradient>
+                <radialGradient id="flesh" gradientUnits="userSpaceOnUse" cx="146" cy="218" r="330"><stop offset="0" stop-color="#ff9150"/><stop offset=".16" stop-color="#fb5a20"/><stop offset=".34" stop-color="#cf2f10"/><stop offset=".6" stop-color="#7d1710"/><stop offset="1" stop-color="#3b0d12"/></radialGradient>
+                <linearGradient id="round" x1="0" x2="1"><stop offset="0" stop-color="#2a0508" stop-opacity=".62"/><stop offset=".24" stop-color="#2a0508" stop-opacity="0"/><stop offset=".72" stop-color="#2a0508" stop-opacity="0"/><stop offset="1" stop-color="#2a0508" stop-opacity=".7"/></linearGradient>
+                <linearGradient id="nail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9b8" stop-opacity=".9"/><stop offset=".22" stop-color="#ffa56c" stop-opacity=".62"/><stop offset="1" stop-color="#ff7b3f" stop-opacity=".28"/></linearGradient>
+              </defs>
+              <rect x="8" y="8" width="404" height="1200" rx="74" fill="#8d836f"/>
+              <rect x="13" y="13" width="394" height="1190" rx="70" fill="url(#shell)"/>
+              <rect x="38" y="38" width="222" height="240" rx="62" fill="#a79c86"/>
+              <rect x="40" y="39" width="218" height="236" rx="60" fill="url(#plate)"/>
+              <g><circle cx="103" cy="104" r="47" fill="#b5a98f"/><circle cx="103" cy="103" r="43" fill="#101a29"/><circle cx="103" cy="103" r="33" fill="url(#glass)"/><circle cx="103" cy="103" r="12" fill="#010308"/><circle cx="92" cy="91" r="6" fill="#dbe8ff" opacity=".75"/></g>
+              <g><circle cx="103" cy="211" r="47" fill="#b5a98f"/><circle cx="103" cy="210" r="43" fill="#101a29"/><circle cx="103" cy="210" r="33" fill="url(#glass)"/><circle cx="103" cy="210" r="12" fill="#010308"/><circle cx="92" cy="198" r="6" fill="#dbe8ff" opacity=".75"/></g>
+              <circle cx="205" cy="104" r="5" fill="#6f6650"/>
+              <circle cx="205" cy="210" r="22" fill="#b5a98f"/><circle cx="205" cy="210" r="18" fill="url(#lamp)"/>
+              <circle class="shine" cx="205" cy="210" r="86" fill="url(#shine)"/>
+              <g class="finger" id="finger">
+                <circle cx="150" cy="212" r="190" fill="url(#ember)"/>
+                <path d="M50 1300V228C50 158 92 110 150 110S250 158 250 228V1300Z" fill="url(#flesh)"/>
+                <path d="M50 1300V228C50 158 92 110 150 110S250 158 250 228V1300Z" fill="url(#round)"/>
+                <path d="M92 236V186C92 150 116 128 150 128S208 150 208 186V236C208 262 184 274 150 274S92 262 92 236Z" fill="url(#nail)"/>
+                <path d="M97 246C110 262 128 268 150 268S190 262 203 246" fill="none" stroke="#ffd2ae" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+                <path d="M84 402C104 410 196 410 216 402M80 420C104 429 196 429 220 420" fill="none" stroke="#1f0408" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+              </g>
+            </svg>
+            <canvas class="endless" id="endless" aria-hidden="true"></canvas>
+            <canvas class="hopper" id="hopper" aria-hidden="true"></canvas>
+            <button class="lens" id="lens" type="button" aria-pressed="false"><span>Press and hold</span><i class="visually-hidden"> the camera. One press puts your finger on it, the next one lifts it.</i></button>
+            <button class="climb" id="climb" type="button"><span>Tap to climb</span></button>
+          </div>
+
+          <div class="phone">
+            <div class="screen" id="screen">
+              <div class="view record">
+                <p class="name" id="record-name">Before</p>
+                <div class="headline">
+                  <p class="ask"><b id="ask-title">Cover the Camera and Flash</b><span id="ask-text">Rest the pad of your index finger lightly on the main camera and the flash.</span></p>
+                  <p class="rate"><b id="live">61</b> BPM</p>
+                  <p class="help" id="help">Hold still. The signal looks good.</p>
+                </div>
+                <svg class="ten" id="ten" aria-hidden="true"><path class="ahead"/><path class="done"/><use href="#heart" width="54" height="50" x="-27" y="-25"/></svg>
+                <canvas class="pulse" id="pulse" aria-hidden="true"></canvas>
+                <p class="left"><span id="left">30 seconds left</span><button id="finish" type="button">Finish Now</button></p>
+              </div>
+              <div class="view move">
+                <p class="clock" id="clock">0:00</p>
+                <p class="help" id="height">Measure again as soon as you stop</p>
+                <svg class="passing" id="passing" viewBox="0 0 361 330" aria-hidden="true"><path/><use href="#heart" width="54" height="50" x="-27" y="-25"/></svg>
+                <button class="done-button" id="done" type="button"><b>I'm Done</b>Measure After</button>
+              </div>
+              <div class="view result">
+                <p class="name">Today at 9:41</p>
+                <svg class="chart" id="chart" viewBox="0 0 361 318" aria-hidden="true"></svg>
+                <h4 id="words">Moderate to vigorous</h4>
+                <p id="because">Your heart rate rose from 61 to 128 BPM. That is about 55% of the way to the highest one expected at your age, around 180.</p>
+                <p class="help" id="remark">While you moved, your heart rate was probably higher.</p>
+                <h5>From beat to beat</h5>
+                <svg class="beats" id="beats" viewBox="0 0 361 170" aria-hidden="true"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="visually-hidden" id="news" role="status"></p>
       </div>
     </section>
 
-    <section class="wrap split" aria-labelledby="time-title">
-      <div>
-        <h2 id="time-title">Same stairs, next week</h2>
-        <p class="intro">Repeat the test and see how it changes. Each line is one test, from Before up to After.</p>
-        <ul class="plain">
-          <li>Compare any two measurements, not only a test.</li>
-          <li>Add a label, a note, and how hard it felt, if you like.</li>
-          <li>Share a test as a PDF on one page.</li>
-          <li>Export everything as a CSV file for your own analysis.</li>
-        </ul>
+    <section class="hard" id="hard" aria-labelledby="hard-title">
+      <canvas id="levels" aria-hidden="true"></canvas>
+      <canvas id="stander" aria-hidden="true"></canvas>
+      <div class="wrap answer">
+        <h2 id="hard-title">How hard was it?</h2>
+        <p class="level" id="level" aria-live="polite">Moderate to vigorous</p>
+        <p class="reason" id="reason">Your heart rate rose from 61 to 128 BPM. That is about 55% of the way to the highest one expected at your age, around 180.</p>
       </div>
-      <div class="phone"><img src="media/app-trend.png" width="600" height="1304" alt="Compare screen: six tests over five weeks, each a vertical line from Before up to After." loading="lazy"></div>
+      <div class="area js-only" id="area">
+        <p class="mark" id="mark-before" aria-hidden="true"><b>61</b><span><svg><use href="#before"/></svg>Before</span></p>
+        <p class="mark middle" id="mark-after" aria-hidden="true"><b>128</b><span><svg><use href="#after"/></svg>After</span></p>
+        <p class="mark far" id="mark-highest" aria-hidden="true"><b>180</b><span>Expected max</span></p>
+        <ol class="zones" id="zones" aria-label="The levels, in beats per minute">
+          <li>Light<span> from 97</span></li>
+          <li>Moderate<span> from 109</span></li>
+          <li>Vigorous<span> from 132</span></li>
+          <li>Near maximal<span> from 168</span></li>
+        </ol>
+        <i class="grip" data-name="before"><svg viewBox="0 0 24 24"><path d="M7 9.5 12 4.5 17 9.5M7 14.5 12 19.5 17 14.5"/></svg></i>
+        <i class="grip" data-name="after"><svg viewBox="0 0 24 24"><path d="M7 9.5 12 4.5 17 9.5M7 14.5 12 19.5 17 14.5"/></svg></i>
+      </div>
+      <div class="wrap controls js-only">
+        <div><label for="rate-before">Before <output for="rate-before">61</output></label><input id="rate-before" type="range" min="40" max="105" value="61"></div>
+        <div><label for="rate-after">After <output for="rate-after">128</output></label><input id="rate-after" type="range" min="40" max="200" value="128"></div>
+        <div><label for="rate-age">Your age <output for="rate-age">40</output></label><input id="rate-age" type="range" min="18" max="85" value="40"></div>
+      </div>
+      <div class="wrap foot">
+        <p class="fine"><span class="js-only" id="whose">Pull the steps up and down.</span> It is a rough estimate from two heart rates and your age. The words describe the activity. There is no fitness score, and nothing grades you. <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#how-hard-an-activity-was">How the estimate works</a></p>
+      </div>
+      <noscript><img class="wrap shot" src="media/app-comparison.png" width="600" height="1304" alt="Test page of the app: a staircase from 61 before up to 128 after, and a pale step at 180, the highest heart rate expected."></noscript>
     </section>
 
-    <section class="wrap split film" aria-labelledby="film-title">
-      <video controls muted playsinline preload="none" width="600" height="1304" poster="media/app-test.jpg" aria-label="A whole test in the simulator, without sound: Before, the clock during the activity, After, and the result"><source src="media/app-test.mp4" type="video/mp4"></video>
-      <div>
-        <h2 id="film-title">Watch a whole test</h2>
-        <p class="intro">Half a minute, without sound. The two recordings run five times as fast as real ones.</p>
+    <section class="room flush method" id="method" aria-labelledby="method-title">
+      <div class="wrap lights">
+        <div class="told">
+          <h2 id="method-title">From light to heartbeat</h2>
+          <p class="intro">Light from the flash passes through the fingertip. With each heartbeat more blood flows in, and a little less light reaches the camera. This is called photoplethysmography, or PPG.</p>
+          <div class="squeeze js-only"><button class="button full" id="squeeze" type="button" aria-pressed="false">Press the finger down</button><p id="squeezed" role="status">Now it rests lightly, and every beat makes the light dip.</p></div>
+        </div>
+        <canvas class="js-only" id="light" role="img" aria-label="A fingertip on the flash and the camera, seen from the side. Light scatters through the finger. With every beat the vessels swell, and less light arrives."></canvas>
+      </div>
+
+      <div class="wrap lab" id="lab">
+        <h3 class="big">Now try to fool it</h3>
+        <p class="intro">Here the method of the app reads a computed signal of 30 seconds. It runs in your browser, and an automatic test checks that it gives the same heart rates as the Swift code of the app.</p>
+        <div class="knobs js-only" id="knobs">
+          <fieldset class="choice"><legend>In front of the camera</legend>
+            <label><input type="radio" name="what" value="finger" checked><span>Fingertip</span></label><label><input type="radio" name="what" value="moving"><span>Movement, no pulse</span></label><label><input type="radio" name="what" value="nothing"><span>Nothing</span></label>
+          </fieldset>
+          <div class="knob"><label for="knob-rate"><span id="knob-rate-name">Heart rate</span> <output for="knob-rate">72</output></label><input id="knob-rate" type="range" min="45" max="185" value="72"></div>
+          <div class="knob"><label for="knob-wander">Unsteady light <output for="knob-wander">0.3</output></label><input id="knob-wander" type="range" min="0" max="2" step="0.1" value="0.3"></div>
+          <div class="knob"><label for="knob-noise">Camera noise <output for="knob-noise">0.3</output></label><input id="knob-noise" type="range" min="0" max="2" step="0.1" value="0.3"></div>
+          <button class="button" id="fresh" type="button">New signal</button>
+        </div>
+        <ol class="rows" id="rows">
+          <li><div><h3>Capture</h3><p>The camera records 30 frames per second. Each frame becomes two numbers, its mean green and its mean red.</p></div><canvas class="js-only" id="row-capture" aria-hidden="true"></canvas></li>
+          <li><div><h3>Clean</h3><p>Slow drift and fast noise are filtered out. The signal is turned over, so that a beat points up.</p></div><canvas class="js-only" id="row-clean" aria-hidden="true"></canvas></li>
+          <li><div><h3>Count</h3><p id="count-text">The app finds how often the signal repeats, then every beat. Each dot is the heart rate from one beat to the next.</p></div><canvas class="js-only" id="row-count" aria-hidden="true"></canvas></li>
+          <li><div><h3>Judge</h3><p>Every result says how clear the signal was. It never says that the number is right.</p></div>
+            <ul class="labels" id="labels">
+              <li data-quality="Good"><b class="chip">Good</b><p>The beats are regular, so they are counted.</p></li>
+              <li data-quality="Noisy"><b class="chip">Noisy</b><p>The beats are uneven. The app then tries the method of our stair-test research.</p></li>
+              <li data-quality="None"><b class="chip">No heart rate</b><p>The signal does not repeat like a pulse.</p></li>
+            </ul></li>
+        </ol>
+        <div class="verdict js-only" id="verdict" data-quality="Good"><p class="number"><b id="found">72</b> BPM</p><div role="status"><p class="chip" id="quality">Good</p><p id="why">35 of 35 intervals are regular.</p><p id="truth">The computed pulse has 72 BPM.</p></div></div>
+        <p class="fine-print"><span class="js-only" id="score"></span> <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md">Every step and its limits</a>. The article about the stair-test method is not published yet. Its details will follow <a href="https://github.com/m-taleshi/smartphone-ppg-stair-test">on GitHub</a>.</p>
       </div>
     </section>
 
-    <section id="method" class="wrap" aria-labelledby="method-title">
-      <h2 id="method-title">From light to heartbeat</h2>
-      <p class="intro">Light from the flash passes through the fingertip. With each heartbeat more blood flows in, and a little less light reaches the camera. This is called photoplethysmography, or PPG.</p>
-      <ol class="steps">
-        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l soft" d="M0 32.8 2 32.7 4 35.6 6 38.4 8 45.6 10 55.4 12 60.2 14 54.1 16 46.2 18 39.1 20 39.6 22 39.6 24 41.5 26 43.8 28 46.1 30 49.6 32 47.6 34 45.5 36 44.1 38 40.5 40 41.1 42 42.8 44 43.6 46 44.5 48 44.9 50 41.4 52 44.2 54 45.0 56 45.5 58 47.8 60 56.6 62 62.8 64 68.9 66 62.9 68 53.4 70 47.5 72 49.2 74 48.6 76 52.2 78 54.5 80 54.4 82 53.6 84 52.7 86 49.7 88 46.7 90 46.5 92 48.6 94 44.8 96 44.8 98 47.6 100 45.9 102 47.1 104 46.8 106 46.4 108 50.5 110 50.1 112 58.2 114 64.9 116 68.7 118 61.0 120 53.1 122 49.9 124 46.3 126 48.1 128 51.5 130 49.8 132 50.8 134 51.0 136 51.4 138 48.1 140 44.3 142 43.5 144 42.1 146 43.0 148 40.7 150 43.5 152 44.2 154 44.1 156 42.8 158 43.7 160 39.9 162 44.4 164 54.4 166 60.9 168 60.7 170 56.9 172 46.9 174 42.5 176 38.2 178 38.2 180 41.0 182 41.4 184 43.5 186 45.5 188 40.2 190 35.9 192 33.9 194 33.1 196 35.3 198 32.7 200 31.9 202 30.6 204 34.4 206 31.3 208 29.9 210 29.0 212 29.6 214 33.3 216 42.5 218 47.3 220 48.3 222 44.2 224 34.5 226 32.8 228 26.9 230 29.3 232 32.1 234 32.3 236 36.2 238 33.0 240 29.7 242 27.8 244 24.0 246 24.6 248 23.1 250 25.8 252 25.2 254 23.4 256 20.9 258 21.7 260 21.5"/></svg><h3>Capture</h3><p>The camera records 30 frames per second. The mean green and the mean red of each frame become two numbers.</p></li>
-        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l" d="M0 75.9 2 75.5 4 73.1 6 65.0 8 48.7 10 31.0 12 26.8 14 40.2 16 58.6 18 69.9 20 72.9 22 71.1 24 66.6 26 61.4 28 58.2 30 59.0 32 63.4 34 68.6 36 72.6 38 74.8 40 75.7 42 75.9 44 76.0 46 76.0 48 76.0 50 76.0 52 75.9 54 75.5 56 73.1 58 65.0 60 48.7 62 31.0 64 26.8 66 40.2 68 58.6 70 69.9 72 72.9 74 71.1 76 66.6 78 61.4 80 58.2 82 59.0 84 63.4 86 68.6 88 72.6 90 74.8 92 75.7 94 75.9 96 76.0 98 76.0 100 76.0 102 76.0 104 75.9 106 75.5 108 73.1 110 65.0 112 48.7 114 31.0 116 26.8 118 40.2 120 58.6 122 69.9 124 72.9 126 71.1 128 66.6 130 61.4 132 58.2 134 59.0 136 63.4 138 68.6 140 72.6 142 74.8 144 75.7 146 75.9 148 76.0 150 76.0 152 76.0 154 76.0 156 75.9 158 75.5 160 73.1 162 65.0 164 48.7 166 31.0 168 26.8 170 40.2 172 58.6 174 69.9 176 72.9 178 71.1 180 66.6 182 61.4 184 58.2 186 59.0 188 63.4 190 68.6 192 72.6 194 74.8 196 75.7 198 75.9 200 76.0 202 76.0 204 76.0 206 76.0 208 75.9 210 75.5 212 73.1 214 65.0 216 48.7 218 31.0 220 26.8 222 40.2 224 58.6 226 69.9 228 72.9 230 71.1 232 66.6 234 61.4 236 58.2 238 59.0 240 63.4 242 68.6 244 72.6 246 74.8 248 75.7 250 75.9 252 76.0 254 76.0 256 76.0 258 76.0 260 75.9"/></svg><h3>Clean</h3><p>Slow drift and fast noise are filtered out. The signal is turned over, so that a beat points up.</p></li>
-        <li><svg viewBox="0 0 260 96" aria-hidden="true"><path class="l soft" d="M0 75.9 2 75.5 4 73.1 6 65.0 8 48.7 10 31.0 12 26.8 14 40.2 16 58.6 18 69.9 20 72.9 22 71.1 24 66.6 26 61.4 28 58.2 30 59.0 32 63.4 34 68.6 36 72.6 38 74.8 40 75.7 42 75.9 44 76.0 46 76.0 48 76.0 50 76.0 52 75.9 54 75.5 56 73.1 58 65.0 60 48.7 62 31.0 64 26.8 66 40.2 68 58.6 70 69.9 72 72.9 74 71.1 76 66.6 78 61.4 80 58.2 82 59.0 84 63.4 86 68.6 88 72.6 90 74.8 92 75.7 94 75.9 96 76.0 98 76.0 100 76.0 102 76.0 104 75.9 106 75.5 108 73.1 110 65.0 112 48.7 114 31.0 116 26.8 118 40.2 120 58.6 122 69.9 124 72.9 126 71.1 128 66.6 130 61.4 132 58.2 134 59.0 136 63.4 138 68.6 140 72.6 142 74.8 144 75.7 146 75.9 148 76.0 150 76.0 152 76.0 154 76.0 156 75.9 158 75.5 160 73.1 162 65.0 164 48.7 166 31.0 168 26.8 170 40.2 172 58.6 174 69.9 176 72.9 178 71.1 180 66.6 182 61.4 184 58.2 186 59.0 188 63.4 190 68.6 192 72.6 194 74.8 196 75.7 198 75.9 200 76.0 202 76.0 204 76.0 206 76.0 208 75.9 210 75.5 212 73.1 214 65.0 216 48.7 218 31.0 220 26.8 222 40.2 224 58.6 226 69.9 228 72.9 230 71.1 232 66.6 234 61.4 236 58.2 238 59.0 240 63.4 242 68.6 244 72.6 246 74.8 248 75.7 250 75.9 252 76.0 254 76.0 256 76.0 258 76.0 260 75.9"/><g class="l hot"><path d="M15.4 10H59.4"/><path d="M67.4 10H111.4"/><path d="M119.4 10H163.4"/><path d="M171.4 10H215.4"/></g><g class="dot"><circle cx="11.4" cy="25" r="4.5"/><circle cx="63.4" cy="25" r="4.5"/><circle cx="115.4" cy="25" r="4.5"/><circle cx="167.4" cy="25" r="4.5"/><circle cx="219.4" cy="25" r="4.5"/></g></svg><h3>Count</h3><p>The app finds how often the signal repeats, then every beat. Heart rate is 60 divided by the mean time between beats.</p></li>
-        <li><svg viewBox="0 0 260 96" aria-hidden="true"><g class="l"><path d="M60 14v22"/><path d="M88 14v22"/><path d="M116 14v22"/><path d="M144 14v22"/><path d="M172 14v22"/><path d="M200 14v22"/><path d="M228 14v22"/></g><g class="l soft"><path d="M60 58v22"/><path d="M78 58v22"/><path d="M121 58v22"/><path d="M136 58v22"/><path d="M150 58v22"/><path d="M199 58v22"/><path d="M214 58v22"/><path d="M252 58v22"/></g><text x="0" y="30">Good</text><text x="0" y="74">Noisy</text></svg><h3>Judge</h3><p>Regular beats are labelled Good. A noisier signal is read with the method of our stair-test research and labelled Noisy. A signal that does not repeat like a pulse gives no heart rate.</p></li>
-      </ol>
-      <p class="more"><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md">Every step and its limits</a>. The article about the stair-test method is not published yet. Its details will follow <a href="https://github.com/m-taleshi/smartphone-ppg-stair-test">on GitHub</a>.</p>
+    <section class="gallery" id="app" aria-labelledby="app-title">
+      <div class="wrap head">
+        <h2 id="app-title">The app, step by step</h2>
+        <p class="arrows js-only"><button id="down" type="button" aria-label="One step down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></button><button id="up" type="button" aria-label="One step up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13.5M13 6l6 6-6 6"/></svg></button></p>
+      </div>
+      <div class="flight" id="flight" tabindex="0" role="group" aria-label="Pictures of the app, to scroll sideways">
+        <div class="track" id="track"><ol>
+          <li style="--n: 0"><i class="tread"></i>
+            <div class="device"><video id="film" muted playsinline loop preload="none" width="600" height="1304" poster="media/app-test.jpg" aria-label="A whole test in the simulator, without sound: Before, the clock during the activity, After, and the result"><source src="media/app-test.mp4" type="video/mp4"></video><button class="play js-only" id="play" type="button" aria-label="Play the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.2v13.6L19 12Z"/><path class="wait" d="M7.5 5.5h3.4v13H7.5zM13.1 5.5h3.4v13h-3.4z"/></svg></button></div>
+            <h3>Watch a whole test</h3><p>Half a minute, without sound. The two recordings run five times as fast as real ones.</p></li>
+          <li style="--n: 1"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-start.png" width="600" height="1304" alt="Start screen of ClimbPulse. The last test is drawn as a staircase, from 61 beats per minute before up to 128 after." loading="lazy" draggable="false"></div>
+            <h3>Start</h3><p>Your last test is drawn as a staircase. Choose Before &amp; After for a test, or Measure Once.</p></li>
+          <li style="--n: 2"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-recording.png" width="600" height="1304" alt="Recording screen: 62 BPM, the pulse line, 11 seconds left, and a heart climbing a staircase." loading="lazy" draggable="false"></div>
+            <h3>Before</h3><p>Rest a fingertip on the camera for 30 seconds, or up to 3 minutes. The heart climbs one stair after the other.</p></li>
+          <li style="--n: 3"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-activity.png" width="600" height="1304" alt="Activity screen: a clock at 21 seconds and a large button, I'm Done, Measure After." loading="lazy" draggable="false"></div>
+            <h3>Your activity</h3><p>Stairs, a walk, a training session. The clock runs, even when the phone is locked. When you climb, the barometer adds the height.</p></li>
+          <li style="--n: 4"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-comparison.png" width="600" height="1304" alt="Test page: a staircase from 61 before up to 128 after, and a pale step at 180, the highest heart rate expected. The activity was moderate to vigorous." loading="lazy" draggable="false"></div>
+            <h3>After</h3><p>Measure again right away. The higher the step, the more your heart rate rose. The pale step is the highest heart rate expected at your age.</p></li>
+          <li style="--n: 5"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-beats.png" width="600" height="1304" alt="Two violin plots side by side, with one dot per beat: around 61 beats per minute before and around 128 after. Dashed lines mark where light, moderate, and vigorous begin. Below are the time, the height climbed, and the climbing power." loading="lazy" draggable="false"></div>
+            <h3>From beat to beat</h3><p>Each dot is the heart rate from one beat to the next. With your birth month, dashed lines show how hard that is for your heart.</p></li>
+          <li style="--n: 6"><i class="tread"></i><i class="riser"></i>
+            <div class="device"><img src="media/app-trend.png" width="600" height="1304" alt="Compare screen: six tests over five weeks, each a vertical line from Before up to After." loading="lazy" draggable="false"></div>
+            <h3>Same stairs, next week</h3><p>Repeat the test and see how it changes. Each line is one test, from Before up to After.</p></li>
+        </ol><canvas id="visitor" aria-hidden="true"></canvas></div>
+      </div>
+      <p class="wrap source">All pictures of the app come from the iPhone simulator with computed example data. They show the app, not a measurement of a person.</p>
     </section>
 
-    <section id="limits" class="wrap split" aria-labelledby="limits-title">
-      <div>
-        <h2 id="limits-title">Research software, not a medical device</h2>
-        <p class="intro">ClimbPulse makes no claim of clinical accuracy. It has not been validated against a reference device, and a Good signal is not proof of a correct heart rate. If you have a heart condition or doubts about exercise, ask a doctor first.</p>
-      </div>
-      <ul class="plain">
-        <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/TESTING.md">Software tests</a> check the method with computed pulses from 42 to 190 BPM. That says nothing about people.</li>
-        <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/4">The iPhone checklist</a> is open. Results from your phone are welcome.</li>
-        <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/23">Which color channel</a> to read first is an open question.</li>
-        <li>Movement of the finger <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#known-limits">can be taken for a pulse</a>. Hold still.</li>
+    <section class="wrap inside" id="inside" aria-labelledby="inside-title">
+      <h2 class="visually-hidden" id="inside-title">What is inside</h2>
+      <ul class="nos">
+        <li><h3>No account.</h3><p>Open the app and measure. There is nothing to sign up for.</p></li>
+        <li><h3>No server.</h3><p>Every measurement stays on the phone, until you share or export it yourself.</p></li>
+        <li><h3>No packages.</h3><p>The camera, the method and the charts are the app's own Swift code, on Apple's frameworks only.</p></li>
       </ul>
-    </section>
-
-    <section class="wrap" aria-labelledby="origin-title">
-      <h2 id="origin-title">Where the stair test comes from</h2>
-      <p class="intro">The idea comes from <a href="https://www.jyu.fi/fi/hankkeet/porrastesti" hreflang="fi">Porrastesti</a>, an app and research project of the University of Jyväskylä (JYU) in Finland. The original app is free for <a href="https://apps.apple.com/fi/app/porrastesti-rfjm/id6746146061">iPhone</a> and <a href="https://play.google.com/store/apps/details?id=fi.jyu.app.porrastesti&amp;hl=fi" hreflang="fi">Android</a>, and estimates your endurance fitness. ClimbPulse is a separate, open-source version by Mansour Taleshi. It is not the version developed by JYU, and it may differ from it.</p>
-    </section>
-
-    <section id="install" class="wrap split" aria-labelledby="install-title">
-      <div>
-        <h2 id="install-title">Install from source</h2>
-        <p class="intro">You need a Mac with Xcode 26.1 or later, and an iPhone with a rear camera and flash. Select your team and your iPhone in Xcode, then run. The <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/DEVELOPMENT.md">development guide</a> explains signing.</p>
+      <ul class="extras">
+        <li><b>Any two</b> Compare any two measurements, not only a test.</li>
+        <li><b>Your words</b> Add a label, a note, and how hard it felt, if you like.</li>
+        <li><b>PDF</b> Share a test on one page.</li>
+        <li><b>CSV</b> Export everything for your own analysis.</li>
+      </ul>
+      <div class="path" id="path">
+        <h3 class="big">Follow a beat through the code</h3>
+        <ol>
+          <li style="--n: 0"><h4><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/ClimbPulse/Capture/PulseCamera.swift">PulseCamera</a></h4><p>Reads the color of the fingertip, 30 times a second.</p></li>
+          <li style="--n: 1"><h4><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/ClimbPulse/Capture/PulseRecorder.swift">PulseRecorder</a></h4><p>Knows the rules: the finger, the countdown, the end. There is no camera in it, so every rule can be tested.</p></li>
+          <li style="--n: 2"><h4><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/ClimbPulse/Capture/PulseReader.swift">PulseReader</a></h4><p>Finds the heart rate, or says that there is none.</p></li>
+          <li style="--n: 3"><h4><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/ClimbPulse/Storage/MeasurementStore.swift">MeasurementStore</a></h4><p>Saves it, in one file on the phone.</p></li>
+          <li style="--n: 4"><h4><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/ClimbPulse/Models/Intensity.swift">Intensity</a></h4><p>Compares before and after, and puts into words how hard it was.</p></li>
+        </ol>
+        <svg class="runner js-only" id="runner" viewBox="-15 -14 30 28" aria-hidden="true"><use href="#heart" x="-15" y="-14" width="30" height="28"/></svg>
+        <p>About 150 automatic tests check the parts and the screens. Read <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/ARCHITECTURE.md">how it is built</a> and <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/TESTING.md">how it is tested</a>.</p>
       </div>
-      <pre tabindex="0" aria-label="Commands"><code>git clone https://github.com/m-taleshi/ClimbPulse.git
-cd ClimbPulse
-open ClimbPulse.xcodeproj</code></pre>
     </section>
 
-    <section class="wrap" aria-labelledby="join-title">
-      <h2 id="join-title">Take the next step with us</h2>
-      <p class="intro">ClimbPulse is open to collaboration: a study, a comparison with a reference device, a test on your iPhone, or work on the code. Write a few lines about what you have in mind.</p>
-      <div class="actions"><a class="button dark" href="mailto:mansour.taleshi@gmail.com?subject=ClimbPulse">Write an email</a><a class="button line" href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md">How we work together</a></div>
-      <p class="note">If you use ClimbPulse or its code in your work, please <a href="https://github.com/m-taleshi/ClimbPulse#cite">cite it</a>. The article on our heart-rate method will be added there when it is published.</p>
+    <section class="wrap split" id="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">Research software, not a medical device</h2>
+      <div>
+        <p class="lead">ClimbPulse makes no claim of clinical accuracy. It has not been validated against a reference device, and a Good signal is not proof of a correct heart rate. If you have a heart condition or doubts about exercise, ask a doctor first.</p>
+        <ul class="lines">
+          <li>Movement of the finger <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/PPG_VALIDATION.md#known-limits">can be taken for a pulse</a>, as you can <a href="#lab">see above</a>. Hold still.</li>
+          <li><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/TESTING.md">Software tests</a> check the method with computed pulses from 42 to 190 BPM. That says nothing about people.</li>
+          <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/4">The iPhone checklist</a> is open. Results from your phone are welcome.</li>
+          <li><a href="https://github.com/m-taleshi/ClimbPulse/issues/23">Which color channel</a> to read first is an open question.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="watch" id="watch" aria-labelledby="watch-title">
+      <div class="wrap">
+        <div>
+          <h2 id="watch-title">Does it agree with a watch?</h2>
+          <p class="lead">climbpulse-watch records one pulse with the phone, a Garmin and a Polar, and puts all three on one clock. Replay real recordings, or use the tools with your own watch. It shows how close the devices are, not which one is right.</p>
+          <div class="actions"><a class="button full" href="https://m-taleshi.github.io/climbpulse-watch/">Open the comparison</a><a class="button" href="https://github.com/m-taleshi/climbpulse-watch">Its source code</a></div>
+        </div>
+        <svg class="three" viewBox="0 0 640 420" role="img" aria-label="One pulse line runs through a phone and two watches">
+          <defs>
+            <path id="line" d="M0 243.7 6 234.6 12 212.7 18 187.6 24 184.5 30 206.7 36 229.2 42 236.5 48 232.5 54 225.7 60 223 66 227 72 234.5 78 240.9 84 244.4 90 245.6 96 245.9 102 245.7 108 243.7 114 234.6 120 212.7 126 187.6 132 184.5 138 206.7 144 229.2 150 236.5 156 232.5 162 225.7 168 223 174 227 180 234.5 186 240.9 192 244.4 198 245.6 204 245.9 210 245.7 216 243.7 222 234.6 228 212.7 234 187.6 240 184.5 246 206.7 252 229.2 258 236.5 264 232.5 270 225.7 276 223 282 227 288 234.5 294 240.9 300 244.4 306 245.6 312 245.9 318 245.7 324 243.7 330 234.6 336 212.7 342 187.6 348 184.5 354 206.7 360 229.2 366 236.5 372 232.5 378 225.7 384 223 390 227 396 234.5 402 240.9 408 244.4 414 245.6 420 245.9 426 245.7 432 243.7 438 234.6 444 212.7 450 187.6 456 184.5 462 206.7 468 229.2 474 236.5 480 232.5 486 225.7 492 223 498 227 504 234.5 510 240.9 516 244.4 522 245.6 528 245.9 534 245.7 540 243.7 546 234.6 552 212.7 558 187.6 564 184.5 570 206.7 576 229.2 582 236.5 588 232.5 594 225.7 600 223 606 227 612 234.5 618 240.9 624 244.4 630 245.6 636 245.9 642 245.7 648 243.7 654 234.6 660 212.7 666 187.6 672 184.5 678 206.7 684 229.2 690 236.5 696 232.5 702 225.7 708 223 714 227 720 234.5 726 240.9 732 244.4 738 245.6 744 245.9 750 245.7 756 243.7 762 234.6 768 212.7 774 187.6 780 184.5 786 206.7 792 229.2 798 236.5 804 232.5 810 225.7 816 223 822 227 828 234.5 834 240.9 840 244.4 846 245.6 852 245.9 858 245.7 864 243.7 870 234.6 876 212.7 882 187.6 888 184.5 894 206.7 900 229.2 906 236.5 912 232.5 918 225.7 924 223 930 227 936 234.5 942 240.9 948 244.4 954 245.6 960 245.9 966 245.7 972 243.7"/>
+            <clipPath id="on-phone"><rect x="29" y="35" width="152" height="350" rx="24"/></clipPath>
+            <clipPath id="on-first"><circle cx="316" cy="210" r="73"/></clipPath>
+            <clipPath id="on-second"><circle cx="533" cy="210" r="73"/></clipPath>
+          </defs>
+          <rect class="body" x="20" y="26" width="170" height="368" rx="33"/><rect class="glass" x="29" y="35" width="152" height="350" rx="24"/><rect class="body" x="82" y="45" width="46" height="13" rx="6.5"/>
+          <g class="body"><path d="M273 142 280 34Q281 24 291 24H341Q351 24 352 34L359 142ZM273 278 280 386Q281 396 291 396H341Q351 396 352 386L359 278Z"/><circle cx="316" cy="210" r="88"/><rect x="401" y="198" width="11" height="24" rx="4"/></g><circle class="glass" cx="316" cy="210" r="73"/>
+          <g class="body"><path d="M490 142 497 34Q498 24 508 24H558Q568 24 569 34L576 142ZM490 278 497 386Q498 396 508 396H558Q568 396 569 386L576 278Z"/><circle cx="533" cy="210" r="88"/><rect x="618" y="172" width="11" height="20" rx="4"/><rect x="618" y="228" width="11" height="20" rx="4"/></g><circle class="glass" cx="533" cy="210" r="73"/>
+          <g clip-path="url(#on-phone)"><use class="run one" href="#line"/></g><g clip-path="url(#on-first)"><use class="run two" href="#line"/></g><g clip-path="url(#on-second)"><use class="run three-line" href="#line"/></g>
+          <g class="names"><text x="105" y="122">Phone</text><text x="316" y="172">Garmin</text><text x="533" y="172">Polar</text></g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="wrap split" id="origin" aria-labelledby="origin-title">
+      <h2 id="origin-title">Where the stair test comes from</h2>
+      <div>
+        <p class="lead">The idea comes from <a href="https://www.jyu.fi/fi/hankkeet/porrastesti" hreflang="fi">Porrastesti</a>, an app and research project of the University of Jyväskylä (JYU) in Finland. The original app is free for <a href="https://apps.apple.com/fi/app/porrastesti-rfjm/id6746146061">iPhone</a> and <a href="https://play.google.com/store/apps/details?id=fi.jyu.app.porrastesti&amp;hl=fi" hreflang="fi">Android</a>, and estimates your endurance fitness.</p>
+        <p class="lead">ClimbPulse is a separate, open-source version by Mansour Taleshi. It is not the version developed by JYU, and it may differ from it.</p>
+      </div>
+    </section>
+
+    <section class="room flush last" id="install" aria-labelledby="install-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="install-title">Install from source</h2>
+          <p class="intro">You need a Mac with Xcode 26.1 or later, and an iPhone with iOS 18.5 or later, a rear camera and a flash. Select your team and your iPhone in Xcode, then run. The <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/docs/DEVELOPMENT.md">development guide</a> explains signing.</p>
+        </div>
+        <div class="terminal"><button class="copy js-only" id="copy" type="button">Copy</button><pre tabindex="0" aria-label="Commands"><code id="commands">git clone https://github.com/m-taleshi/ClimbPulse.git
+cd ClimbPulse
+open ClimbPulse.xcodeproj</code></pre></div>
+      </div>
+      <div class="wrap split" id="join">
+        <div>
+          <h2 id="join-title">Take the next step with us</h2>
+          <p class="intro">ClimbPulse is open to collaboration: a study, a comparison with a reference device, a test on your iPhone, or work on the code. Write a few lines about what you have in mind.</p>
+          <div class="actions"><a class="button full" href="mailto:mansour.taleshi@gmail.com?subject=ClimbPulse">Write an email</a><a class="button" href="https://github.com/m-taleshi/ClimbPulse/blob/main/CONTRIBUTING.md">How we work together</a></div>
+        </div>
+        <p class="intro cite">If you use ClimbPulse or its code in your work, please <a href="https://github.com/m-taleshi/ClimbPulse#cite">cite it</a>. The article on our heart-rate method will be added there when it is published.</p>
+      </div>
     </section>
   </main>
-  <footer>
-    <div class="wrap">
-      <span>ClimbPulse, an open-source iOS research app</span>
-      <span><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/LICENSE">MIT license</a> &nbsp; <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/AUTHORS.md">Contributors</a> &nbsp; <a href="https://github.com/m-taleshi/ClimbPulse">Source code</a></span>
+
+  <footer class="ground" id="ground">
+    <ol class="stairs" aria-hidden="true">
+      <li style="--n: 0"><i class="tread"></i></li>
+      <li style="--n: 1"><i class="tread"></i><i class="riser"></i></li>
+      <li style="--n: 2"><i class="tread"></i><i class="riser"></i></li>
+      <li style="--n: 3"><i class="tread"></i><i class="riser"></i></li>
+      <li style="--n: 4"><i class="tread"></i><i class="riser"></i></li>
+      <li style="--n: 5"><i class="tread"></i><i class="riser"></i></li>
+    </ol>
+    <canvas id="waiting" aria-hidden="true"></canvas>
+    <a class="lift" id="lift" href="#top"><b>Climb back up</b> <span id="depth">You are at the bottom of the stairs.</span></a>
+    <div class="wrap end">
+      <span>ClimbPulse, an open-source iOS research app. MIT&nbsp;license.</span>
+      <span><a href="https://github.com/m-taleshi/ClimbPulse/blob/main/LICENSE">License</a> <a href="https://github.com/m-taleshi/ClimbPulse/blob/main/AUTHORS.md">Contributors</a> <a href="https://github.com/m-taleshi/ClimbPulse">Source code</a> <a href="https://m-taleshi.github.io/climbpulse-watch/">Compare with a watch</a></span>
     </div>
   </footer>
 </body>

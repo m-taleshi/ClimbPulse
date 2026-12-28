@@ -22,6 +22,8 @@ This file is the working guide for anyone who changes the repository, by hand or
 | `ClimbPulseTests/` | Unit tests. Storage tests use a temporary directory |
 | `ClimbPulseUITests/` | UI tests with a computed pulse and isolated storage |
 | `scripts/test.sh` | Runs the tests on a Mac. `Package.swift` exists only for its `core` and `noise` modes |
+| `docs/index.html`, `docs/site/` | The website. A merge to `main` puts it online. Plain files: no build step, no library, nothing loaded from another server |
+| `docs/site/method.js` | The method in JavaScript, for the website. `WebsiteTests` compares it with the app, so change both together |
 | `docs/PPG_VALIDATION.md` | Estimator behaviour and its limits |
 | `docs/TESTING.md` | Tests and what CI runs |
 | `docs/DEVICE_TESTING.md` | Physical iPhone checklist |

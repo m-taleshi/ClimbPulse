@@ -24,6 +24,7 @@ The unit tests run on a Mac or on an iOS Simulator, the UI tests on a simulator.
 - The report, on a simulator only: one page of A4 and of US Letter, also with long notes and long recordings, and without the age or a number that would tell it.
 - Measurement JSON, also from version 1.0, store save/load/update/delete, a failed save, one damaged entry, and an unreadable file.
 - Placeholder API request method, URL, content type, and body.
+- The website runs the method in JavaScript. On a Mac, `WebsiteTests` gives both versions the same signals: heart rate, quality, beats, and the words for the effort must be equal.
 
 The BPM of a clear pulse must be within 1 BPM of the true rate. The noisy pulses in these tests must be within 5, but others are further off. `scripts/test.sh noise` prints how far, for the [table of noisy signals](PPG_VALIDATION.md#regression-baseline). These are statements about computed signals, not accuracy claims for people.
 
@@ -82,7 +83,7 @@ GitHub runs only what a pull request needs. It never starts a simulator.
 | Change | What runs |
 | --- | --- |
 | Documentation, templates, media, other workflows | `changes` and `ci-result` on Linux. No macOS runner |
-| The app, its tests, the Xcode project, `Package.swift`, `scripts/`, `ci.yml` | Also `build-and-test` on macOS: the core unit tests, then a build of the app and both test bundles |
+| The app, its tests, the Xcode project, `Package.swift`, `scripts/`, `docs/site/method.js`, `ci.yml` | Also `build-and-test` on macOS: the core unit tests, then a build of the app and both test bundles |
 
 `ci.yml` does not run on a push to `main`, only the scan of `security.yml` does. There is no scheduled run. To check `main`, start the workflow by hand (Actions, CI, Run workflow). A newer push to a pull request cancels the older run.
 
