@@ -2,6 +2,8 @@
 
 Take your pulse, take the stairs, take it again. ClimbPulse measures heart rate from a fingertip with the iPhone's rear camera and flashlight, before and after any activity, and shows both side by side. It is an open research app: the measurement runs entirely on the phone, the method is documented step by step, and the code is small enough to read in an afternoon.
 
+**[Try it in your browser](https://m-taleshi.github.io/ClimbPulse/)**: take the test with a computed pulse, then disturb the signal and see what the method of the app still finds.
+
 <p align="center">
   <img src="docs/media/app-start.png" width="200" alt="Start screen: the last test as a staircase from 61 up to 128 beats per minute, with the buttons Before &amp; After and Measure Once">
   <img src="docs/media/app-recording.png" width="200" alt="Recording: 62 BPM, the pulse line, 11 seconds left, and a heart that climbs one stair after the other">
@@ -86,7 +88,7 @@ To run it on your own iPhone, select your team in Xcode; [docs/DEVELOPMENT.md](d
 | `ClimbPulse/Views/` | The SwiftUI screens |
 | `ClimbPulseTests/`, `ClimbPulseUITests/` | Unit tests with synthetic pulses, and UI tests |
 | `scripts/test.sh` | Runs the tests on your Mac |
-| `docs/` | Method, testing, device checklist, development, releases |
+| `docs/` | Method, testing, device checklist, development, releases, and the website |
 
 ## Collaborate
 

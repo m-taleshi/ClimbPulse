@@ -46,7 +46,7 @@ jobs:
             # The checkout is GitHub's test merge commit. Its first parent is main.
             files="$(git diff --name-only HEAD^1 HEAD)"
             printf 'Changed files:\n%s\n' "$files"
-            if ! grep -E '^(ClimbPulse|ClimbPulseTests|ClimbPulseUITests|ClimbPulse\.xcodeproj|scripts)/|^Package\.swift$|^\.github/workflows/ci\.yml$' <<<"$files"; then
+            if ! grep -E '^(ClimbPulse|ClimbPulseTests|ClimbPulseUITests|ClimbPulse\.xcodeproj|scripts)/|^Package\.swift$|^docs/site/method\.js$|^\.github/workflows/ci\.yml$' <<<"$files"; then
               app=false
             fi
           fi
